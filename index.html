@@ -89,8 +89,8 @@ function parsePlate(raw){
  [["mca",/\bMCA\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)\s*A?\b/i],["rla",/\bRLA\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)\s*A?\b/i],["fla",/\bFLA\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)\s*A?\b/i],["lra",/\bLRA\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)\s*A?\b/i],["amps",/\b(?:TOTAL\s*)?AMPS?\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)\s*A?\b/i]].forEach(function(pair){for(var i=0;i<lines.length;i++){m=lines[i].match(pair[1]);if(m){o[pair[0]]=m[1].replace(",",".")+" A";break}}});
  m=U.match(/(?:REFRIGERANT|REFRIG\.?|GAS)\s*[:= -]*(R[- ]?\d{2,3}[A-Z]?)/);if(m)o.refrigerant=m[1].replace(/\s/g,"-");
  m=U.match(/(?:CHARGE|FACTORY CHARGE)\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)\s*(OZ|LBS?|KG|G)\b/);if(m)o.charge=m[1].replace(",",".")+" "+m[2].toLowerCase();
- m=U.match(/(?:VOLTAGE|VOLTS?|VAC)\s*[:= -]*([0-9]{2,3}(?:\s*[\/-]\s*[0-9]{2,3})?)/);if(m)o.volts=m[1].replace(/\s/g,"");
- m=U.match(/(?:PHASE|PH)\s*[:= -]*([13])\b/);if(m)o.phase=m[1];
+ m=U.match(/(?:VOLTAGE|VOLTS?|VAC)\s*[:= -]*([0-9]{2,3}(?:\s*[\/-]\s*[0-9]{2,3})?)/)||U.match(/\b([0-9]{2,3}(?:\s*[\/-]\s*[0-9]{2,3})?)\s*(?:V\b|VAC\b|VOLTS?\b)/);if(m)o.volts=m[1].replace(/\s/g,"");
+ m=U.match(/(?:PHASE|PH)\s*[:= -]*([13])\b/)||U.match(/\b([13])\s*(?:PH\b|PHASE\b|N\s*[~∼]|[~∼])/);if(m)o.phase=m[1];
  m=U.match(/(?:FREQUENCY|FREQ\.?|HZ)\s*[:= -]*([0-9]{2,3})\s*HZ?\b/);if(m)o.hz=m[1];
  m=U.match(/(?:KW\s*MAX|MAX(?:IMUM)?\s*POWER)\s*[:= -]*([0-9]+(?:[.,][0-9]+)?)/);if(m)o.kwx=m[1].replace(",",".");
  m=U.match(/(?:MOTOR|COMPRESSOR|PUMP)[^\n]{0,18}?([0-9]+(?:[.,][0-9]+)?)\s*KW\b/);if(m)o.kwm=m[1].replace(",",".");
