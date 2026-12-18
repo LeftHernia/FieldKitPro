@@ -1,4 +1,4 @@
-const CACHE="fieldkit-pro-offline-v5";
+const CACHE="fieldkit-pro-offline-v6";
 const CORE=["./","index.html","manifest.json","icon-192.png","icon-512.png","tess/tesseract.min.js","tess/worker.min.js","tess/tesseract-core-lstm.wasm.js","tess/tesseract-core-simd-lstm.wasm.js","tess/eng.traineddata.gz"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting()})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
