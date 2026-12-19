@@ -150,7 +150,7 @@ function put(o){
  if(k==="chg"){var cv=v.match(/^\s*([0-9]+(?:[.,][0-9]+)?)\s*(OZ|LBS?|KG|G)\s*$/i);if(cv)v=cv[1].replace(",",".")+" "+cv[2].toLowerCase()}
  if($("f_"+k)){$("f_"+k).value=v;n++}
  });
- 
+ var cr=o.currentRatings||{};["MCA","RLA","FLA","LRA"].forEach(function(k){var v=cr[k]||o[k.toLowerCase()]||"";if(v&&$("f_"+k.toLowerCase())){$("f_"+k.toLowerCase()).value=String(v).replace(/\s*A$/i,"")+" A";n++}});
  var type=o.type||o.equipment_type;if(type){var match=Object.keys(CHK).filter(function(k){return k.toLowerCase()===String(type).toLowerCase()})[0];if(match)$("f_type").value=match}
  var model=first(aliases.model),brand=first(aliases.brand),name=o.unit_name||o.name;
  if(model.toUpperCase().replace(/[^A-Z0-9]/g,"")==="E13138I2YG2"){brand=brand||"Stoelting";if($("f_country")&&!$("f_country").value){$("f_country").value="USA";n++}$("f_type").value="Soft-serve / ice cream machine";if($("f_brand")&&!$("f_brand").value){$("f_brand").value=brand;n++}}
