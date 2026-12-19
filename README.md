@@ -1,2 +1,0 @@
-# FieldKitPro
-PWA/offline app
