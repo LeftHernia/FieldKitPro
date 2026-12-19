@@ -355,7 +355,70 @@ function rowPair(lines){var r={};for(var i=0;i<lines.length-1;i++){var tk=labTok
 function itemsText(a){if(!a.length)return"";var ang=a.map(function(i){return Math.atan2(i.p[1][1]-i.p[0][1],i.p[1][0]-i.p[0][0])}).sort(function(x,y){return x-y})[Math.floor(a.length/2)],c=Math.cos(-ang),s=Math.sin(-ang),rows=[];
 a.map(function(i){var b=bb(i),cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;return{t:i.t,x:cx*c-cy*s,y:cx*s+cy*c,h:Math.hypot(i.p[3][0]-i.p[0][0],i.p[3][1]-i.p[0][1])||20}}).sort(function(u,v){return u.y-v.y}).forEach(function(l){var r=rows[rows.length-1];if(r&&Math.abs(l.y-r.y)<Math.max(l.h,r.h)*.55){r.i.push(l);r.y=(r.y*(r.i.length-1)+l.y)/r.i.length}else rows.push({y:l.y,h:l.h,i:[l]})});
 return rows.map(function(r){return r.i.sort(function(u,v){return u.x-v.x}).map(function(i){return i.t}).join(" ")}).join("\n")}
-function finish(text,eng,codes,items){window.LASTITEMS=items;var o=parsePlate(text),s=recSerial(o.serial,codes,text);if(s)o.serial=s;if(items){var G=geoParse(items),RP=rowPair(text.split("\n"));var GV=function(k){var g=GLAB.filter(function(x){return x[0]==(k=="phase"?"phase":k)})[0];return g};["model","serial","volts","phase","hz","amps","kw","charge"].forEach(function(k){var v=RP[k],g=GV(k);if(v&&g&&g[2](v.toUpperCase())&&!G[k])G[k]=v.toUpperCase()});if(RP.refrigerant&&!o.refrigerant){var rv=RP.refrigerant.toUpperCase().replace(/^R[\s\-]?/,"");if(/^(134A|404A|407C|410A|448A|449A|290|600A|32|22|744|717|507A|452A|454B)$/.test(rv))o.refrigerant="R-"+rv}var xn=[];if(RP.mca)xn.push("MCA "+RP.mca.replace(/\s*A$/,""));if(RP.cap)xn.push("Capacity "+RP.cap.toLowerCase());if(RP.date)xn.push("Date "+RP.date);if(xn.length&&!/Min circuit|MCA|Capacity/i.test(o.notes||""))o.notes=((o.notes?o.notes+"; ":"")+xn.join("; "));o.chk=o.chk||[];function inferBoxedPhase(its,c){try{if(!its||!its.length||!c)return"";var hzB=null,phB=null;for(var q=0;q<its.length;q++){var t=its[q].t.toUpperCase();var b=bb(its[q]);if(!hzB&&/\bHZ\b/.test(t))hzB=b;if(!phB&&/\bPH\b/.test(t)&&b[0]>(hzB?hzB[0]:0))phB=b;}if(!hzB||!phB)return"";var cy1=Math.min(hzB[1],phB[1]),cy2=Math.max(hzB[3],phB[3]),hh=cy2-cy1;var x1=hzB[2]+2,x2=phB[0]-2;if(x2-x1<Math.max(10,hh*.3)||x2-x1>hh*4.5)return"";var sx=c.width/(c.width||1),gx=Math.floor(x1),gy=Math.floor(cy1),gw=Math.ceil(x2-x1),gh=Math.ceil(hh);if(gx<0||gy<0||gx+gw>c.width||gy+gh>c.height||gw<8||gh<8)return"";var imgD=c.getContext("2d").getImageData(gx,gy,gw,gh).data,lum=[],sum=0;for(var i=0;i<imgD.length;i+=4){var v=imgD[i]*.3+imgD[i+1]*.59+imgD[i+2]*.11;lum.push(v);sum+=v;}var thr=sum/lum.length*.72;var minX=gw,maxX=-1,minY=gh,maxY=-1,leftInk=0,rightInk=0,total=0;for(var y=Math.floor(gh*.14);y<Math.ceil(gh*.86);y++){for(var x=Math.floor(gw*.12);x<Math.ceil(gw*.88);x++){if(lum[y*gw+x]<thr){total++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}}}if(total<Math.max(6,gw*gh*.015))return"";var bw=maxX-minX+1,bh=maxY-minY+1;if(bh<gh*.25)return"";var asp=bw/bh;if(asp>0.08&&asp<0.48)return"1";var midX=minX+bw/2;for(var y2=minY;y2<=maxY;y2++){for(var x3=minX;x3<=maxX;x3++){if(lum[y2*gw+x3]<thr){if(x3<midX)leftInk++;else rightInk++;}}}if(asp>=0.48&&asp<0.95&&rightInk>leftInk*1.12)return"3";return"";}catch(e){return""}}
+function finish(text,eng,codes,items){window.LASTITEMS=items;var o=parsePlate(text),s=recSerial(o.serial,codes,text);if(s)o.serial=s;if(items){var G=geoParse(items),RP=rowPair(text.split("\n"));var GV=function(k){var g=GLAB.filter(function(x){return x[0]==(k=="phase"?"phase":k)})[0];return g};["model","serial","volts","phase","hz","amps","kw","charge"].forEach(function(k){var v=RP[k],g=GV(k);if(v&&g&&g[2](v.toUpperCase())&&!G[k])G[k]=v.toUpperCase()});if(RP.refrigerant&&!o.refrigerant){var rv=RP.refrigerant.toUpperCase().replace(/^R[\s\-]?/,"");if(/^(134A|404A|407C|410A|448A|449A|290|600A|32|22|744|717|507A|452A|454B)$/.test(rv))o.refrigerant="R-"+rv}var xn=[];if(RP.mca)xn.push("MCA "+RP.mca.replace(/\s*A$/,""));if(RP.cap)xn.push("Capacity "+RP.cap.toLowerCase());if(RP.date)xn.push("Date "+RP.date);if(xn.length&&!/Min circuit|MCA|Capacity/i.test(o.notes||""))o.notes=((o.notes?o.notes+"; ":"")+xn.join("; "));o.chk=o.chk||[];function inferBoxedPhase(its,c){
+ try{
+  if(!its||!its.length||!c)return"";
+  var hzList=[],phList=[];
+  for(var q=0;q<its.length;q++){
+   var t=String(its[q].t||"").toUpperCase().trim(),b=bb(its[q]);
+   if(/\bHZ\b/.test(t))hzList.push({t:t,b:b});
+   if(/\bPH(?:ASE)?\b/.test(t))phList.push({t:t,b:b});
+  }
+  var best=null;
+  for(var i=0;i<hzList.length;i++){
+   for(var j=0;j<phList.length;j++){
+    var hb=hzList[i].b,pb=phList[j].b;
+    var hy=(hb[1]+hb[3])/2,py=(pb[1]+pb[3])/2,hh=Math.max(hb[3]-hb[1],pb[3]-pb[1]);
+    if(Math.abs(hy-py)>hh*1.1)continue;
+    if(pb[0]<hb[0]+4)continue;
+    var gap=pb[0]-hb[2];
+    if(gap>-hh*0.2&&gap<hh*6){if(!best||gap<best.gap)best={hb:hb,pb:pb,gap:gap,hh:hh}}
+   }
+  }
+  if(!best)return"";
+  var gx=Math.max(0,Math.floor(best.hb[2]-best.hh*0.05));
+  var gx2=Math.min(c.width,Math.ceil(best.pb[0]+best.hh*0.05));
+  var gy=Math.max(0,Math.floor(Math.min(best.hb[1],best.pb[1])-best.hh*0.18));
+  var gy2=Math.min(c.height,Math.ceil(Math.max(best.hb[3],best.pb[3])+best.hh*0.18));
+  var gw=gx2-gx,gh=gy2-gy;
+  if(gw<10||gh<10)return"";
+  var d=c.getContext("2d").getImageData(gx,gy,gw,gh).data;
+  var lum=new Float32Array(gw*gh),sum=0;
+  for(var p=0;p<gw*gh;p++){var v=d[p*4]*0.3+d[p*4+1]*0.59+d[p*4+2]*0.11;lum[p]=v;sum+=v}
+  var mean=sum/(gw*gh),thr=mean*0.76;
+  var bin=new Uint8Array(gw*gh);
+  for(var y=0;y<gh;y++)for(var x=0;x<gw;x++)bin[y*gw+x]=lum[y*gw+x]<thr?1:0;
+  // Strip printed rectangle box borders (any row/col that is mostly dark line ink)
+  var rowOk=new Uint8Array(gh),colOk=new Uint8Array(gw);
+  for(var y=0;y<gh;y++){var rs=0;for(var x=0;x<gw;x++)rs+=bin[y*gw+x];if(rs<gw*0.55)rowOk[y]=1}
+  for(var x=0;x<gw;x++){var cs=0;for(var y=0;y<gh;y++)cs+=bin[y*gw+x];var isEdge=(x<gw*0.30||x>gw*0.70);if(!(isEdge&&cs>=gh*0.65)&&cs<gh*0.85)colOk[x]=1}
+  // Ignore outer 10% margin in case border lines sit slightly skewed
+  var y0=Math.floor(gh*0.12),y1=Math.ceil(gh*0.88),x0=Math.floor(gw*0.08),x1=Math.ceil(gw*0.92);
+  var minX=gw,maxX=-1,minY=gh,maxY=-1,ink=0,leftI=0,rightI=0;
+  for(var y=y0;y<y1;y++){
+   if(!rowOk[y])continue;
+   for(var x=x0;x<x1;x++){
+    if(!colOk[x])continue;
+    if(bin[y*gw+x]){
+     ink++;
+     if(x<minX)minX=x;if(x>maxX)maxX=x;
+     if(y<minY)minY=y;if(y>maxY)maxY=y;
+    }
+   }
+  }
+  if(ink<Math.max(8,gw*gh*0.006))return"";
+  var bw=maxX-minX+1,bh=maxY-minY+1;
+  if(bh<gh*0.20)return"";
+  var asp=bw/bh;
+  var mid=minX+bw/2;
+  for(var y=minY;y<=maxY;y++){if(!rowOk[y])continue;for(var x=minX;x<=maxX;x++){if(!colOk[x])continue;if(bin[y*gw+x]){if(x<mid)leftI++;else rightI++}}}
+  console.log("FieldKit phase crop:",{gw:gw,gh:gh,bw:bw,bh:bh,asp:asp.toFixed(2),leftI:leftI,rightI:rightI,ink:ink});
+  // Narrow single stroke => 1; wider right-heavy double curve => 3
+  if(asp>=0.05&&asp<=0.48)return"1";
+  if(asp>0.48&&asp<1.05&&rightI>leftI*1.10)return"3";
+  return"";
+ }catch(e){console.warn("phase crop error",e);return""}
+}
  if(!o.phase&&items&&typeof HI!=="undefined"&&HI){var bp2=inferBoxedPhase(items,HI);if(bp2){o.phase=bp2;o.chk=o.chk||[];if(o.chk.indexOf("ph")<0)o.chk.push("ph")}}
  var gm=function(k,v){if(!v)return;if(k=="amps")v=v.replace(/\s*A$/,"").replace(",",".")+" A";if(k=="hz"||k=="volts")v=v.replace(/\s*(HZ|V)$/,"");if(k=="phase")v=v.replace(/\D.*$/,"");if(k=="charge")v=v.toLowerCase();var key=k=="volts"?"v":k=="amps"?"a":k=="phase"?"ph":k=="refrigerant"?"ref":k=="charge"?"chg":k;if(!o[k]){o[k]=v}else if(nrm(o[k])!=nrm(v)){o[k]=v;o.chk.push(key)}};gm("model",G.model);gm("serial",G.serial);gm("volts",G.volts);gm("phase",G.phase);gm("hz",G.hz);gm("amps",G.amps);gm("charge",G.charge);if(G.kw&&!o.kwx){o.kwx=G.kw.replace(/\s*KW/,"");o.chk.push("kwx")}if(o.kwx&&!o.kwh&&!o.kwm&&/Fryer|Oven|Griddle|Steam|Brat|Kettle|Salamander|Boiler|water heater|Toaster/i.test(o.type||"")){o.kwh=o.kwx;o.chk.push("kwh")}var MP={model:"model",serial:"serial",volts:"v",amps:"a",hz:"hz",refrigerant:"ref",charge:"chg",kwx:"kwx",kwm:"kwm",kwh:"kwh"};for(var fk in MP){if(!o[fk])continue;var val=String(o[fk]);if(fk=="amps"||fk=="charge")val=val.split(" ")[0];var nv=nrm(val);if(nv.length<2)continue;var lo=1;items.forEach(function(it){if(nrm(it.t).indexOf(nv)>-1)lo=Math.min(lo,it.m)});if(lo<.85&&o.chk.indexOf(MP[fk])<0)o.chk.push(MP[fk])}}var rawPlate=String(text||"").trim();
  if(rawPlate){var cleanLines=[],seenL={};rawPlate.split("\n").forEach(function(ln){var s=ln.trim();if(!s)return;var k=s.toUpperCase();if(!seenL[k]){seenL[k]=1;cleanLines.push(s)}});var prior=String(o.notes||"").trim();o.notes=(prior?prior+"\n\n":"")+"[COMPLETE OFFLINE NAMEPLATE OCR — VERIFY AGAINST ORIGINAL PHOTO]\n"+cleanLines.join("\n")}
