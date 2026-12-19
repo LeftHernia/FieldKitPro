@@ -237,13 +237,24 @@ function parsePlate(raw){
  m=U.match(new RegExp("\\b(RLA|FLA)\\b[\\s:.=]*"+NUM))||U.match(new RegExp("\\b(MCA)\\b[\\s:.=]*"+NUM))||U.match(new RegExp("\\b(TOTAL\\s+CURRENT|CURRENT|MOTOR\\s+AMPS?|LARGEST\\s+FL\\s+AMP\\.?|MIN\\.?\\s*CIRCUIT\\s*AMPS?\\.?|I\\s*MAX)\\b[\\s:.=()AΔY]*"+NUM))||U.match(/\bMAX\s+(\d+(?:[.,]\d+)?)\s*(AMPS?)\b/)||U.match(/\b(A)\s*[:=]\s*(\d+(?:[.,]\d+)?)\b/)||U.match(new RegExp("\\b(CIRCUIT)\\s+AMPS?\\b[\\s:.=]*"+NUM))||U.match(new RegExp("\\b(AMPS?|AMPERES?)\\b(?:[\\s:=./]|PER\\s*LINE|PER\\s*PHASE|EACH\\s*LINE|LINE|L1)*"+NUM))||U.match(/\bI(?:N)?\s*[=:]\s*(\d+(?:[.,]\d+)?)\s*A\b/)||U.match(/\b(A)\s+(\d{1,3}[.,]\d)\b/)||U.match(/(\d{1,3}[.,]\d+)\s*(A)\b(?![A-Z])/);
  if(m){var L2=m[1];if(/^[A-Z\s]+$/.test(L2)){var tag=L2=="CIRCUIT"?"MCA":/^(A|AMPS?|AMPERES?|CURRENT|TOTAL\s+CURRENT|MOTOR\s+AMPS?|LARGEST\s+FL\s+AMP\.?|I\s*MAX)$/.test(L2.trim())?"":(/^MIN/.test(L2.trim())?"MCA":L2.trim());o.amps=m[2]+(tag?" ("+tag+")":" A")}else o.amps=m[1]+" A";o.amps=o.amps.replace(",",".")}
  m=U.match(/MOTOR\s+KW[\s:.]*(\d+(?:[.,]\d+)?)/);if(m)o.kwm=m[1].replace(",",".");
+ var symFound=[];
+ var smM=U.match(/\bKW\.?\s*(?:\(\s*M\s*\)|\[\s*M\s*\]|[©①]|\bM\b|\bOM\b)[\s.:_\-]*(\d{1,3}(?:[.,]\d{1,2})?)/);
+ if(smM&&!o.kwm){o.kwm=smM[1].replace(",",".");symFound.push("(M) motor kW="+o.kwm);}
+ var smR=U.match(/\bKW\.?\s*(?:[\/\\|]{2,}|(?:V{2,}|W{2,}|M[VW]+|AAA)|HEAT(?:ER|ING)?|RES(?:ISTOR)?)[\s.:_\-]*(\d{1,3}(?:[.,]\d{1,2})?)/);
+ if(smR&&!o.kwh){o.kwh=smR[1].replace(",",".");symFound.push("[R] heat kW="+o.kwh);}
+ if(/\b3\s*N\s*[~∼]/.test(U))symFound.push("3N~ (3-ph + neutral AC)");
+ else if(/\b3\s*[~∼]/.test(U))symFound.push("3~ (3-ph AC)");
+ else if(/\b1\s*N\s*[~∼]/.test(U))symFound.push("1N~ (1-ph + neutral AC)");
+ else if(/\b1\s*[~∼]/.test(U))symFound.push("1~ (1-ph AC)");
+ if(/[Δ∆]\s*[\/\s]*Y\b/.test(U))symFound.push("Delta/Wye (Δ/Y)");
  m=U.match(/KW\s*MAX[\s:.]*(\d+[.,]\d+)/);if(m)o.kwx=m[1].replace(",",".");
- if(!o.kwx){m=U.match(/\bKW\b[ :.=]*(\d+(?:[.,]\d+)?)/)||U.match(/(\d+(?:[.,]\d+)?)[ ]*KW\b(?![ ]*(?:MAX|H\b))/);if(m){var kv=parseFloat(m[1].replace(",","."));if(kv>.2)o.kwx=String(Number(kv.toFixed(2)))}}var kmul=U.match(/KW\s*[:=]?\s*(\d)\s*[X×]\s*(\d+[.,]\d+)/);if(!o.kwx&&kmul)o.kwx=(parseInt(kmul[1],10)*parseFloat(kmul[2].replace(",","."))).toFixed(2);
+ var kmul=U.match(/KW\s*[:=]?\s*(\d)\s*[X×]\s*(\d+[.,]\d+)/);if(!o.kwx&&kmul)o.kwx=(parseInt(kmul[1],10)*parseFloat(kmul[2].replace(",","."))).toFixed(2);
+ if(!o.kwx){m=U.match(/(\d+(?:[.,]\d+)?)[ ]*KW\b(?![ ]*(?:H\b|HR\b))/)||U.match(/\bKW\b\s*[:=]\s*(\d+(?:[.,]\d+)?)(?![\d\/])/);if(m){var kv=parseFloat(m[1].replace(",","."));if(kv>.2)o.kwx=String(Number(kv.toFixed(2)))}}
  if(!o.kwx&&!o.kwm){var wm=U.match(/\bW\s*[:=]\s*(\d{2,5})\b/)||U.match(/(?<![A-Z:]\s*)\b(\d{2,5})\s*W\b(?!\s*[:=H])/);if(wm){var wv=parseFloat(wm[1]);if(wv>=50&&wv<=50000)o.kwx=(wv/1000).toFixed(2)}}
  if(o.model&&(!/\d/.test(o.model)||/\b(SERIAL|VOLTS?|PHASE|HZ|MODEL|NO)\b/.test(o.model)))o.model="";if(o.serial&&(/\b(SERIAL|VOLTS?|PHASE|HZ|MODEL|NUMBER|PREFIX|SUFFIX)\b/.test(o.serial)||!/\d/.test(o.serial)))o.serial="";
  var mi=U.lastIndexOf("MODEL");if(mi<0)mi=U.indexOf("MOD");var mt=U.slice(mi>-1?mi:0).match(/\b[A-Z]{1,4}[ \-]?\d{2,4}[A-Z]{0,3}\b/g)||[];
  if(!o.model){for(q=0;q<mt.length;q++){if(!/^(KW|HZ|IP|BAR|KPA|PSI|CE|MAX|MIN|AC|DC|UL|VIA|NSF|TUV|TEL|FAX|PO|NH|USA)\b|^BOX/.test(mt[q])&&!/^R[ \-]?\d/.test(mt[q])&&mt[q].length<=10){o.model=mt[q];break}}}
- if(!o.serial){var si=U.indexOf("SERIAL"),st=(U.slice(si>-1?si:0).match(/\b[A-Z0-9]{8,20}\b/g)||[]).concat(si>0?(U.slice(0,si).match(/\b[A-Z0-9]{8,20}\b/g)||[]):[]);for(q=0;q<st.length;q++){var tk=st[q];if(/[A-Z]/.test(tk)&&(tk.match(/\d/g)||[]).length>=4&&tk!=(o.model||"").replace(/ /g,"")&&!/^(BOX|TELEPHONE|HOUSEHOLD)/.test(tk)){o.serial=tk;break}}}
+ if(!o.serial){var si=U.indexOf("SERIAL"),st=(U.slice(si>-1?si:0).match(/\b[A-Z0-9\-]{8,40}\b/g)||[]).concat(si>0?(U.slice(0,si).match(/\b[A-Z0-9\-]{8,40}\b/g)||[]):[]);for(q=0;q<st.length;q++){var tk=st[q];if(/[A-Z]/.test(tk)&&(tk.match(/\d/g)||[]).length>=4&&tk!=(o.model||"").replace(/ /g,"")&&!/^(BOX|TELEPHONE|HOUSEHOLD)/.test(tk)){o.serial=tk;break}}}
  for(i=0;i<BR.length;i++){if(U.indexOf(BR[i].toUpperCase())>-1){o.brand=BR[i];o.mfr=BR[i];break}}
  var pf=function(x){return parseFloat(String(x).replace(",","."))};
  if(o.kwx){var li=U.split("\n").filter(function(x){return/KW\s*MAX/.test(x)})[0]||"",nn=(li.match(/\d+[.,]\d+/g)||[]),mx=pf(o.kwx);if(nn.length>=3&&Math.abs(pf(nn[0])+pf(nn[1])-mx)<.06){var sm2=pf(nn[0])<=pf(nn[1]);o.kwm=(sm2?nn[0]:nn[1]).replace(",",".");o.kwh=(sm2?nn[1]:nn[0]).replace(",",".");chk.push("kwm","kwh")}}
@@ -266,13 +277,37 @@ function parsePlate(raw){
  if(!o.mfgDate)g(/(?:MFG|MANUFACTUR[A-Z]*|DATE)[A-Z .]*[\s:]*(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\-\/.]\d{1,2})/,function(r){return"Date "+r[1]});
  g(/\bAMPACITY\b[ :=]*(\d+(?:[.,]\d+)?)/,function(r){return"Min circuit ampacity "+r[1].replace(",",".")});g(/CAPACITY[ :=]*(\d+(?:[.,]\d+)?)[ ]*(LBS?|KG|L|LITERS?|GAL)\b/,function(r){return"Capacity "+r[1]+" "+r[2].toLowerCase()});if(!/\bIP[ ]?[0-6X][0-9X]\b/.test(U)&&/IP RATING/.test(U)){var ix=U.match(/\bX([0-9])\b/);if(ix)nx.push("IPX"+ix[1])}g(/\b(\d)N?[ ]*[~∼][ ]*\+?[ ]*PE\b/,function(r){return"Wiring "+r[0].replace(/\s+/g,"")});if(/SUFFIX/.test(U)&&o.model){var sr=U.match(new RegExp(o.model.replace(/[-\/\\^$*+?.()|[\]{}]/g,"\\$&")+" ([A-Z0-9]{1,3})(?![A-Z0-9])"));if(sr)nx.push("Suffix "+sr[1])}var auxm=U.match(/AUX[:\s]+R?[\-\s]?(\d{2,4}[A-Z]?)\s+(\d+(?:[.,]\d+)?)\s*(OZS?|LBS?|KG)/i);if(auxm)nx.push("AUX refrigerant R-"+auxm[1]+" "+auxm[2]+" "+auxm[3].toLowerCase().replace(/ozs$/,"oz"));
  if(nx.length)o.notes=nx.join("; ");
+ if(o.serial){
+  o.serial=o.serial.replace(/([0O]{4,})/g,function(z){return z.replace(/O/g,"0")});
+  var zm=o.serial.match(/(0{6,})/);
+  if(zm){if(chk.indexOf("serial")<0)chk.push("serial");var zp="Serial zero-run check: "+zm[1].length+" consecutive zeros (verify count on plate)";o.notes=o.notes?(o.notes+"; "+zp):zp;}
+ }
+ if(o.amps&&!/Max fuse/i.test(o.notes||"")){
+  var runA=parseFloat(String(o.amps).replace(",","."));
+  var ipIdx=U.search(/\bIP\s*[0-6X][0-9X]\b/);
+  if(ipIdx>-1&&runA>0){
+   var faM=U.slice(ipIdx).match(/\bA\.?[\s:=]*(\d{2,3})\b/);
+   if(faM){var fav=parseInt(faM[1],10);if(fav>runA&&fav<=250){symFound.push("[Fuse] "+fav+" A");var fp="Max fuse "+fav+" A";o.notes=o.notes?(o.notes+"; "+fp):fp;}}
+  }
+ }
+ if(symFound.length){var stg="Symbols: "+symFound.join(", ");o.notes=o.notes?(o.notes+"; "+stg):stg;}
+ var kwVal=o.kwx||o.kwh||o.kwm;
+ if(kwVal&&o.type&&!(o.kwm&&o.kwh)){
+  if(/Combi|Oven.*electric|Fryer \(electric\)|Griddle|Range|Steamer|Steam kettle|Brat pan|Heating cabinet|Heat plate|Boiler|Coffee/i.test(o.type)){
+   if(!o.kwh)o.kwh=kwVal;
+   if(!o.kwx)o.kwx=kwVal;
+  }else if(/Mixer|Slicer|Juicer|Dishwasher|Glasswasher/i.test(o.type)){
+   if(!o.kwm)o.kwm=kwVal;
+   if(!o.kwx)o.kwx=kwVal;
+  }
+ }
  o.chk=chk;return o}
 
 
 var IMG="";
 function checkOfflineOCR(){var out=$("ocrReady");if(!out)return;out.textContent="Checking locally cached OCR files…";if(!("caches" in window)){out.textContent="This browser does not expose offline cache status. Open the app online once before going offline.";return}var files=["index.html","manifest.json","ocr/paddle.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];var liveP=Promise.all(files.map(function(f){return caches.match(new URL(f,location.href).href,{ignoreSearch:true}).then(function(r){return r?null:f}).catch(function(){return f})}));var stP=caches.match(new URL("./__offline-assets-status.json",location.href).href).then(function(r){return r?r.json():null}).catch(function(){return null});Promise.all([liveP,stP]).then(function(res){var missing=res[0].filter(Boolean),st=res[1];if(missing.length){out.textContent="Offline OCR is NOT fully ready. Missing: "+missing.join(", ")+". Stay online and refresh once.";out.style.color="#b45309"}else{var extra=st&&st.version?" ("+st.cachedCount+"/"+st.checked+" cached)":"";out.textContent="Offline OCR ready"+extra+". Works in airplane mode.";out.style.color="#16803c"}}).catch(function(){out.textContent="Could not verify offline cache. Open the app online and test again.";out.style.color="#b45309"})}
 function vUnits(){var F=function(i,p,t){return '<div class="fl"><label class="m" for="f_'+i+'">'+p+'</label><input id="f_'+i+'" placeholder="'+p+'"'+(t?' type="'+t+'"':'')+'></div>'};
-return '<h2>Equipment register</h2><div class="c"><label class="b g" style="display:inline-block;background:var(--yl);color:#0b1f3a;border-radius:10px;padding:11px 14px;font-weight:800;margin:0 6px 6px 0">📷 Scan dataplate<input type="file" accept="image/*" capture="environment" hidden onchange="scan(this)"></label><label class="g" style="display:inline-block;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;font-weight:700;margin:0 0 6px">Upload dataplate<input type="file" accept="image/*" hidden onchange="scan(this)"></label><p class="m">Works offline after the OCR engines and model files have been cached. Photograph the complete plate straight-on, in focus, with no glare. Review every extracted value against the actual plate.</p><button class="g" onclick="checkOfflineOCR()">Check offline OCR readiness</button><button class="g" onclick="reparseNotes()">Re-fill from Other Notes</button><div id="ocrReady" class="m">Run the readiness check before leaving for a job.</div><label class="k"><input type="checkbox" onchange="setDeep(this)" '+(ls("fkdeep")==="0"?"":"checked")+'> Deep plate scan (recommended; slower, more detailed)</label><button class="g" onclick="liveBC()">Scan barcode / QR</button><div id="sc" class="m"></div><div id="bc" class="m"></div><details><summary>Online AI second opinion (optional)</summary><p class="m">When connected, use the AI scanner for a second pass. AI results must also be checked against the physical nameplate.</p><button class="g" onclick="aiPlate()">Copy prompt + open Claude</button><textarea id="aj" placeholder="Paste the AI JSON response here"></textarea><button class="b" onclick="fillJ()">Fill from AI result</button></details><h3>Equipment identity</h3><p class="m">Enter the site location manually. It is not a nameplate field and is never guessed by the scanner.</p>'+'<div class="fg2">'+F("site","Site location (building / area / room)")+'<div class="fl"><label class="m" for="f_type">Equipment type</label><select id="f_type">'+typeSel()+'</select></div></div><div class="fg2"><div class="fl"><label class="m" for="f_ctype">Custom equipment type (if Other)</label><input id="f_ctype" placeholder="Custom equipment type"></div>'+F("int","PM interval (days)","number")+'</div><h3 style="margin-top:14px">Manufacturer &amp; Identification</h3><div class="fg3">'+F("brand","Brand name")+F("mfr","Manufacturer")+F("mfgDate","Manufacturing date (as printed)")+'</div><div class="fg2">'+F("model","Brand model number")+F("serial","Serial number")+'</div><h3 style="margin-top:14px">Electrical Ratings (IEC / UL Sequence)</h3><div class="fg4">'+F("v","Voltage (V)")+F("ph","Phase (1 / 3)")+F("hz","Frequency (Hz)")+F("a","Current (A)")+'</div><div class="fg3">'+F("kwm","Motor / compressor power (kW)")+F("kwh","Heater / element power (kW)")+F("kwx","Max / total input power (kW)")+'</div><h3 style="margin-top:14px">Refrigeration Circuit (ASHRAE / EN 378)</h3><div class="fg2">'+F("ref","Refrigerant type")+F("chg","Refrigerant charge / weight")+'</div><h3 style="margin-top:14px">Other Notes — remaining dataplate text</h3><p class="m">All remaining OCR text is retained below so no plate data is discarded. Leave a field blank if the plate does not show it.</p>'+'<label class="m" for="f_notes">Other Notes — all remaining dataplate text</label><textarea id="f_notes" style="min-height:125px" placeholder="Additional ratings, pressure, temperature range, capacity, BTU, IP rating, electrical protection, wiring, refrigerant/oil, certifications, country of origin, warnings, and any text not captured above."></textarea><button class="b" id="addUnitBtn" onclick="addUnit()">Save equipment record</button></div>'+DB.units.map(card).join("")}
+return '<h2>Equipment register</h2><div class="c"><label class="b g" style="display:inline-block;background:var(--yl);color:#0b1f3a;border-radius:10px;padding:11px 14px;font-weight:800;margin:0 6px 6px 0">📷 Scan dataplate<input type="file" accept="image/*" capture="environment" hidden onchange="scan(this)"></label><label class="g" style="display:inline-block;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;font-weight:700;margin:0 0 6px">Upload dataplate<input type="file" accept="image/*" hidden onchange="scan(this)"></label><p class="m">Works offline after the OCR engines and model files have been cached. Photograph the complete plate straight-on, in focus, with no glare. Review every extracted value against the actual plate.</p><button class="g" onclick="checkOfflineOCR()">Check offline OCR readiness</button><button class="g" onclick="crossRefFromNotes(false)">Cross-ref Notes → Empty</button><button class="g" onclick="reparseNotes()">Re-fill from Other Notes</button><div id="ocrReady" class="m">Run the readiness check before leaving for a job.</div><label class="k"><input type="checkbox" onchange="setDeep(this)" '+(ls("fkdeep")==="0"?"":"checked")+'> Deep plate scan (recommended; slower, more detailed)</label><button class="g" onclick="liveBC()">Scan barcode / QR</button><div id="sc" class="m"></div><div id="bc" class="m"></div><details><summary>Online AI second opinion (optional)</summary><p class="m">When connected, use the AI scanner for a second pass. AI results must also be checked against the physical nameplate.</p><button class="g" onclick="aiPlate()">Copy prompt + open Claude</button><textarea id="aj" placeholder="Paste the AI JSON response here"></textarea><button class="b" onclick="fillJ()">Fill from AI result</button></details><h3>Equipment identity</h3><p class="m">Enter the site location manually. It is not a nameplate field and is never guessed by the scanner.</p>'+'<div class="fg2">'+F("site","Site location (building / area / room)")+'<div class="fl"><label class="m" for="f_type">Equipment type</label><select id="f_type">'+typeSel()+'</select></div></div><div class="fg2"><div class="fl"><label class="m" for="f_ctype">Custom equipment type (if Other)</label><input id="f_ctype" placeholder="Custom equipment type"></div>'+F("int","PM interval (days)","number")+'</div><h3 style="margin-top:14px">Manufacturer &amp; Identification</h3><div class="fg3">'+F("brand","Brand name")+F("mfr","Manufacturer")+F("mfgDate","Manufacturing date (as printed)")+'</div><div class="fg2">'+F("model","Brand model number")+F("serial","Serial number")+'</div><h3 style="margin-top:14px">Electrical Ratings (IEC / UL Sequence)</h3><div class="fg4">'+F("v","Voltage (V)")+F("ph","Phase (1 / 3)")+F("hz","Frequency (Hz)")+F("a","Current (A)")+'</div><div class="fg3">'+F("kwm","Motor / compressor power (kW)")+F("kwh","Heater / element power (kW)")+F("kwx","Max / total input power (kW)")+'</div><h3 style="margin-top:14px">Refrigeration Circuit (ASHRAE / EN 378)</h3><div class="fg2">'+F("ref","Refrigerant type")+F("chg","Refrigerant charge / weight")+'</div><h3 style="margin-top:14px">Other Notes — remaining dataplate text</h3><p class="m">All remaining OCR text is retained below so no plate data is discarded. Leave a field blank if the plate does not show it.</p>'+'<label class="m" for="f_notes">Other Notes — all remaining dataplate text</label><textarea id="f_notes" onchange="crossRefFromNotes(true)" onblur="crossRefFromNotes(true)" style="min-height:125px" placeholder="Additional ratings, pressure, temperature range, capacity, BTU, IP rating, electrical protection, wiring, refrigerant/oil, certifications, country of origin, warnings, and any text not captured above."></textarea><button class="b" id="addUnitBtn" onclick="addUnit()">Save equipment record</button></div>'+DB.units.map(card).join("")}
 function card(u){var l=lastRepair(u.id);return '<div class="c">'+(u.img?'<img src="'+u.img+'" style="float:right;width:84px;border-radius:8px;margin-left:8px" alt="nameplate photo">':"")+'<h3>'+esc(u.site||u.name)+'</h3><div class="m">'+esc(u.type)+'</div><p style="margin:6px 0"><b>'+esc(u.brand)+'</b> '+esc(u.model)+'<br>Manufacturer: '+esc(u.mfr)+' · Mfg date: '+esc(u.mfgDate)+'<br>S/N '+esc(u.serial)+'<br>'+esc(u.ref)+' '+esc(u.chg)+'<br>'+esc(u.v)+' V · '+esc(u.a)+' · '+esc(u.ph)+' ph · '+esc(u.hz)+' Hz'+(u.kwm||u.kwh||u.kwx?'<br>Power: motor '+esc(u.kwm||"–")+' kW · heater '+esc(u.kwh||"–")+' kW · max '+esc(u.kwx||"–")+' kW':"")+'</p>'+(u.notes?'<details><summary>Other nameplate notes</summary><pre style="white-space:pre-wrap">'+esc(u.notes)+'</pre></details>':"")+(u.pend?'<div class="m">Waiting for online AI review (requires internet and an AI key)</div>':"")+'<span class="hl" style="clear:both">Last repair: '+(l?esc(l.date+" – "+(l.work||l.complaint)):"none logged")+'</span><button class="g" onclick="printUnit(\''+u.id+'\')">Print sheet</button><button class="g" onclick="btUnit(\''+u.id+'\')">BT print</button><button class="g" onclick="reread(\''+u.id+'\')">AI re-read</button><button class="g" onclick="delUnit(\''+u.id+'\')">Delete</button></div>'}
 async function addUnit(){
  var btn=$("addUnitBtn"),g=function(i){var e=$("f_"+i);return e?e.value.trim():""};
@@ -310,6 +345,40 @@ if(r.a)r.a=String(r.a).replace(/\s*\(A\)\s*$/," A");if(nt.length)r.notes=(r.note
 function put(o){return put0(fix(o))}
 function put0(o){var n=0,KEYS=["brand","mfr","mfgDate","model","serial","ref","chg","v","a","ph","hz","kwm","kwh","kwx","notes"],ALI={ref:"refrigerant",chg:"charge",v:"volts",a:"amps",ph:"phase"};KEYS.forEach(function(k){var e=$("f_"+k);if(!e)return;e.classList.remove("warn");var v=o[k]||o[ALI[k]];if(v!==undefined&&v!==null&&String(v).trim()!==""){e.value=String(v).trim();n++}});var kwxEl=$("f_kwx");if(kwxEl&&!o.kwx&&parseFloat(o.kwm)&&parseFloat(o.kwh)){kwxEl.value=(parseFloat(o.kwm)+parseFloat(o.kwh)).toFixed(2)}if(o.type){var tp=$("f_type"),ct=$("f_ctype");if(tp){if(CHK[o.type])tp.value=o.type;else{tp.value=OTH;if(ct)ct.value=o.type}}}var an=((o.brand||"")+" "+(o.model||"")).trim();(o.chk||[]).forEach(function(k){var e=$("f_"+k);if(e)e.classList.add("warn")});var nm=$("f_name");if(nm&&an&&(!nm.value||nm.value==AN)){nm.value=an;AN=an}return n}
 function reparseNotes(){var ne=$("f_notes");if(!ne||!ne.value.trim()){alert("Paste or scan nameplate text into Other Notes first.");return}var raw=ne.value.replace(/\[COMPLETE OFFLINE NAMEPLATE OCR[^\]]*\]\s*/g,"").trim();var o=parsePlate(raw);o.notes=ne.value.trim();var n=put(o);var sc=$("sc");if(sc)sc.innerHTML='<span class="'+(n>2?"good":"bad")+'">Re-filled '+n+' fields from Other Notes. Review orange boxes.</span>'}
+function crossRefFromNotes(silent){
+ var ne=$("f_notes");if(!ne||!ne.value.trim())return[];
+ var raw=ne.value.replace(/\[COMPLETE OFFLINE NAMEPLATE OCR[^\]]*\]\s*/g,"").trim();
+ if(!raw)return[];
+ var p=fix(parsePlate(raw));
+ // Supplement from structured note lines (e.g., "Symbols: (M) motor kW=2.03", "Date 2024-02-22", "AUX refrigerant ...")
+ var m;
+ if(!p.kwm&&(m=raw.match(/motor\s*kW\s*[=:]?\s*(\d+(?:[.,]\d+)?)/i)))p.kwm=m[1].replace(",",".");
+ if(!p.kwh&&(m=raw.match(/heat(?:ing)?\s*kW\s*[=:]?\s*(\d+(?:[.,]\d+)?)/i)))p.kwh=m[1].replace(",",".");
+ if(parseFloat(p.kwm)&&parseFloat(p.kwh)&&(!parseFloat(p.kwx)||parseFloat(p.kwx)<parseFloat(p.kwh)))p.kwx=(parseFloat(p.kwm)+parseFloat(p.kwh)).toFixed(2);
+ if(!p.mfgDate&&(m=raw.match(/\bDate\s+(\d{4}[\-\/.]\d{1,2}(?:[\-\/.]\d{1,2})?|\d{1,2}[\-\/.]\d{1,2}[\-\/.]\d{2,4})/i)))p.mfgDate=m[1];
+ if(!p.ph&&/\b3\s*N?\s*[~∼]/i.test(raw))p.ph="3";
+ else if(!p.ph&&/\b1\s*N?\s*[~∼]/i.test(raw))p.ph="1";
+ var KEYS=["brand","mfr","mfgDate","model","serial","ref","chg","v","a","ph","hz","kwm","kwh","kwx"],ALI={ref:"refrigerant",chg:"charge",v:"volts",a:"amps",ph:"phase"},filled=[];
+ KEYS.forEach(function(k){
+  var e=$("f_"+k);if(!e||String(e.value||"").trim()!=="")return;
+  var val=p[k]||p[ALI[k]];
+  if(val!==undefined&&val!==null&&String(val).trim()!==""){e.value=String(val).trim();e.classList.add("warn");filled.push(k);}
+ });
+ var kwxEl=$("f_kwx"),kwmEl=$("f_kwm"),kwhEl=$("f_kwh");
+ if(kwxEl&&!String(kwxEl.value||"").trim()&&kwmEl&&kwhEl&&parseFloat(kwmEl.value)&&parseFloat(kwhEl.value)){
+  kwxEl.value=(parseFloat(kwmEl.value)+parseFloat(kwhEl.value)).toFixed(2);kwxEl.classList.add("warn");filled.push("kwx");
+ }
+ var tp=$("f_type"),ct=$("f_ctype");
+ if(tp&&(!tp.value||/^Other/.test(tp.value))&&p.type){
+  if(CHK[p.type])tp.value=p.type;else{tp.value=OTH;if(ct&&!ct.value.trim())ct.value=p.type;}
+  filled.push("type");
+ }
+ if(!silent){
+  var sc=$("sc");
+  if(sc)sc.innerHTML=filled.length?'<span class="good">Cross-referenced '+filled.length+' empty box'+(filled.length>1?"es":"")+' from Other Notes: '+esc(filled.join(", "))+'. Review orange boxes.</span>':'<span class="m">Cross-reference check: no extra values found for empty main boxes.</span>';
+ }
+ return filled;
+}
 var OCRW=null;
 function loadOCR(){return Promise.reject(new Error("Tesseract removed to stay under GitHub 24 MB limit"))}
 function prep(img){var L=Math.max(img.width,img.height),k=(L<1800?1800:Math.min(L,2600))/L,c=document.createElement("canvas"),a=document.createElement("canvas"),ka=Math.min(1,1600/L);a.width=img.width*ka;a.height=img.height*ka;a.getContext("2d").drawImage(img,0,0,a.width,a.height);FULL=a.toDataURL("image/jpeg",.85);var hk=Math.min(1,3200/L);HI=document.createElement("canvas");HI.width=Math.round(img.width*hk);HI.height=Math.round(img.height*hk);HI.getContext("2d").drawImage(img,0,0,HI.width,HI.height);c.width=img.width*k;c.height=img.height*k;var x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height),p=d.data;for(var i=0;i<p.length;i+=4){var g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11);g=Math.max(0,Math.min(255,(g-128)*1.5+128));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);var t=document.createElement("canvas"),q=360/Math.max(img.width,img.height);t.width=img.width*q;t.height=img.height*q;t.getContext("2d").drawImage(img,0,0,t.width,t.height);IMG=t.toDataURL("image/jpeg",.6);return c}
@@ -429,10 +498,101 @@ function inferBoxedPhase(its,c){
   return"";
  }catch(e){_PHDBG="err:"+e.message;return""}
 }
+function inferElecSymbols(its,c){
+ var res={kwm:"",kwh:"",fuse:"",syms:[]};
+ try{
+  if(!its||!its.length||!c)return res;
+  var ctx2=c.getContext("2d");
+  if(!ctx2)return res;
+  var binGap=function(xA,xB,y1,y2){
+   var gx=Math.max(0,Math.floor(xA)),gx2=Math.min(c.width,Math.ceil(xB));
+   var gy=Math.max(0,Math.floor(y1)),gy2=Math.min(c.height,Math.ceil(y2));
+   var gw=gx2-gx,gh=gy2-gy;
+   if(gw<10||gh<8||gw>c.width*0.4||gh>c.height*0.25)return null;
+   var d=ctx2.getImageData(gx,gy,gw,gh).data,gray=new Uint8Array(gw*gh),sum=0;
+   for(var i=0;i<gw*gh;i++){var g=Math.round(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11);gray[i]=g;sum+=g;}
+   var mean=sum/(gw*gh),thr=mean-18,mask=new Uint8Array(gw*gh),ink=0;
+   var mnX=gw,mxX=0,mnY=gh,mxY=0;
+   for(var y=0;y<gh;y++){
+    for(var x=0;x<gw;x++){
+     if(gray[y*gw+x]<thr){
+      // Skip thin horizontal form gridlines along very top/bottom edges
+      if(y<2||y>gh-3)continue;
+      mask[y*gw+x]=1;ink++;
+      if(x<mnX)mnX=x;if(x>mxX)mxX=x;if(y<mnY)mnY=y;if(y>mxY)mxY=y;
+     }
+    }
+   }
+   if(ink<12||mxX<=mnX||mxY<=mnY)return null;
+   var bw=mxX-mnX+1,bh=mxY-mnY+1,asp=bw/bh;
+   // Edge density in tight bbox (for circle check)
+   var bT=0,bB=0,bL=0,bR=0,cI=0,cN=0,eh=Math.max(2,Math.round(bh*0.22)),ew=Math.max(2,Math.round(bw*0.22));
+   for(var yy=mnY;yy<=mxY;yy++){
+    for(var xx=mnX;xx<=mxX;xx++){
+     if(!mask[yy*gw+xx])continue;
+     if(yy<mnY+eh)bT++;if(yy>mxY-eh)bB++;if(xx<mnX+ew)bL++;if(xx>mxX-ew)bR++;
+     if(xx>mnX+ew&&xx<mxX-ew&&yy>mnY+eh&&yy<mxY-eh)cI++;
+    }
+   }
+   var midY=Math.round((mnY+mxY)/2),trans=0,prev=0;
+   for(var xx2=mnX;xx2<=mxX;xx2++){
+    var cur=mask[midY*gw+xx2]|(midY>0?mask[(midY-1)*gw+xx2]:0)|(midY+1<gh?mask[(midY+1)*gw+xx2]:0);
+    if(cur&&!prev)trans++;prev=cur;
+   }
+   cN=Math.max(1,(bw-2*ew)*(bh-2*eh));
+   return{gw:gw,gh:gh,bw:bw,bh:bh,asp:asp,ink:ink,bT:bT/(bw*eh),bB:bB/(bw*eh),bL:bL/(bh*ew),bR:bR/(bh*ew),cDens:cI/cN,trans:trans};
+  };
+  var kwBoxes=[],numBoxes=[],aBoxes=[];
+  for(var q=0;q<its.length;q++){
+   var t=String(its[q].t||"").toUpperCase().trim(),b=bb(its[q]);
+   if(/^KW\.?$/.test(t))kwBoxes.push({t:t,b:b});
+   else if(/^\d{1,3}[.,]\d{1,2}$/.test(t))numBoxes.push({t:t,b:b,v:t.replace(",",".")});
+   else if(/^A\.?$/.test(t))aBoxes.push({t:t,b:b});
+  }
+  kwBoxes.forEach(function(kb){
+   var kh=kb.b[3]-kb.b[1],ky=(kb.b[1]+kb.b[3])/2,best=null;
+   numBoxes.forEach(function(nb){
+    var ny=(nb.b[1]+nb.b[3])/2;
+    if(Math.abs(ny-ky)>kh*1.2)return;
+    var gap=nb.b[0]-kb.b[2];
+    if(gap<kh*0.4||gap>kh*8)return;
+    if(!best||gap<best.gap)best={nb:nb,gap:gap};
+   });
+   if(!best)return;
+   var st=binGap(kb.b[2]+2,best.nb.b[0]-2,Math.min(kb.b[1],best.nb.b[1])-kh*0.18,Math.max(kb.b[3],best.nb.b[3])+kh*0.18);
+   if(!st)return;
+   if(!res.kwm&&st.asp>=0.65&&st.asp<=1.45&&st.bT>=0.08&&st.bB>=0.08&&st.bL>=0.08&&st.bR>=0.08&&st.cDens>=0.06){
+    res.kwm=best.nb.v;res.syms.push("(M) motor kW="+best.nb.v);
+   }else if(!res.kwh&&st.asp>=1.45&&(st.trans>=3||(st.bT>=0.10&&st.bB>=0.10))){
+    res.kwh=best.nb.v;res.syms.push("[R] heat kW="+best.nb.v);
+   }
+  });
+  aBoxes.forEach(function(ab){
+   if(res.fuse)return;
+   var ah=ab.b[3]-ab.b[1],ay=(ab.b[1]+ab.b[3])/2;
+   var st=binGap(ab.b[0]-ah*3.2,ab.b[0]-2,ab.b[1]-ah*0.15,ab.b[3]+ah*0.15);
+   if(!st||st.asp<1.3||st.bT<0.12||st.bB<0.12)return;
+   var fv="";
+   numBoxes.forEach(function(nb){
+    var ny=(nb.b[1]+nb.b[3])/2;
+    if(!fv&&Math.abs(ny-ay)<ah*1.2&&nb.b[0]>ab.b[2]-2&&nb.b[0]-ab.b[2]<ah*6)fv=nb.v;
+   });
+   if(!fv){
+    for(var q2=0;q2<its.length;q2++){
+     var t2=String(its[q2].t||"").trim(),b2=bb(its[q2]);
+     if(/^\d{2,3}$/.test(t2)&&Math.abs((b2[1]+b2[3])/2-ay)<ah*1.2&&b2[0]>ab.b[2]-2&&b2[0]-ab.b[2]<ah*6){fv=t2;break;}
+    }
+   }
+   if(fv&&parseInt(fv,10)>=10&&parseInt(fv,10)<=250){res.fuse=fv;res.syms.push("[Fuse] "+fv+" A");}
+  });
+ }catch(e){}
+ return res;
+}
  if(!o.phase&&items&&typeof HI!=="undefined"&&HI){var bp2=inferBoxedPhase(items,HI);if(bp2){o.phase=bp2}}
+ if(items&&typeof HI!=="undefined"&&HI){var es=inferElecSymbols(items,HI);if(es.kwm&&!o.kwm){o.kwm=es.kwm;if(o.chk.indexOf("kwm")<0)o.chk.push("kwm");}if(es.kwh&&!o.kwh){o.kwh=es.kwh;if(o.chk.indexOf("kwh")<0)o.chk.push("kwh");}if(es.fuse&&!/Max fuse/i.test(o.notes||"")){o.notes=(o.notes?o.notes+"; ":"")+"Max fuse "+es.fuse+" A";}if(es.syms.length){var st2="Visual symbols: "+es.syms.join(", ");o.notes=(o.notes?o.notes+"; ":"")+st2;}}
  var gm=function(k,v){if(!v)return;if(k=="amps")v=v.replace(/\s*A$/,"").replace(",",".")+" A";if(k=="hz"||k=="volts")v=v.replace(/\s*(HZ|V)$/,"");if(k=="phase")v=v.replace(/\D.*$/,"");if(k=="charge")v=v.toLowerCase();var key=k=="volts"?"v":k=="amps"?"a":k=="phase"?"ph":k=="refrigerant"?"ref":k=="charge"?"chg":k;if(!o[k]){o[k]=v}else if(nrm(o[k])!=nrm(v)){o[k]=v;o.chk.push(key)}};gm("model",G.model);gm("serial",G.serial);gm("volts",G.volts);gm("phase",G.phase);gm("hz",G.hz);gm("amps",G.amps);gm("charge",G.charge);if(G.kw&&!o.kwx){o.kwx=G.kw.replace(/\s*KW/,"");o.chk.push("kwx")}if(o.kwx&&!o.kwh&&!o.kwm&&/Fryer|Oven|Griddle|Steam|Brat|Kettle|Salamander|Boiler|water heater|Toaster/i.test(o.type||"")){o.kwh=o.kwx;o.chk.push("kwh")}var MP={model:"model",serial:"serial",volts:"v",amps:"a",hz:"hz",refrigerant:"ref",charge:"chg",kwx:"kwx",kwm:"kwm",kwh:"kwh"};for(var fk in MP){if(!o[fk])continue;var val=String(o[fk]);if(fk=="amps"||fk=="charge")val=val.split(" ")[0];var nv=nrm(val);if(nv.length<2)continue;var lo=1;items.forEach(function(it){if(nrm(it.t).indexOf(nv)>-1)lo=Math.min(lo,it.m)});if(lo<.85&&o.chk.indexOf(MP[fk])<0)o.chk.push(MP[fk])}}var rawPlate=String(text||"").trim();
  if(rawPlate){var cleanLines=[],seenL={};rawPlate.split("\n").forEach(function(ln){var s=ln.trim();if(!s)return;var k=s.toUpperCase();if(!seenL[k]){seenL[k]=1;cleanLines.push(s)}});var prior=String(o.notes||"").trim();o.notes=(prior?prior+"\n\n":"")+"[COMPLETE OFFLINE NAMEPLATE OCR — VERIFY AGAINST ORIGINAL PHOTO]\n"+cleanLines.join("\n")}
- var n=put(o),miss=[["brand","brand"],["model","model"],["serial","serial"],["ref","refrigerant"],["chg","charge"],["v","voltage"],["a","amps"],["ph","phase"],["hz","Hz"]].filter(function(k){var e=$("f_"+k[0]);return e&&!e.value}).map(function(k){return k[1]}).join(", ")||"none";$("sc").innerHTML=thumb()+'<span class="'+(n>3?"good":"bad")+'">Offline reader ('+eng+') filled '+n+' fields.</span>'+(eng=="backup"?' <span class="m">The main reader did not start ('+esc(PADERR||"unknown reason")+'). Reopen the app online once, then try again.</span>':"")+' Still empty: '+miss+' (refrigerant and charge are not on every plate). Orange boxes were worked out by rules: check them first. O/0 and B/8 are often misread.<details><summary>Raw text read</summary><pre style="white-space:pre-wrap">'+esc(text)+'</pre></details>'}
+ var n=put(o),xr=crossRefFromNotes(true);if(xr.length)n+=xr.length;var miss=[["brand","brand"],["model","model"],["serial","serial"],["ref","refrigerant"],["chg","charge"],["v","voltage"],["a","amps"],["ph","phase"],["hz","Hz"]].filter(function(k){var e=$("f_"+k[0]);return e&&!e.value}).map(function(k){return k[1]}).join(", ")||"none";$("sc").innerHTML=thumb()+'<span class="'+(n>3?"good":"bad")+'">Offline reader ('+eng+') filled '+n+' fields.</span>'+(eng=="backup"?' <span class="m">The main reader did not start ('+esc(PADERR||"unknown reason")+'). Reopen the app online once, then try again.</span>':"")+(xr.length?' <span class="good">(Cross-ref filled: '+esc(xr.join(", "))+')</span>':"")+' Still empty: '+miss+' (refrigerant and charge are not on every plate). Orange boxes were worked out by rules: check them first. O/0 and B/8 are often misread.<details><summary>Raw text read</summary><pre style="white-space:pre-wrap">'+esc(text)+'</pre></details>'}
 function ocr(c,why,bp){var sc=$("sc");PEND=true;sc.innerHTML=thumb()+(why?'<span class="m">'+esc(why)+'</span><br>':"")+'<span id="pg">Reading the plate offline…</span>';bp=bp||Promise.resolve([]);
 var run=ls("fkdeep")==="0"?padText().then(function(t){return{t:t,e:"PaddleOCR fast"}}):deepScan().then(function(a){return{t:itemsText(a),e:"PaddleOCR deep",R:a.R,items:a}});
 run.then(function(r){if(!r.t||!r.t.trim())throw new Error("No readable text detected. Try moving closer with less glare.");say("Checking barcode/QR & auto-filling fields…");return bp.then(function(cs){if(cs.length||!r.R)return cs;return decCanvas(crop(HI,r.R.x,r.R.y,r.R.w,r.R.h,Math.min(2400,Math.max(r.R.w,r.R.h))).c).then(function(a){showBC(a);return a}).catch(function(){return cs})}).then(function(cs){finish(r.t,r.e,cs,r.items)})}).catch(function(e){PADERR=(e&&e.message)||PADERR||"unknown";sc.innerHTML=thumb()+'<span class="bad">Offline OCR could not read this plate: '+esc(PADERR)+'</span><p class="m">Check offline OCR readiness above, retake the photo straight-on without glare, or enter values manually.</p>'})}
