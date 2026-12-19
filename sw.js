@@ -1,4 +1,4 @@
-const CACHE = "fieldkit-pro-v18-github-offline";
+const CACHE = "fieldkit-pro-v19-github-offline";
 const CORE_SHELL = ["./", "index.html", "manifest.json"];
 const STATIC_ASSETS = [
   "icon-192.png",
