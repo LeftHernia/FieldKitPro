@@ -1,0 +1,18 @@
+PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED
+Copyright (c) 2026 JoCE Technology. All rights reserved.
+
+Product: FieldKit Pro
+Publisher: JoCE Technology
+Contact: fieldkitpro@gmail.com
+
+This software, including its source code, parsing rules, UI design, calculators,
+documentation, and compiled packages, is proprietary and confidential property
+of JoCE Technology.
+
+Unauthorized copying, modification, redistribution, sublicensing, reverse
+engineering, or sharing (including via third-party file-sharing apps or
+unlicensed mirrors) is strictly prohibited without prior written authorization
+from JoCE Technology or a valid paid Enterprise License Agreement.
+
+Third-party open-source libraries inside the ocr/ directory remain subject to
+their respective original licenses (Apache-2.0 / MIT as applicable).
