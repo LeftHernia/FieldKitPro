@@ -1,4 +1,4 @@
-const CACHE = "fieldkit-pro-v31-github-offline";
+const CACHE = "fieldkit-pro-v33-github-offline";
 const CORE_SHELL = ["./", "index.html", "manifest.json"];
 const STATIC_ASSETS = [
   "icon-192.png",
@@ -21,10 +21,11 @@ self.addEventListener("install", event => {
 
     for (const path of ALL_ASSETS) {
       try {
-        const req = new Request(path, { cache: "reload" });
+        const resolvedUrl = new URL(path, self.registration.scope).href;
+        const req = new Request(resolvedUrl, { cache: "reload" });
         const response = await fetch(req);
         if (!response.ok) throw new Error("HTTP " + response.status);
-        await cache.put(path, response);
+        await cache.put(resolvedUrl, response);
         cached.push(path);
       } catch (error) {
         failed.push({ path, error: String(error) });
