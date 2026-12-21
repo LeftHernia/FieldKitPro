@@ -67,6 +67,30 @@ Deno.serve(async (req) => {
       const { error: actionError } = await admin.from("equipment_report_actions").upsert(rows, { onConflict: "source_key", ignoreDuplicates: true });
       if (actionError) throw actionError;
     }
+    // Optional, explicit email opt-in. Email contains only a brief summary and no site/serial/photo data.
+    if (report.payload?.notifyByEmail === true && Deno.env.get("RESEND_API_KEY") && Deno.env.get("ALERT_FROM_EMAIL")) {
+      try {
+        const { data: authUser } = await admin.auth.admin.getUserById(report.owner_id);
+        const recipient = authUser?.user?.email;
+        if (recipient) {
+          const brief = String(analysis.summary ?? "Your equipment report has been analysed.").slice(0, 1200);
+          const safeBrief = brief.replace(/[&<>"]/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]!));
+          const safetyCount = Array.isArray(analysis.safetyFlags) ? analysis.safetyFlags.length : 0;
+          const actionCount = rows.length;
+          const notice = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + Deno.env.get("RESEND_API_KEY"), "Content-Type": "application/json" },
+            body: JSON.stringify({
+              from: Deno.env.get("ALERT_FROM_EMAIL"),
+              to: [recipient],
+              subject: "FieldKit Pro report analysis ready for review",
+              html: "<p>Your equipment report has been analysed.</p><p>" + safeBrief + "</p><p>Suggested corrective actions awaiting your review: " + actionCount + ". Safety flags: " + safetyCount + ".</p><p>AI recommendations are advisory. A qualified technician must review them before work.</p>"
+            })
+          });
+          if (notice.ok) await admin.from("equipment_reports").update({ email_notified_at: new Date().toISOString() }).eq("id", reportId);
+        }
+      } catch (mailError) { console.error("FieldKit email notification failed", mailError); }
+    }
     return response({ ok: true, reportId, status: "review_required" });
   } catch (e) {
     await admin.from("equipment_reports").update({ processing_status: "failed" }).eq("id", reportId);
