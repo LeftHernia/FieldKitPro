@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FieldKit Pro",
   "short_name": "FieldKit Pro",
-  "description": "Offline-first commercial kitchen and HVACR dataplate scanner, PM scheduler, and field calculators by JoCE Technology.",
+  "description": "Offline-first HVACR and commercial kitchen equipment technician field app for nameplate scanning, equipment records, service logs, preventive maintenance scheduling, and field calculators.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
