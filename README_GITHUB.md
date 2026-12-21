@@ -1,4 +1,4 @@
-# FieldKit Pro v45 — Offline-First HVACR, Refrigeration, Kitchen & Laundry Field Toolkit
+# FieldKit Pro v46 — Offline-First HVACR, Refrigeration, Kitchen & Laundry Field Toolkit
 
 FieldKit Pro is an offline-first Progressive Web App for HVACR, refrigeration, commercial kitchen, industrial food-production and laundry maintenance technicians.
 
@@ -12,7 +12,8 @@ FieldKit Pro is an offline-first Progressive Web App for HVACR, refrigeration, c
 - HVAC Audit: 20 equipment families with generic equipment-specific PM tasks, evidence and local audit records.
 - Refrigeration, kitchen and laundry Equipment Audit: 29 equipment families across eight groups, including industrial food-production lines.
 - Service log, PM scheduler, calculators, printing, local backup and restore.
-- Backup v45 preserves HVAC and Equipment Audit collections and unknown future database collections; imported identifiers and image data are validated before use.
+- Backup v46 preserves HVAC and Equipment Audit collections, unknown future database collections, report queue metadata and IndexedDB photo attachments; imported identifiers and image data are validated before use.
+- Queued report images are stored in IndexedDB rather than localStorage; report sync supports duplicate guards, in-flight locks, retry and 204 acknowledgements.
 - Local-first data storage. Equipment, service and audit records remain on the device unless the user explicitly uses a configured cloud feature.
 
 ## Offline cache and upgrade behavior
@@ -53,6 +54,7 @@ GitHub Actions runs the universal nameplate, parser provenance, HEIC conversion,
     node tests/equipment-audit.test.js
     node tests/backup-migration.test.js
     node tests/backup-import-safety.test.js
+    node tests/report-queue.test.js
     node tests/offline-cache.test.js
     node tests/offline-cache-preservation.test.js
     node --check ocr/heic-image.js
