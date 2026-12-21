@@ -429,7 +429,7 @@ function prepareOfflineOCR(){
    out.textContent="Browser storage estimate: "+freeMiB+" MiB available. Preparing OCR files…";
   }
   var channel=new MessageChannel(),finished=false;
-  var timeout=setTimeout(function(){if(!finished){finished=true;channel.port1.close();out.textContent="OCR preparation timed out or the service worker did not respond. Reopen the app and retry; existing records were not changed.";out.style.color="#b45309"}},180000);
+  var timeout=setTimeout(function(){if(!finished){finished=true;channel.port1.close();out.textContent="OCR preparation timed out or the service worker did not respond. Reopen the app and retry; existing records were not changed.";out.style.color="#b45309"}},900000);
   channel.port1.onmessage=function(ev){
    var d=ev.data||{};
    if(d.type==="progress"){out.textContent="Offline OCR preparation: "+d.completed+"/"+d.total+" files — "+d.path+(d.message?" ("+d.message+")":"");return}
