@@ -1,4 +1,4 @@
-name: Universal Nameplate Tests
+name: FieldKit Pro OCR and Offline Cache Tests
 
 on:
   push:
@@ -9,11 +9,13 @@ on:
     paths:
       - "ocr/universal-nameplate.js"
       - "tests/universal-nameplate.test.js"
+      - "tests/offline-cache.test.js"
+      - "sw.js"
       - "index.html"
       - ".github/workflows/universal-nameplate-tests.yml"
 
 jobs:
-  parser-tests:
+  parser-and-cache-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,3 +24,7 @@ jobs:
           node-version: 20
       - name: Run universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
+      - name: Run offline cache lifecycle regression tests
+        run: node tests/offline-cache.test.js
+      - name: Compile service worker syntax
+        run: node --check sw.js
