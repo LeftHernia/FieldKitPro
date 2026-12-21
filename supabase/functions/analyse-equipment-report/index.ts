@@ -58,13 +58,13 @@ Deno.serve(async (req) => {
       .update({ analysis, processing_status: "review_required" }).eq("id", reportId);
     if (updateError) throw updateError;
     const suggestions = Array.isArray(analysis.correctiveActions) ? analysis.correctiveActions : [];
-    const rows = suggestions.filter((a: Record<string, unknown>) => typeof a.action === "string" && a.action.trim()).map((a: Record<string, unknown>) => ({
-      report_id: reportId, owner_id: report.owner_id, action: String(a.action).slice(0, 2000),
+    const rows = suggestions.filter((a: Record<string, unknown>) => typeof a.action === "string" && a.action.trim()).map((a: Record<string, unknown>, index: number) => ({
+      source_key: reportId + ":" + index, report_id: reportId, owner_id: report.owner_id, action: String(a.action).slice(0, 2000),
       priority: ["low","medium","high","urgent"].includes(String(a.priority)) ? String(a.priority) : "medium",
       requires_qualified_technician: true, status: "pending_review"
     }));
     if (rows.length) {
-      const { error: actionError } = await admin.from("equipment_report_actions").insert(rows);
+      const { error: actionError } = await admin.from("equipment_report_actions").upsert(rows, { onConflict: "source_key", ignoreDuplicates: true });
       if (actionError) throw actionError;
     }
     return response({ ok: true, reportId, status: "review_required" });
