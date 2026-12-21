@@ -25,4 +25,17 @@ const tests=[
   }
 ];
 tests.forEach(t=>{const got=values(t.raw);Object.keys(t.expected).forEach(k=>assert.strictEqual(got[k],t.expected[k],t.name+" / "+k));});
-console.log("Universal Nameplate Interpreter tests passed: "+tests.length);
+
+const boxes=[
+  ["220/380",10,100],["VAC",95,100],["3",180,100],["PH",205,100],
+  ["60",260,100],["HZ",285,100],["11",335,100],["kW",360,100],
+  ["Max",410,100],["18",450,100],["Amp",475,100]
+].map(([t,x,y])=>({t,p:[[x,y],[x+35,y],[x+35,y+18],[x,y+18]],m:0.95}));
+const geo=U.extract("",boxes);
+assert.strictEqual(geo.volts.value,"220/380","geometry / voltage");
+assert.strictEqual(geo.phase.value,"3","geometry / phase");
+assert.strictEqual(geo.hz.value,"60","geometry / frequency");
+assert.strictEqual(geo.maxAmp.value,"18 A","geometry / max current");
+assert.strictEqual(geo.unclassifiedPowerKW.value,"11 kW","geometry / power");
+
+console.log("Universal Nameplate Interpreter tests passed: "+tests.length+" text fixtures + geometry fixture");
