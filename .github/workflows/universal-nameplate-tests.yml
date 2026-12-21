@@ -25,6 +25,8 @@ jobs:
           node-version: 20
       - name: Run universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
+      - name: Run FieldKit v43 parser safety tests
+        run: node tests/fieldkit-v43-parser.test.js
       - name: Run offline cache lifecycle regression tests
         run: node tests/offline-cache.test.js
       - name: Compile service worker syntax
