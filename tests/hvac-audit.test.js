@@ -3,10 +3,11 @@ const assert = require("node:assert/strict");
 const audit = require("../hvac-audit.js");
 
 const families = audit.getFamilies();
-assert.equal(families.length, 12, "all supported HVAC families are listed");
+assert.equal(families.length, 20, "all supported HVAC families are listed");
 const expected = [
   "self-contained","mini-split","pacu","rtu","heat-pump","air-handler",
-  "vrf","make-up-air","precision-ac","ptac","ducted-split","water-source-hp"
+  "vrf","make-up-air","precision-ac","ptac","ducted-split","water-source-hp",
+  "chiller","cooling-tower","boiler","fan-coil","ventilation-fan","doas","erv","evaporative-cooler"
 ];
 expected.forEach(type => {
   const items = audit.getChecklist(type);
@@ -34,4 +35,4 @@ const html = audit.render({units:[{id:"u1",site:"Plant Room"}],hvacAudits:[]});
 assert.match(html,/HVAC Audit/);
 assert.match(html,/Rooftop unit/);
 assert.match(html,/OEM/);
-console.log("FieldKit HVAC Audit tests passed: 12 families, task integrity, summary, validation and rendering.");
+console.log("FieldKit HVAC Audit tests passed: 20 families, task integrity, summary, validation and rendering.");
