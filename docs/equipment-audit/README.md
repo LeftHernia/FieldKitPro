@@ -10,6 +10,7 @@ A data-driven, offline-capable PM/audit workflow for residential, commercial and
 - Commercial refrigeration: reach-in/undercounter; prep table/chef base; walk-in cooler/freezer; display case/multideck; commercial ice machine; blast chiller/shock freezer.
 - Commercial/industrial refrigeration: multiplex compressor rack; industrial cold store/blast freezer/process room; industrial process chiller/glycol package.
 - Commercial kitchen: fryer/pressure fryer; commercial/combi oven; range/griddle/charbroiler/salamander; steam kettle/tilting braising pan; dishwasher/glasswasher/pot washer; mixer/slicer/grinder/food processor; coffee/espresso machine.
+- Industrial food production: industrial batch cooking/kettles/bratt pans; rack/rotary/conveyor ovens; industrial mixing, grinding, slicing and emulsifying lines; flight/conveyor dishwashing; clean-in-place (CIP) skids.
 - Laundry: commercial washer/washer-extractor; commercial/industrial tumble dryer; flatwork ironer/press/finisher; industrial laundry line/tunnel washer/press; dry-cleaning/solvent recovery.
 
 ## Audit behavior
