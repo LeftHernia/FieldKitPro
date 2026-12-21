@@ -2,7 +2,7 @@
 "use strict";
 const CACHE = "fieldkit-pro-v44-heic-heif";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js"];
+const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
