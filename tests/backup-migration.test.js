@@ -19,4 +19,7 @@ assert.equal(current.equipmentAudits[0].id,"e1");
 assert.equal(current.futureCollection[0].id,"future","unknown future database collections remain preserved");
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],hvacAudits:{}},ok),/hvacAudits/);
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],equipmentAudits:[null]},ok),/equipmentAudits/);
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:'x"><img src=x onerror=alert(1)>'}],calls:[]},ok),/identity/);
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u1",img:'data:image/jpeg;base64,"><svg onload=alert(1)>'}],calls:[]},ok),/identity/);
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[{id:"c1",unit:"bad id ' "}]},ok),/identity/);
 console.log("Backup migration tests passed: legacy compatibility, both audit collections, future collection preservation and invalid-shape rejection.");
