@@ -1,12 +1,12 @@
-/* FieldKit Pro v41 — core-shell activation plus explicit, retryable OCR preparation.
-   OCR model downloads are never allowed to block app startup or silently consume storage. */
+/* FieldKit Pro v44 — core-shell activation plus explicit, retryable OCR and HEIC preparation. */
 "use strict";
-const CACHE = "fieldkit-pro-v41-offline-ocr";
+const CACHE = "fieldkit-pro-v44-heic-heif";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
+  "ocr/libheif.js",
   "ocr/det.onnx",
   "ocr/rec.onnx",
   "ocr/dict.txt",
@@ -15,6 +15,7 @@ const OCR_ASSETS = [
   "ocr/ort-wasm-simd-threaded.wasm"
 ];
 const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);
+const HEIC_CODEC_SOURCE = "https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js";
 const STATUS_URL = new URL("./__offline-assets-status.json", self.registration.scope).href;
 
 async function putVerified(cache, url, response) {
@@ -96,7 +97,8 @@ async function prepareOcrAssets(port) {
             const timer = setTimeout(() => controller.abort(), 240000);
             let response;
             try {
-              response = await fetch(new Request(url, { cache: "reload", signal: controller.signal }));
+              const sourceUrl = path === "ocr/libheif.js" ? HEIC_CODEC_SOURCE : url;
+              response = await fetch(new Request(sourceUrl, { cache: "reload", mode: sourceUrl === url ? "same-origin" : "cors", signal: controller.signal }));
             } finally {
               clearTimeout(timer);
             }
@@ -175,6 +177,21 @@ self.addEventListener("fetch", event => {
   }
 
   const cacheKey = event.request.url;
+  if (url.pathname.endsWith("/ocr/libheif.js")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(event.request.url);
+      if (hit) return hit;
+      const response = await fetch(new Request(HEIC_CODEC_SOURCE, { cache: "reload", mode: "cors" }));
+      await putVerified(cache, event.request.url, response);
+      return response;
+    })().catch(error => new Response("HEIC decoder unavailable: " + (error && error.message ? error.message : String(error)), {
+      status: 503, headers: { "Content-Type": "text/plain" }
+    })));
+    return;
+  }
+
+
   if (isHtmlRequest(event.request, url)) {
     event.respondWith((async () => {
       try {
