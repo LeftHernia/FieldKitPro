@@ -131,6 +131,76 @@
       ["Electrical & controls","Inspect terminals, grounding, motor/compressor protection, thermostat and water safeties.","Scheduled inspection","Correct interlocks; no bypassed flow/low-temperature protection."],
       ["Performance","Record EWT/LWT, water flow evidence, entering/leaving air, volts/amps and mode.","After service / seasonal","Compare with approved selection data and baseline."]
     ]}
+    ,
+    "chiller": { label: "Chiller (air-cooled or water-cooled)", tasks: [
+      ["Chiller package","Inspect base, panels, insulation, vibration isolators, service clearances and leak evidence.","Each visit","No unsafe access, loose panels, abnormal vibration or fluid leakage."],
+      ["Evaporator / water side","Inspect water connections, insulation, strainers, vents, drains, flow proving and freeze protection.","Each visit","No leaks; flow and water quality meet OEM requirements."],
+      ["Condenser section","For air-cooled units inspect coils/fans; for water-cooled units inspect condenser-water flow, tubes and approach indicators.","Per OEM/site schedule","Use correct condenser type and OEM cleaning procedure."],
+      ["Compressor & oil","Review compressor status, oil level/quality where applicable, heater operation and fault history.","Per OEM schedule","Values and oil type/level within matched OEM requirements."],
+      ["Refrigerant circuit","Record circuit-specific pressures/temperatures, refrigerant identity and leak indicators using OEM procedure.","Condition-based / OEM schedule","No blind charging; each circuit and compressor recorded separately."],
+      ["Electrical & starter","Inspect disconnect, starter/VFD, terminals, grounding, protection and compressor electrical readings.","Scheduled inspection","Compare to chiller and component nameplates; no generic current limits."],
+      ["Controls & safeties","Review flow switches, freeze protection, pressure cutouts, oil protection, sensors and alarm history.","Scheduled functional test","All safeties enabled and functional; no unapproved overrides."],
+      ["Performance & water treatment","Record EWT/LWT, condenser water conditions, flow evidence, load, kW and operating alarms.","Seasonal / scheduled trend review","Compare with selection data, OEM limits and water-treatment plan."]
+    ]},
+    "cooling-tower": { label: "Cooling tower", tasks: [
+      ["Structure & access","Inspect basin, casing, supports, ladders, handrails, access platforms and corrosion.","Each visit","Safe access; no structural damage or unsafe corrosion."],
+      ["Fill, drift eliminators & louvers","Inspect fill blockage, scaling, biological fouling, drift eliminators and louvers.","Per water-treatment/site plan","Components secure and clean using approved hygiene controls."],
+      ["Fan & drive","Inspect fan blades, hub, gearbox, coupling, belts, bearings, guards and vibration.","Scheduled inspection","No cracks, looseness, abnormal vibration or noise; OEM torque/alignment values used."],
+      ["Water distribution","Inspect spray nozzles, headers, strainers, basin level, make-up and bleed-off.","Per site water-treatment plan","Uniform distribution; no blocked nozzles or uncontrolled overflow."],
+      ["Water treatment & hygiene","Review water-treatment logs, conductivity, chemical dosing, microbial control and cleaning records.","Per water-management plan","Follow site water-management and public-health requirements."],
+      ["Motor & controls","Inspect motor, VFD, isolator, terminals, level controls, freeze protection and alarms.","Scheduled inspection","Electrical ratings matched to motor plate and approved diagram."],
+      ["Operational readings","Record entering/leaving water temperatures, ambient wet-bulb if available, fan status and water condition.","Scheduled trend review","Compare approach/range to design and seasonal baseline."]
+    ]},
+    "boiler": { label: "Boiler / hydronic heating plant", tasks: [
+      ["Plant room & casing","Inspect access, ventilation, combustion air, casing, insulation, supports and leaks.","Each visit","No unsafe access, water/fuel leak or blocked ventilation."],
+      ["Burner & combustion","Inspect burner, ignition, flame safeguard, fuel train and flue/venting under OEM procedure.","Per OEM / qualified combustion schedule","Only qualified personnel; combustion readings within exact OEM and local code limits."],
+      ["Heat exchanger & flue","Inspect heat exchanger condition, flue integrity, condensate neutralizer where fitted and signs of corrosion.","Per OEM schedule","No evidence of flue gas leakage, blockage or unsafe deterioration."],
+      ["Water circuit","Inspect system pressure, expansion vessel, pumps, valves, strainers, air vents and leaks.","Each visit","Pressure and water chemistry within design/OEM limits."],
+      ["Safety devices","Verify high limit, low-water cutoff, pressure relief path, flame safeguard and interlocks per authorized test plan.","Scheduled functional test","Never cap, isolate or bypass safety relief/protection."],
+      ["Electrical & controls","Inspect supply, burner control, pump starters, sensors, BMS interface and alarms.","Scheduled inspection","No damaged wiring; controls and safeties operate correctly."],
+      ["Performance","Record flow/return temperatures, pressure, fuel/electrical input and combustion results as applicable.","Seasonal / scheduled test","Compare with commissioning baseline and OEM data."]
+    ]},
+    "fan-coil": { label: "Fan coil unit (FCU) / terminal unit", tasks: [
+      ["Cabinet & access","Inspect casing, access panels, mounting, vibration isolation and ceiling/wall condition.","Each visit","No loose casing, abnormal vibration or condensate damage."],
+      ["Filter & coil","Clean/replace filter; inspect coil, fins, valves and air path.","Per OEM/site schedule","Correct filter fit; coil clean and undamaged."],
+      ["Fan & motor","Inspect blower wheel, motor, bearings, speed control and noise.","Scheduled inspection","No rubbing or abnormal noise; motor/control ratings verified."],
+      ["Condensate","Inspect pan, trap, drain line, pump and float switch if fitted.","Each visit","Drain test passes without leakage or overflow."],
+      ["Water valves & piping","Inspect control valve, actuator, unions, flexible hoses, insulation and strainers.","Scheduled inspection","No leaks; valve responds to command."],
+      ["Controls & performance","Verify thermostat/BMS command, sensor, fan speeds and entering/leaving air/water readings.","After service / seasonal","Compare with design and commissioning baseline."]
+    ]},
+    "ventilation-fan": { label: "Ventilation / exhaust fan", tasks: [
+      ["Housing & discharge","Inspect casing, roof curb/wall sleeve, weatherproofing, guards, discharge and backdraft damper.","Each visit","Secure mounting and weather seals; no unsafe discharge obstruction."],
+      ["Fan wheel & impeller","Inspect blades, hub, wheel cleanliness, corrosion and clearance.","Scheduled inspection","No cracks, looseness, fouling or rubbing."],
+      ["Drive & bearings","Inspect belt, sheaves, coupling, bearings, lubrication points and motor base.","Per OEM/site schedule","Lubricants, tension and alignment per OEM."],
+      ["Electrical & controls","Inspect isolator, motor terminals, overload, VFD, rotation and interlocks.","Scheduled inspection","Correct rotation and protection; no exposed/overheated wiring."],
+      ["Airflow & system interface","Verify airflow evidence, static pressure, dampers, kitchen hood or process interlocks as applicable.","Scheduled functional test","Compare with approved TAB/design values; fire/smoke interlocks tested only under approved plan."],
+      ["Noise & vibration","Record abnormal noise/vibration and inspect supports/flexible connectors.","Each visit","No progressive deterioration versus baseline."]
+    ]},
+    "doas": { label: "Dedicated outdoor air system (DOAS)", tasks: [
+      ["Outdoor air intake","Inspect intake hood, screens, dampers, weather protection and contamination sources.","Each visit","Intake clear and protected from water/debris."],
+      ["Filters & energy recovery","Inspect filter stages, ERV/HRV wheel or plate core, seals, bypass and frost protection.","Per OEM/site schedule","No bypass leakage, blocked core or damaged seals."],
+      ["Cooling/heating coils","Inspect DX/chilled-water/hot-water/electric sections, valves, drain and freeze protection.","Per OEM/site schedule","Coils clean; drains and freeze protection operational."],
+      ["Fans & drives","Inspect supply/exhaust fans, EC motors/VFDs, bearings, belts, guards and vibration.","Scheduled inspection","Fan speed and airflow feedback consistent with command."],
+      ["Humidity & ventilation controls","Verify humidity sensors, outdoor air control, dewpoint/enthalpy sequence and occupancy schedule.","Seasonal / functional test","Control sequence matches approved design and OEM."],
+      ["Electrical & safeties","Inspect power, grounding, overloads, smoke/fire interface and freeze/pressure safeties.","Scheduled inspection","No bypassed safety; correct wiring and protection."],
+      ["Performance","Record outdoor/supply/exhaust conditions, airflow, static pressure, humidity and recovery temperatures.","Seasonal / scheduled trend review","Compare with design and commissioning data."]
+    ]},
+    "erv": { label: "Energy recovery ventilator (ERV) / heat recovery ventilator (HRV)", tasks: [
+      ["Cabinet & intake","Inspect cabinet, weather seals, intake/exhaust hoods, screens and access.","Each visit","No water ingress or intake/exhaust obstruction."],
+      ["Filters & core","Inspect filters, heat-exchange core/wheel, seals, bypass and frost-control components.","Per OEM/site schedule","Core clean and undamaged; seals seated."],
+      ["Fans & drives","Inspect supply/exhaust fans, motors, bearings, belts and speed control.","Scheduled inspection","No abnormal noise/vibration; airflow direction correct."],
+      ["Condensate & frost control","Inspect drains, pan, defrost/bypass sequence and sensors where fitted.","Seasonal / OEM schedule","No freezing damage or condensate leakage."],
+      ["Controls & balance","Verify airflow setpoints, occupancy/CO2/humidity controls and supply/exhaust balance.","Scheduled functional test","Compare with approved ventilation design and TAB report."],
+      ["Electrical","Inspect isolator, wiring, grounding, terminals and protective devices.","Scheduled inspection","No overheating or damaged insulation."]
+    ]},
+    "evaporative-cooler": { label: "Evaporative cooler", tasks: [
+      ["Cabinet & pads","Inspect casing, pads/media, seals, distribution headers and corrosion.","Each visit","Pads seated and intact; no excessive scale or biological fouling."],
+      ["Water system","Inspect sump, pump, float valve, bleed-off, strainers, water quality and leaks.","Per water-treatment/site schedule","Water level and treatment follow manufacturer and site hygiene requirements."],
+      ["Fan & motor","Inspect fan, belt, bearings, guards, motor and vibration.","Scheduled inspection","Drive and fan condition meet OEM requirements."],
+      ["Controls & electrical","Inspect isolator, pump/fan controls, safeties, wiring and grounding.","Scheduled inspection","No damaged wiring; pump and fan interlocks operate."],
+      ["Air path & hygiene","Inspect intake/discharge, drift control, access and cleaning records.","Per site hygiene plan","No unsafe biological contamination; clean/disinfect per OEM and site plan."],
+      ["Performance","Record outdoor dry-bulb/wet-bulb, supply air temperature, water condition and fan status.","Seasonal / scheduled test","Compare to psychrometric potential and design baseline; do not use a universal efficiency target."]
+    ]}
   };
 
   var COMMON = [
@@ -217,7 +287,7 @@
       '<label class="m">Model number<input id="hva-model" placeholder="Exact model number"></label>' +
       '<label class="m">Serial number<input id="hva-serial" placeholder="Exact serial number"></label>' +
       '<label class="m">Asset / unit tag<input id="hva-tag" placeholder="Site asset ID"></label>' +
-      '<label class="m">OEM manual / work order reference<input id="hva-reference" placeholder="Manual number, revision, URL or work order"></label></div>' +
+      '<label class="m">OEM manual / work order reference<input id="hva-reference" placeholder="Manual number, revision, URL or work order"></label></div><h3>Nameplate ratings (transcribe only what is printed)</h3><p class="m">Keep component ratings separate. Leave unknown fields blank; do not infer missing values.</p><div class="fg2"><label class="m">Rated voltage / range<input id="hva-voltage" placeholder="Exact plate wording and units"></label><label class="m">Phase<input id="hva-phase" placeholder="1 / 3 / as printed"></label><label class="m">Frequency<input id="hva-frequency" placeholder="50 / 60 / 50/60 Hz"></label><label class="m">Refrigerant type<input id="hva-refrigerant" placeholder="As printed; blank if not applicable"></label><label class="m">Factory refrigerant charge<input id="hva-charge" placeholder="Value and unit"></label><label class="m">MCA<input id="hva-mca" placeholder="Minimum circuit ampacity"></label><label class="m">MOCP / MOP<input id="hva-mocp" placeholder="Maximum overcurrent protection"></label><label class="m">Compressor RLA<input id="hva-rla" placeholder="Compressor RLA only"></label><label class="m">Compressor LRA<input id="hva-lra" placeholder="Compressor LRA only"></label><label class="m">Fan FLA<input id="hva-fla" placeholder="Fan FLA; identify fan/circuit in notes"></label><label class="m">Rated capacity<input id="hva-capacity" placeholder="Value, units and rating condition"></label><label class="m">Rated input power<input id="hva-power" placeholder="kW / W as printed"></label></div>' +
       '<label class="m">Scope, operating conditions and notes<textarea id="hva-notes" placeholder="Operating mode, ambient conditions, installed options, access restrictions..."></textarea></label>' +
       '<button class="b" onclick="hvacAuditBuild()">Load equipment checklist</button></div>' +
       '<div id="hva-checklist"><div class="c m">Select an equipment family to load its inspection tasks.</div></div>' +
@@ -336,6 +406,7 @@
       serial: field("hva-serial").trim(),
       assetTag: field("hva-tag").trim(),
       manualReference: field("hva-reference").trim(),
+      nameplate: { voltage:field("hva-voltage").trim(), phase:field("hva-phase").trim(), frequency:field("hva-frequency").trim(), refrigerant:field("hva-refrigerant").trim(), factoryCharge:field("hva-charge").trim(), mca:field("hva-mca").trim(), mocp:field("hva-mocp").trim(), compressorRla:field("hva-rla").trim(), compressorLra:field("hva-lra").trim(), fanFla:field("hva-fla").trim(), capacity:field("hva-capacity").trim(), power:field("hva-power").trim() },
       notes: field("hva-notes").trim(),
       readings: field("hva-readings").trim(),
       defects: field("hva-defects").trim(),
