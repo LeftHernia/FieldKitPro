@@ -34,10 +34,10 @@ const noteEnd = html.indexOf("\nfunction organisePlateNotes", noteStart);
 assert(noteStart >= 0 && noteEnd > noteStart, "formatPlateNotes function must be present");
 vm.runInContext(html.slice(noteStart, noteEnd) + "\nthis.__formatPlateNotes = formatPlateNotes;", sandbox);
 const organised = sandbox.__formatPlateNotes(
-  "IDENTIFICATION / ORIGIN\\nMade in China\\n" +
-  "IDENTIFICATION / ORIGIN\\nMade in China\\n" +
-  "CERTIFICATION / WARNINGS\\nCE\\n" +
-  "OTHER PRINTED DATA\\nUnited Electronics Co"
+  "IDENTIFICATION / ORIGIN\nMade in China\n" +
+  "IDENTIFICATION / ORIGIN\nMade in China\n" +
+  "CERTIFICATION / WARNINGS\nCE\n" +
+  "OTHER PRINTED DATA\nUnited Electronics Co"
 );
 assert.strictEqual((organised.match(/IDENTIFICATION \/ ORIGIN/g) || []).length, 1, "notes heading must not repeat");
 assert.strictEqual((organised.match(/Made in China/g) || []).length, 1, "duplicate notes lines must be removed");
