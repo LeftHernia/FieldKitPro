@@ -42,3 +42,47 @@ create policy fieldkit_users_read_own_nameplates on storage.objects
 
 -- Inserts are performed by the Edge Function using its server-only service-role key
 -- after it validates the caller's JWT. Never expose the service-role key in the PWA.
+
+-- Human-review queue for suggested corrective actions. No equipment commands are executed.
+create table if not exists public.equipment_report_actions (
+  id uuid primary key default gen_random_uuid(),
+  report_id text not null references public.equipment_reports(id) on delete cascade,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  action text not null,
+  priority text not null check (priority in ('low','medium','high','urgent')),
+  requires_qualified_technician boolean not null default true,
+  status text not null default 'pending_review'
+    check (status in ('pending_review','approved','assigned','in_progress','completed','rejected')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz
+);
+create index if not exists equipment_report_actions_owner_status_idx
+  on public.equipment_report_actions(owner_id, status, created_at desc);
+alter table public.equipment_report_actions enable row level security;
+revoke all on public.equipment_report_actions from anon;
+grant select, update, delete on public.equipment_report_actions to authenticated;
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='equipment_report_actions' and policyname='users_read_own_report_actions') then
+    create policy users_read_own_report_actions on public.equipment_report_actions
+      for select to authenticated using (auth.uid() = owner_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='equipment_report_actions' and policyname='users_update_own_report_actions') then
+    create policy users_update_own_report_actions on public.equipment_report_actions
+      for update to authenticated using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='equipment_report_actions' and policyname='users_delete_own_report_actions') then
+    create policy users_delete_own_report_actions on public.equipment_report_actions
+      for delete to authenticated using (auth.uid() = owner_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='equipment_reports' and policyname='users_delete_own_equipment_reports') then
+    create policy users_delete_own_equipment_reports on public.equipment_reports
+      for delete to authenticated using (auth.uid() = owner_id);
+  end if;
+end $$;
+grant delete on public.equipment_reports to authenticated;
+
+drop policy if exists fieldkit_users_delete_own_nameplates on storage.objects;
+create policy fieldkit_users_delete_own_nameplates on storage.objects
+  for delete to authenticated using (
+    bucket_id='fieldkit-private-nameplates' and (storage.foldername(name))[1]=auth.uid()::text
+  );
