@@ -1,11 +1,10 @@
-/* FieldKit Pro v41 — resilient offline OCR asset caching.
-   Optional OCR downloads must never block the core app shell from activating. */
+/* FieldKit Pro v41 — core-shell activation plus explicit, retryable OCR preparation.
+   OCR model downloads are never allowed to block app startup or silently consume storage. */
+"use strict";
 const CACHE = "fieldkit-pro-v41-offline-ocr";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json"];
+const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 const OCR_ASSETS = [
-  "icon-192.png",
-  "icon-512.png",
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
   "ocr/det.onnx",
@@ -18,14 +17,14 @@ const OCR_ASSETS = [
 const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);
 const STATUS_URL = new URL("./__offline-assets-status.json", self.registration.scope).href;
 
-async function fetchAndCache(cache, path) {
-  const url = new URL(path, self.registration.scope).href;
-  const response = await fetch(new Request(url, { cache: "reload" }));
-  if (!response || !response.ok) {
-    throw new Error("HTTP " + (response ? response.status : "no response"));
+async function putVerified(cache, url, response) {
+  if (!response || !response.ok || response.status !== 200 || response.type === "opaque") {
+    throw new Error("Uncacheable response (HTTP " + (response ? response.status : "no response") + ")");
   }
   await cache.put(url, response.clone());
-  return url;
+  const stored = await cache.match(url);
+  if (!stored) throw new Error("Cache write completed without a retrievable entry");
+  return Number(response.headers.get("content-length")) || 0;
 }
 
 async function writeStatus(cache, cached, failed) {
@@ -33,8 +32,8 @@ async function writeStatus(cache, cached, failed) {
     version: CACHE,
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
-    cached: cached,
-    failed: failed,
+    cached: cached.slice(),
+    failed: failed.slice(),
     updatedAt: new Date().toISOString()
   };
   await cache.put(STATUS_URL, new Response(JSON.stringify(payload), {
@@ -43,34 +42,23 @@ async function writeStatus(cache, cached, failed) {
   return payload;
 }
 
+async function fetchAndCacheCore(cache, path) {
+  const url = new URL(path, self.registration.scope).href;
+  const response = await fetch(new Request(url, { cache: "reload" }));
+  await putVerified(cache, url, response);
+  return url;
+}
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const cached = [];
     const failed = [];
-
-    // Core shell is required. If it cannot be cached, fail installation.
+    // Only the small application shell is required for installation.
     for (const path of CORE_SHELL) {
-      await fetchAndCache(cache, path);
+      await fetchAndCacheCore(cache, path);
       cached.push(path);
     }
-
-    // OCR models are large and optional for app-shell activation.
-    // Record each result so the app can explain exactly what is unavailable.
-    for (const path of OCR_ASSETS) {
-      try {
-        await fetchAndCache(cache, path);
-        cached.push(path);
-      } catch (error) {
-        failed.push({
-          path: path,
-          url: new URL(path, self.registration.scope).href,
-          error: error && error.message ? error.message : String(error)
-        });
-      }
-      await writeStatus(cache, cached, failed);
-    }
-
     await writeStatus(cache, cached, failed);
     await self.skipWaiting();
   })());
@@ -78,12 +66,87 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
+    const current = await caches.open(CACHE);
+    const shell = await Promise.all(CORE_SHELL.map(path =>
+      current.match(new URL(path, self.registration.scope).href)
+    ));
+    if (shell.some(entry => !entry)) throw new Error("Core shell cache is incomplete; refusing activation cleanup");
     const keys = await caches.keys();
     await Promise.all(keys
       .filter(key => key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE)
       .map(key => caches.delete(key)));
     await self.clients.claim();
   })());
+});
+
+async function prepareOcrAssets(port) {
+  const cache = await caches.open(CACHE);
+  const cached = [];
+  const failed = [];
+  for (const path of OCR_ASSETS) {
+    const url = new URL(path, self.registration.scope).href;
+    try {
+      let hit = await cache.match(url);
+      if (!hit) {
+        let lastError = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 120000);
+            let response;
+            try {
+              response = await fetch(new Request(url, { cache: "reload", signal: controller.signal }));
+            } finally {
+              clearTimeout(timer);
+            }
+            await putVerified(cache, url, response);
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
+            if (attempt < 3) await new Promise(resolve => setTimeout(resolve, 700 * attempt));
+          }
+        }
+        if (lastError) throw lastError;
+        hit = await cache.match(url);
+      }
+      if (!hit) throw new Error("Asset is not retrievable after download");
+      cached.push(path);
+      port.postMessage({ type: "progress", completed: cached.length + failed.length, total: OCR_ASSETS.length, path: path, message: "verified and cached" });
+    } catch (error) {
+      failed.push({
+        path: path,
+        url: url,
+        error: error && error.message ? error.message : String(error),
+        name: error && error.name ? error.name : "Error"
+      });
+      port.postMessage({ type: "progress", completed: cached.length + failed.length, total: OCR_ASSETS.length, path: path, message: failed[failed.length - 1].error });
+    }
+    // Persist progress after every asset so a tab close does not erase diagnostics.
+    try { await writeStatus(cache, cached, failed); } catch (statusError) {
+      failed.push({ path: "__offline-assets-status.json", error: statusError.message || String(statusError), name: statusError.name || "Error" });
+    }
+  }
+  let status = null;
+  try { status = await writeStatus(cache, cached, failed); } catch (error) {
+    failed.push({ path: "__offline-assets-status.json", error: error.message || String(error), name: error.name || "Error" });
+  }
+  port.postMessage({
+    type: "complete",
+    version: CACHE,
+    cached: cached,
+    failed: failed,
+    status: status
+  });
+}
+
+self.addEventListener("message", event => {
+  if (!event.data || event.data.type !== "FK_PREPARE_OFFLINE_OCR") return;
+  const port = event.ports && event.ports[0];
+  if (!port) return;
+  event.waitUntil(prepareOcrAssets(port).catch(error => {
+    port.postMessage({ type: "complete", version: CACHE, cached: [], failed: [{ path: "preparation", error: error.message || String(error) }] });
+  }));
 });
 
 function isHtmlRequest(request, url) {
@@ -100,10 +163,9 @@ self.addEventListener("fetch", event => {
   if (url.pathname.endsWith("/__offline-assets-status.json")) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(STATUS_URL);
-      return hit || new Response(JSON.stringify({
+      return (await cache.match(STATUS_URL)) || new Response(JSON.stringify({
         version: CACHE, checked: ALL_ASSETS.length, cachedCount: 0,
-        failed: [{ path: "status", error: "Current cache status has not been written" }]
+        failed: [{ path: "status", error: "No preparation status has been written yet" }]
       }), { headers: { "Content-Type": "application/json" } });
     })());
     return;
@@ -134,8 +196,12 @@ self.addEventListener("fetch", event => {
     const hit = await cache.match(event.request, { ignoreSearch: true });
     if (hit) return hit;
     try {
+      // OCR assets are cached only by the explicit preparation task above.
+      // Other same-origin static assets may be cached opportunistically.
       const response = await fetch(event.request);
-      if (response && response.ok) await cache.put(cacheKey, response.clone()).catch(() => {});
+      if (response && response.ok && !url.pathname.includes("/ocr/")) {
+        await cache.put(cacheKey, response.clone()).catch(() => {});
+      }
       return response;
     } catch (error) {
       return new Response("Offline asset unavailable: " + url.pathname, {
