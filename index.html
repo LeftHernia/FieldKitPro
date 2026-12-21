@@ -396,7 +396,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
 var IMG="";
 function checkOfflineOCR(){
  var out=$("ocrReady");if(!out)return;
- var cacheName="fieldkit-pro-v41-offline-ocr";
+ var cacheName="fieldkit-pro-v43-equipment-audit";
  var files=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
  out.textContent="Checking the exact FieldKit Pro v41 OCR cache…";
  if(!("caches" in window)){out.textContent="Cache Storage is unavailable in this browser.";out.style.color="#b45309";return}
