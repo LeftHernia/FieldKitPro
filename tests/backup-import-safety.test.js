@@ -24,5 +24,5 @@ assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[{id:"c1",unit
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],hvacAudits:[null]},ok),/hvacAudits/);
 assert.match(html,/\(safeBackupImage\(u\.img\)&&u\.img\?/,"untrusted images are not rendered");
 assert.match(html,/DB=imported;/,"import retains all validated database collections");
-assert.match(html,/version:42,exportedAt/,"backup format version is updated");
+assert.match(html,/version:45,exportedAt/,"backup format version is updated to the integrated build");
 console.log("Backup import safety tests passed: IDs, image URLs, audit/future collection preservation and render guard.");
