@@ -414,7 +414,7 @@ function checkOfflineOCR(){
     return getPadRetry().then(function(){out.textContent="Offline OCR ready: all required files are cached and PaddleOCR initialised.";out.style.color="#16803c"}).catch(function(e){out.textContent="Assets are cached, but PaddleOCR initialisation failed: "+((e&&e.message)||String(e));out.style.color="#b45309"});
    })
   })
- }).catch(function(e){out.textContent="Could not inspect the exact v41 cache: "+((e&&e.message)||String(e));out.style.color="#b45309"})
+ }).catch(function(e){out.textContent="Could not inspect the exact v44 OCR/HEIC cache: "+((e&&e.message)||String(e));out.style.color="#b45309"})
 }
 function prepareOfflineOCR(){
  var out=$("ocrReady");if(!out)return;
