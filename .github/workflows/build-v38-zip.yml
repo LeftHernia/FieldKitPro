@@ -1,0 +1,30 @@
+name: Build FieldKit Pro v38 full ZIP
+
+on:
+  push:
+    branches:
+      - fix/v38-fieldkit-pro-hardening
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v4
+      - name: Create complete offline package
+        run: |
+          zip -r -9 FieldKit_Pro_v38_GitHub_Offline.zip . \
+            -x ".git/*" ".github/workflows/*" "FieldKit_Pro_v38_GitHub_Offline.zip"
+          unzip -t FieldKit_Pro_v38_GitHub_Offline.zip
+          ls -lh FieldKit_Pro_v38_GitHub_Offline.zip
+      - name: Upload full ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: FieldKit_Pro_v38_GitHub_Offline
+          path: FieldKit_Pro_v38_GitHub_Offline.zip
+          if-no-files-found: error
+          retention-days: 30
