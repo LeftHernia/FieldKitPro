@@ -28,7 +28,6 @@
     root.exportAuditReports=queue.export;
     root._postReport=queue.post;
     queue.migrateLegacy().catch(function(e){if(root.console&&root.console.warn)root.console.warn("Legacy report image migration deferred:",e);});
-    root.addEventListener("online",function(){queue.sync();});
   }
 })(typeof window!=="undefined"?window:typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
@@ -42,7 +41,7 @@ function fingerprint(rep){
  return (a>>>0).toString(36)+"-"+(b>>>0).toString(36)+"-"+value.length.toString(36);
 }
 function createReportQueue(deps){
- var sendBusy=false,syncBusy=false,inFlight=Object.create(null);
+ var sendBusy=false,syncBusy=false,inFlight=Object.create(null),migrationPromise=Promise.resolve(false);
  function status(m){if(deps.status)deps.status(m);}
  function count(list){if(deps.count)deps.count(list);}
  function reports(){var r=deps.getReports();return Array.isArray(r)?r:[];}
@@ -94,25 +93,32 @@ function createReportQueue(deps){
   var original=reports(),list=JSON.parse(JSON.stringify(original)),created=[],changed=false,chain=Promise.resolve();
   list.forEach(function(rep){
    if(!rep||!safeId(rep.id))return;
+   if(!rep.clientFingerprint){rep.clientFingerprint=fingerprint(rep);changed=true;}
    if(rep.nameplateImageDataUrl&&!rep.imageRef){var key="reportimg_"+rep.id,value=rep.nameplateImageDataUrl;if(!safeImage(value))return;created.push(key);changed=true;chain=chain.then(function(){return put(key,value).then(function(){rep.imageRef=key;delete rep.nameplateImageDataUrl;});});}
    if(rep.thumbnailDataUrl&&!rep.thumbnailRef){var tkey="reportthumb_"+rep.id,tvalue=rep.thumbnailDataUrl;if(!safeImage(tvalue))return;created.push(tkey);changed=true;chain=chain.then(function(){return put(tkey,tvalue).then(function(){rep.thumbnailRef=tkey;delete rep.thumbnailDataUrl;});});}
   });
-  if(!changed)return Promise.resolve(false);
-  return chain.then(function(){if(!save(list))throw new Error("Could not persist migrated report queue.");count(list);return true;}).catch(function(e){return cleanup(created).then(function(){throw e;});});
+  if(!changed){migrationPromise=Promise.resolve(false);return migrationPromise;}
+  migrationPromise=chain.then(function(){if(!save(list))throw new Error("Could not persist migrated report queue.");count(list);return true;}).catch(function(e){return cleanup(created).then(function(){if(deps.log)deps.log("Legacy report migration deferred:",e);return false;});});return migrationPromise;
  }
  function send(){
+  return migrationPromise.then(function(){return sendNow();});
+ }
+ function sendNow(){
   if(sendBusy){status("Report submission is already in progress. Please wait.");return Promise.resolve(false);}
   if(typeof deps.consent==="function"&&!deps.consent()){status("Please confirm the cloud data-upload notice before sending.");return Promise.resolve(false);}
   if(typeof deps.site==="function"&&!deps.site()){status("Enter the site location before sending this equipment report.");return Promise.resolve(false);}
   var rep=deps.collect(),has=Object.keys(rep.unit||{}).some(function(k){return rep.unit[k]&&k!=="pmIntervalDays"&&k!=="site";});
   if(!has){status("Enter or scan equipment details first.");return Promise.resolve(false);}
   var now=new Date();rep.id="rep_"+now.getTime()+"_"+Math.random().toString(36).slice(2,8);rep.createdAt=now.toISOString();rep.appVersion="v46";rep.status="queued";rep.idempotencyKey=rep.id;rep.clientFingerprint=fingerprint(rep);
-  var list=reports();if(duplicate(list,rep)){status("This same report is already queued. No duplicate was added.");return Promise.resolve(false);}
+  var list=reports();list.forEach(function(old){if(old&&!old.clientFingerprint)old.clientFingerprint=fingerprint(old);});if(duplicate(list,rep)){status("This same report is already queued. No duplicate was added.");return Promise.resolve(false);}
   sendBusy=true;if(deps.button)deps.button(true);
   var refs=[];
   return persistImages(rep).then(function(keys){refs=keys;list.push(rep);if(!save(list))throw new Error("Device storage is full. The report was not queued.");status("Report saved on this device. Attempting secure cloud delivery…");return hydrate(rep).then(post).then(function(ok){if(ok){rep.status="sent";rep.sentAt=new Date().toISOString();if(save(list))status("Cloud endpoint acknowledged the report.");else status("Cloud endpoint acknowledged the report, but the local status could not be saved. Check the cloud queue before retrying.");}else status("Report remains queued on this device. Cloud delivery was not confirmed.");count(list);return !!ok;});}).catch(function(e){if(list.indexOf(rep)>=0){list=list.filter(function(x){return x!==rep;});save(list);}return cleanup(refs).then(function(){status("Report was not queued: "+(e&&e.message||String(e)));return false;});}).then(function(ok){sendBusy=false;if(deps.button)deps.button(false);return ok;},function(e){sendBusy=false;if(deps.button)deps.button(false);status("Report queue error: "+(e&&e.message||String(e)));return false;});
  }
  function sync(){
+  return migrationPromise.then(function(){return syncNow();});
+ }
+ function syncNow(){
   if(syncBusy||!online())return Promise.resolve(false);
   var list=reports(),pending=list.filter(function(r){return r&&r.status!=="sent";});
   if(!pending.length){count(list);return Promise.resolve(true);}
