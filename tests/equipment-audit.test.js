@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const audit=require("../equipment-audit.js");
 const families=audit.getFamilies();
-assert.equal(families.length,24,"all supported equipment families are registered");
+assert.equal(families.length,29,"all supported equipment families are registered");
 const groups=new Set(families.map(x=>x.group));
 ["Residential refrigeration","Commercial refrigeration","Commercial & industrial refrigeration","Commercial kitchen equipment","Commercial laundry equipment","Commercial & industrial laundry"].forEach(x=>assert.ok(groups.has(x),"coverage includes "+x));
 families.forEach(f=>{
