@@ -1,0 +1,65 @@
+// Server-side advisory analysis worker. Trigger from a Supabase Database Webhook on INSERT.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const response = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return response({ error: "Method not allowed" }, 405);
+  const expected = Deno.env.get("REPORT_WORKER_SECRET") ?? "";
+  const supplied = req.headers.get("x-fieldkit-worker-secret") ?? "";
+  if (!expected || supplied !== expected) return response({ error: "Unauthorized" }, 401);
+
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return response({ error: "Invalid JSON" }, 400); }
+  const record = (body.record && typeof body.record === "object") ? body.record as Record<string, unknown> : body;
+  const reportId = typeof record.id === "string" ? record.id : "";
+  if (!reportId) return response({ error: "Missing report id" }, 400);
+
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
+  const model = Deno.env.get("GEMINI_MODEL") ?? "";
+  const admin = createClient(url, service, { auth: { persistSession: false } });
+
+  const { data: report, error: readError } = await admin.from("equipment_reports")
+    .select("id,payload,owner_id,processing_status")
+    .eq("id", reportId).maybeSingle();
+  if (readError || !report) return response({ error: "Report not found" }, 404);
+  if (!apiKey || !model) return response({ error: "AI worker is not configured; set GEMINI_API_KEY and GEMINI_MODEL" }, 503);
+
+  await admin.from("equipment_reports").update({ processing_status: "analysing" }).eq("id", reportId);
+  const prompt = [
+    "You are an HVACR and commercial kitchen equipment service-report reviewer.",
+    "Analyse only the supplied technician report. Do not invent missing measurements, nameplate ratings, faults, causes, or repair outcomes.",
+    "Treat OCR and technician-entered values as unverified. Identify contradictions and missing evidence.",
+    "Do not instruct unqualified users to perform hazardous work. Never recommend bypassing safety controls, energised electrical work, venting refrigerant, or unsafe gas work.",
+    "Return JSON only with keys: summary (string), likelyCauses (array of objects with cause, evidence, confidence low|medium|high), missingInformation (array of strings), recommendedChecks (array of objects with check, reason, safetyNote), correctiveActions (array of objects with action, priority low|medium|high|urgent, requiresQualifiedTechnician boolean), safetyFlags (array of strings), humanReviewRequired (boolean).",
+    "All actions are recommendations only. humanReviewRequired must be true. Do not claim the equipment has been repaired or that any action has been executed.",
+    "Technician report JSON:",
+    JSON.stringify(report.payload)
+  ].join("\n\n");
+
+  try {
+    const aiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+      })
+    });
+    if (!aiResponse.ok) throw new Error("AI provider returned HTTP " + aiResponse.status);
+    const aiJson = await aiResponse.json();
+    const text = aiJson?.candidates?.[0]?.content?.parts?.map((p: {text?: string}) => p.text ?? "").join("") ?? "";
+    const analysis = JSON.parse(text);
+    analysis.humanReviewRequired = true;
+    const { error: updateError } = await admin.from("equipment_reports")
+      .update({ analysis, processing_status: "review_required" }).eq("id", reportId);
+    if (updateError) throw updateError;
+    return response({ ok: true, reportId, status: "review_required" });
+  } catch (e) {
+    await admin.from("equipment_reports").update({ processing_status: "failed" }).eq("id", reportId);
+    return response({ error: e instanceof Error ? e.message : "Analysis failed" }, 500);
+  }
+});
