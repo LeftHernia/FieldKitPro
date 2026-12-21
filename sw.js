@@ -98,7 +98,8 @@ async function prepareOcrAssets(port) {
             const timer = setTimeout(() => controller.abort(), 240000);
             let response;
             try {
-              const sourceUrl = path === "ocr/libheif.js" ? HEIC_CODEC_SOURCE : url;\n              response = await fetch(new Request(sourceUrl, { cache: "reload", mode: sourceUrl === url ? "same-origin" : "cors", signal: controller.signal }));
+              const sourceUrl = path === "ocr/libheif.js" ? HEIC_CODEC_SOURCE : url;
+              response = await fetch(new Request(sourceUrl, { cache: "reload", mode: sourceUrl === url ? "same-origin" : "cors", signal: controller.signal }));
             } finally {
               clearTimeout(timer);
             }
