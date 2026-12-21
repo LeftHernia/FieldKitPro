@@ -1,0 +1,8 @@
+# Keep user-facing report intake protected by Supabase's default JWT verification.
+[functions.submit-equipment-report]
+verify_jwt = true
+
+# Database Webhooks authenticate with a dedicated shared secret checked in the handler.
+# This function must keep REPORT_WORKER_SECRET configured and must not be publicly callable.
+[functions.analyse-equipment-report]
+verify_jwt = false
