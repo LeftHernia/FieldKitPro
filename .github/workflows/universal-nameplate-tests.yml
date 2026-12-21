@@ -1,39 +1,56 @@
-name: FieldKit Pro OCR and Offline Cache Tests
+name: FieldKit Pro integrated OCR, audit and offline regression tests
 
 on:
   push:
     branches:
       - main
-      - feature/universal-nameplate-v1
-      - fix/offline-ocr-cache-v41
-      - fix/universal-nameplate-safety-v43
+      - "feat/**"
+      - "fix/**"
+      - "feature/**"
   pull_request:
     paths:
-      - "ocr/universal-nameplate.js"
-      - "tests/universal-nameplate.test.js"
-      - "tests/fieldkit-v43-parser.test.js"
-      # Keep the v43 parser regression suite covered by pull-request CI.
-      - "tests/offline-cache.test.js"
-      - "tests/backup-import-safety.test.js"
-      - "sw.js"
       - "index.html"
+      - "sw.js"
+      - "ocr/**"
+      - "hvac-audit.js"
+      - "equipment-audit.js"
+      - "tests/**"
+      - "docs/**"
+      - "licenses/**"
+      - "third-party-notices.html"
       - ".github/workflows/universal-nameplate-tests.yml"
 
 jobs:
-  parser-and-cache-tests:
+  fieldkit-regression:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run universal nameplate regression tests
+      - name: Universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
-      - name: Run FieldKit v43 parser safety tests
+      - name: v43 parser safety and raw OCR provenance tests
         run: node tests/fieldkit-v43-parser.test.js
-      - name: Run offline cache lifecycle regression tests
-        run: node tests/offline-cache.test.js
-      - name: Run backup import safety tests
+      - name: HEIC/HEIF conversion tests
+        run: node tests/heic-image.test.js
+      - name: HVAC Audit tests
+        run: node tests/hvac-audit.test.js
+      - name: Refrigeration, kitchen and laundry Audit tests
+        run: node tests/equipment-audit.test.js
+      - name: Backup migration tests
+        run: node tests/backup-migration.test.js
+      - name: Backup import safety tests
         run: node tests/backup-import-safety.test.js
-      - name: Compile service worker syntax
+      - name: Offline cache lifecycle and parser refresh tests
+        run: node tests/offline-cache.test.js
+      - name: Offline cache upgrade preservation tests
+        run: node tests/offline-cache-preservation.test.js
+      - name: Compile HEIC helper
+        run: node --check ocr/heic-image.js
+      - name: Compile HVAC Audit module
+        run: node --check hvac-audit.js
+      - name: Compile equipment Audit module
+        run: node --check equipment-audit.js
+      - name: Compile service worker
         run: node --check sw.js
