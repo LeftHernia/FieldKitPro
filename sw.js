@@ -83,6 +83,7 @@ async function prepareOcrAssets(port) {
   const cache = await caches.open(CACHE);
   const cached = CORE_SHELL.slice();
   const failed = [];
+  let completedOcr = 0;
   for (const path of OCR_ASSETS) {
     const url = new URL(path, self.registration.scope).href;
     try {
@@ -112,15 +113,17 @@ async function prepareOcrAssets(port) {
       }
       if (!hit) throw new Error("Asset is not retrievable after download");
       cached.push(path);
-      port.postMessage({ type: "progress", completed: cached.length + failed.length, total: OCR_ASSETS.length, path: path, message: "verified and cached" });
+      completedOcr++;
+      port.postMessage({ type: "progress", completed: completedOcr, total: OCR_ASSETS.length, path: path, message: "verified and cached" });
     } catch (error) {
+      completedOcr++;
       failed.push({
         path: path,
         url: url,
         error: error && error.message ? error.message : String(error),
         name: error && error.name ? error.name : "Error"
       });
-      port.postMessage({ type: "progress", completed: cached.length + failed.length, total: OCR_ASSETS.length, path: path, message: failed[failed.length - 1].error });
+      port.postMessage({ type: "progress", completed: completedOcr, total: OCR_ASSETS.length, path: path, message: failed[failed.length - 1].error });
     }
     // Persist progress after every asset so a tab close does not erase diagnostics.
     try { await writeStatus(cache, cached, failed); } catch (statusError) {
