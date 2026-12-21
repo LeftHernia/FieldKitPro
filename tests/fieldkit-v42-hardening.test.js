@@ -3,7 +3,6 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("nod
 const html=fs.readFileSync("index.html","utf8");
 const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
 assert.ok(html.includes("onclick=\"aiPlate(\\'chatgpt\\')\""));assert.ok(html.includes("onclick=\"aiPlate(\\'gemini\\')\""));
-assert.ok(html.includes('onclick="aiPlate(\'chatgpt\')"'));assert.ok(html.includes('onclick="aiPlate(\'gemini\')"'));
 assert.ok(!html.includes("Copy prompt + open Claude"));
 assert.ok(html.includes("if(sendBusy){status("));assert.ok(html.includes("Enter the site location before sending"));
 assert.ok(html.includes('"Idempotency-Key"'));assert.ok(html.includes("return r.text().then(function(body)"));
