@@ -42,7 +42,7 @@
     // Electrical values can appear as label/value pairs or as compact table cells.
     match(/(?:VOLTAGE|VOLTS?|VAC|SUPPLY)\s*[:=#-]?\s*((?:\d{2,3}\s*[\/~\-]\s*){1,3}\d{2,3}|\d{2,3})\s*(?:VAC|V AC|V)?\b/,"volts",function(v){return v.replace(/\s+/g,"");});
     if(!out.volts){
-      match(/\b((?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)(?:\s*[\/~\-]\s*(?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)){1,2})\s*(?:VAC|V AC|VOLTS?)\b/,"volts",function(v){return v.replace(/\s+/g,"");});
+      match(/\b((?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)(?:\s*[\/~\-]\s*(?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)){1,2})\s*(?:VAC|V AC|VOLTS?|V)\b/,"volts",function(v){return v.replace(/\s+/g,"");});
     }
     match(/(?:^|\b)(?:PHASES?|PH)\s*[:=#-]?\s*([13])\s*(?:PH(?:ASES?)?)?\b/m,"phase");
     if(!out.phase){match(/\b([13])\s*PH(?:ASES?)?\b/,"phase");}
@@ -64,7 +64,7 @@
     // Generic table-row patterns such as "220/380 VAC 3 PH 60 HZ 11 kW Max 18 Amp".
     lines.forEach(function(line){
       var L=clean(line);
-      if(!out.volts){m=L.match(/\b((?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)(?:\s*[\/~\-]\s*(?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)){1,2})\s*(?:VAC|V AC)\b/);if(m)add(out,"volts",m[1].replace(/\s+/g,""),"table-row");}
+      if(!out.volts){m=L.match(/\b((?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)(?:\s*[\/~\-]\s*(?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)){1,2})\s*(?:VAC|V AC|V)\b/);if(m)add(out,"volts",m[1].replace(/\s+/g,""),"table-row");}
       if(!out.phase){m=L.match(/\b([13])\s*PH(?:ASES?)?\b/);if(m)add(out,"phase",m[1],"table-row");}
       if(!out.hz){m=L.match(/\b(50|60|400)\s*(?:HZ|HERTZ)\b/);if(m)add(out,"hz",m[1],"table-row");}
       if(!out.maxAmp){m=L.match(/\bMAX(?:IMUM)?\s+(\d{1,3}(?:[.,]\d+)?)\s*A(?:MP(?:S|ERE)?)?\b/);if(m)add(out,"maxAmp",m[1]+" A","table-row");}
