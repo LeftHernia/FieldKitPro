@@ -425,6 +425,7 @@ function prepareOfflineOCR(){
   if(!sw)throw new Error("No active FieldKit Pro service worker. Close and reopen the app after it updates.");
   if(st&&typeof st.quota==="number"&&typeof st.usage==="number"){
    var free=Math.max(0,st.quota-st.usage),freeMiB=(free/1048576).toFixed(1);
+   if(free<50*1048576)throw new Error("Browser estimates only "+freeMiB+" MiB free. Offline OCR preparation needs a conservative 50 MiB reserve for its model files. No existing equipment records or photos were changed.");
    out.textContent="Browser storage estimate: "+freeMiB+" MiB available. Preparing OCR files…";
   }
   var channel=new MessageChannel(),finished=false;
