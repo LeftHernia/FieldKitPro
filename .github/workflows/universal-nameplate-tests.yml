@@ -11,6 +11,7 @@ on:
       - "ocr/universal-nameplate.js"
       - "tests/universal-nameplate.test.js"
       - "tests/fieldkit-v43-parser.test.js"
+      # Keep the v43 parser regression suite covered by pull-request CI.
       - "tests/offline-cache.test.js"
       - "sw.js"
       - "index.html"
