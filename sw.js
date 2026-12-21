@@ -1,5 +1,4 @@
-/* FieldKit Pro v41 — core-shell activation plus explicit, retryable OCR preparation.
-   OCR model downloads are never allowed to block app startup or silently consume storage. */
+/* FieldKit Pro v45 integrated release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
 "use strict";
 const CACHE = "fieldkit-pro-v41-offline-ocr";
 const CACHE_PREFIX = "fieldkit-pro-";
@@ -7,6 +6,7 @@ const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-5
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
+  "ocr/libheif.js",
   "ocr/det.onnx",
   "ocr/rec.onnx",
   "ocr/dict.txt",
@@ -14,7 +14,8 @@ const OCR_ASSETS = [
   "ocr/ort-wasm-simd-threaded.mjs",
   "ocr/ort-wasm-simd-threaded.wasm"
 ];
-const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);\nconst HEIC_CODEC_SOURCE = "https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js";
+const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);
+const HEIC_CODEC_SOURCE = "https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js";
 const STATUS_URL = new URL("./__offline-assets-status.json", self.registration.scope).href;
 
 async function putVerified(cache, url, response) {
@@ -30,6 +31,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
+    appBuild: "v45-integrated-audits-heic",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
