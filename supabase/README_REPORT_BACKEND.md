@@ -11,11 +11,11 @@ This repository contains the secure backend scaffold, not a connected Supabase p
 2. Apply `migrations/202612210001_fieldkit_equipment_reports.sql`.
 3. Deploy `functions/submit-equipment-report/index.ts` as `submit-equipment-report`.
 4. Set Edge Function secret `FIELDKIT_ALLOWED_ORIGIN` to the exact production PWA origin (no wildcard). Supabase supplies `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` in the function environment.
-5. Add authenticated sign-in/session handling to the PWA and set:
+5. Configure exact CORS origin and add the authenticated sign-in/session values in the app Cloud reporting section. The app stores the public project URL and publishable key locally; its refresh token is session-scoped. Set:
    - `window.FKStorage.reportEndpoint = "https://PROJECT_REF.supabase.co/functions/v1/submit-equipment-report"`
    - `window.FKStorage.accessToken = <current authenticated user's access token>`
 6. Test with two separate accounts and verify neither can read the other's reports or nameplate photos.
-7. Configure a database webhook/queue consumer or scheduled Edge Function to process rows with `processing_status='received'`. The AI analysis worker is intentionally not deployed by this scaffold: model choice, prompts, retention, cost limits, human approval and safety policy need explicit owner configuration.
+7. Configure a database webhook/queue consumer or scheduled Edge Function to process rows with `processing_status='received'`. The optional AI analysis worker is included as source but is not deployed or connected by this scaffold. Configure its Gemini model/key, a database INSERT webhook, retention, cost limits, human review and safety policy before enabling it.
 
 ## Privacy and safety
 - Report payloads may include site identifiers, serial numbers, OCR text and equipment images. Obtain user consent, publish a clear privacy notice, define retention/deletion/export procedures, and restrict staff access.
