@@ -10,6 +10,7 @@ on:
     paths:
       - "ocr/universal-nameplate.js"
       - "tests/universal-nameplate.test.js"
+      - "tests/fieldkit-v43-parser.test.js"
       - "tests/offline-cache.test.js"
       - "sw.js"
       - "index.html"
