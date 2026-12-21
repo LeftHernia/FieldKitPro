@@ -80,7 +80,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 8, "all OCR assets should be cached");
+  assert.strictEqual(done.cached.length, 13, "all OCR assets should be cached");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/rec.onnx"), "cache-write retry stores model");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/dict.txt"), "network retry stores dictionary");
   console.log("Offline cache lifecycle tests passed: core-only install, activation, retryable OCR preparation, cache verification.");
