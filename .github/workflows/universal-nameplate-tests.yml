@@ -6,6 +6,9 @@ on:
       - main
       - feature/universal-nameplate-v1
       - fix/offline-ocr-cache-v41
+      - "feat/**"
+      - "fix/**"
+      - "feature/**"
   pull_request:
     paths:
       - "ocr/universal-nameplate.js"
@@ -13,6 +16,7 @@ on:
       - "tests/offline-cache.test.js"
       - "equipment-audit.js"
       - "tests/equipment-audit.test.js"
+      - "tests/backup-migration.test.js"
       - "sw.js"
       - "index.html"
       - ".github/workflows/universal-nameplate-tests.yml"
