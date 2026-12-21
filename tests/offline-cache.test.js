@@ -3,6 +3,13 @@ const assert = require("assert");
 const fs = require("fs");
 const vm = require("vm");
 const source = fs.readFileSync(require.resolve("../sw.js"), "utf8");
+const html = fs.readFileSync(require.resolve("../index.html"), "utf8");
+const scriptStart = html.lastIndexOf("<script>");
+const scriptEnd = html.lastIndexOf("</script>");
+assert(scriptStart >= 0 && scriptEnd > scriptStart, "application inline script exists");
+new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html inline script" });
+assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
+assert(html.includes("fieldkit-pro-v41-offline-ocr"), "readiness checks target exact versioned cache");
 const handlers = {};
 const store = new Map();
 const calls = [];
@@ -34,7 +41,7 @@ const caches = {
 async function fakeFetch(input) {
   const url = typeof input === "string" ? input : input.url;
   calls.push(url);
-  if (url.endsWith("/ocr/dict.txt") && calls.filter(x => x.endsWith("/ocr/dict.txt")).length <= 3) {
+  if (url.endsWith("/ocr/dict.txt") && calls.filter(x => x.endsWith("/ocr/dict.txt")).length <= 2) {
     throw new TypeError("simulated transient network failure");
   }
   return new Response("asset:" + url, { status: 200, headers: { "Content-Length": "10" } });
