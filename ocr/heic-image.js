@@ -6,7 +6,7 @@ var BRANDS=["heic","heix","hevc","hevx","mif1","msf1","heif","heis","hevm","hevs
 function isHeif(file){
  if(!file)return Promise.resolve(false);
  var name=String(file.name||"").toLowerCase(),type=String(file.type||"").toLowerCase();
- if(/\\.(?:heic|heif|heic-sequence|heif-sequence)$/.test(name)||/^image\\/(?:heic|heif)(?:-sequence)?$/.test(type))return Promise.resolve(true);
+ if(/\.(?:heic|heif|heic-sequence|heif-sequence)$/.test(name)||/^image\/(?:heic|heif)(?:-sequence)?$/.test(type))return Promise.resolve(true);
  if(!file.slice)return Promise.resolve(false);
  return file.slice(0,32).arrayBuffer().then(function(buf){
   var b=new Uint8Array(buf);
