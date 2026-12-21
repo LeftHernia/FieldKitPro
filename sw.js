@@ -81,7 +81,7 @@ self.addEventListener("activate", event => {
 
 async function prepareOcrAssets(port) {
   const cache = await caches.open(CACHE);
-  const cached = [];
+  const cached = CORE_SHELL.slice();
   const failed = [];
   for (const path of OCR_ASSETS) {
     const url = new URL(path, self.registration.scope).href;
@@ -92,7 +92,7 @@ async function prepareOcrAssets(port) {
         for (let attempt = 1; attempt <= 3; attempt++) {
           try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 120000);
+            const timer = setTimeout(() => controller.abort(), 240000);
             let response;
             try {
               response = await fetch(new Request(url, { cache: "reload", signal: controller.signal }));
