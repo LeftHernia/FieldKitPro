@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/universal-nameplate-v1
+      - fix/offline-ocr-cache-v41
   pull_request:
     paths:
       - "ocr/universal-nameplate.js"
