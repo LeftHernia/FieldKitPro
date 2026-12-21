@@ -22,7 +22,7 @@
     a.forEach(function(x){
       var best=null,dist=Infinity;
       rows.forEach(function(r){var d=Math.abs((r.y/r.n)-((x.y0+x.y1)/2));if(d<tol&&d<dist){best=r;dist=d;}});
-      if(!best){best={y:(x.y0+x.y1)/2,n:0,items:[]};rows.push(best);}
+      if(!best){best={y:0,n:0,items:[]};rows.push(best);}
       best.items.push(x);best.y+=((x.y0+x.y1)/2);best.n++;
     });
     return rows.sort(function(a,b){return a.y/a.n-b.y/b.n;}).map(function(r){
