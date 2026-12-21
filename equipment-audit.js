@@ -188,6 +188,46 @@ var F={
 ["Controls and production","Review PLC/HMI alarms, recipes, sensors, process records and line synchronization.","Each visit","Changes controlled; no unauthorized safety logic edits."],
 ["Electrical and utilities","Inspect MCC/VFD, grounding, disconnects, compressed air and utility isolation.","Authorized inspection","Component ratings and isolation points documented."]
 ]},
+"industrial-cooking-line":{group:"Industrial food production",label:"Industrial cooking line / batch kettle / bratt pan",tasks:[
+["Vessel and pressure boundary","Inspect cooking vessel, jacket, welds, insulation, tilting supports, pressure/steam connections and identification.","Each visit","No cracks, leaks, unauthorized modifications or unverified pressure condition."],
+["Heating and utilities","Inspect steam, gas or electric heating package, isolation, condensate return, burners/elements and ventilation.","Qualified / OEM schedule","Energy source and utility settings match exact OEM documentation."],
+["Agitation and drive","Inspect agitator, scraper, gearbox, seals, bearings, guards and interlocks where fitted.","Per OEM schedule","No abnormal vibration, leakage, exposed drive or unsafe movement."],
+["Temperature and process controls","Review product probes, vessel sensors, controller, recipe limits, batch records and alarm history.","Each batch / site plan","Compare to validated process and OEM procedure; no generic cooking limits."],
+["Tilting, discharge and guarding","Inspect tilt actuator, discharge valve, lid, guards, emergency stops and safe access.","Each visit","Movement and discharge controls operate safely; guards/interlocks are intact."],
+["Cleaning and hygiene","Inspect drainability, spray devices, product-contact surfaces and approved cleaning/sanitation records.","Per hygiene plan","Validated sanitation method and chemical/SDS requirements followed."]
+]},
+"industrial-oven":{group:"Industrial food production",label:"Industrial rack / rotary / conveyor oven",tasks:[
+["Thermal chamber and insulation","Inspect chamber, doors, seals, insulation, racks, conveyor and structural supports.","Each visit","No damage, hot-gas leakage or unsafe access condition."],
+["Heating and combustion","Inspect gas burner/ignition/flame supervision or electric heating elements, exhaust and combustion air.","Qualified / OEM schedule","Combustion and exhaust checks by qualified personnel using exact OEM limits."],
+["Air circulation and drive","Inspect circulation fans, motors, belts, bearings, conveyor drive, chain tension and guards.","Per OEM schedule","Airflow and movement match design; no rubbing or exposed moving parts."],
+["Temperature and process controls","Review zone sensors, product probes, controller, recipe, overtemperature limits and process records.","Each visit","Compare with validated product/process specification and OEM tolerance."],
+["Safety systems","Test door interlocks, emergency stops, conveyor pull-cords, overtemperature and fire/suppression interfaces per approved procedure.","OEM / site safety plan","No bypassed safety circuit; fire protection remains available."],
+["Cleaning and exhaust","Inspect crumb/grease collection, exhaust path, filters and cleanability.","Per hygiene / fire plan","No unsafe residue buildup or obstructed exhaust."]
+]},
+"industrial-food-processing":{group:"Industrial food production",label:"Industrial mixer / grinder / slicer / emulsifier / processing line",tasks:[
+["Product-contact assembly","Inspect bowls, blades, augers, seals, hoppers, screens, product-contact surfaces and removable parts.","Each visit","Components are intact, traceable and assembled per OEM hygiene procedure."],
+["Drive train and bearings","Inspect motors, gearboxes, couplings, belts, chains, lubrication and vibration.","Per OEM schedule","Correct OEM lubricant and adjustment; no abnormal noise or movement."],
+["Guarding and safety controls","Inspect interlocked covers, access doors, emergency stops, safe-speed controls and restart prevention.","Each visit / OEM test","No machine operation with guard/interlock defeated."],
+["Process utilities","Inspect hydraulic, pneumatic, vacuum, chilled-water or other fitted utilities and isolation points.","Per OEM schedule","No leaks; utility conditions meet exact machine requirements."],
+["Controls and recipe integrity","Review PLC/HMI faults, speed/temperature settings, batch records and change history.","Each visit","Recipe and safety logic changes controlled and authorized."],
+["Hygiene and cleanability","Inspect drainage, washdown rating, ingress protection, cleaning method and post-clean inspection.","Per sanitation plan","Do not expose non-rated components to washdown; approved chemicals used."]
+]},
+"industrial-dishwashing":{group:"Industrial food production",label:"Industrial flight / conveyor dishwasher and pot-wash line",tasks:[
+["Conveyor and mechanical handling","Inspect conveyor, racks/carriers, drive, sprockets, chain, guides, curtains and jam protection.","Each visit","No damaged carriers, unsafe pinch points or abnormal drive behavior."],
+["Wash and rinse circuits","Inspect pumps, spray headers, nozzles, filters, strainers, booster and recirculation circuits.","Per OEM schedule","Flow and pressure verified against exact model manual."],
+["Thermal and sanitation controls","Record wash/rinse temperatures, chemical concentration and approved verification method.","Each shift / validated plan","Acceptance follows validated sanitation plan and local requirements; no generic limit assumed."],
+["Chemical and water treatment","Inspect dosing pumps, chemical lines, softener, filtration, conductivity controls and leak containment.","Each visit","Correct chemicals and concentration per OEM and chemical supplier SDS."],
+["Steam / electric heating","Inspect steam valves/traps or electric elements, contactors, temperature controls and insulation.","Qualified / OEM schedule","No steam/electrical leak or exposed hazardous surface."],
+["Safety and line interlocks","Test guards, access-door switches, emergency stops, conveyor stop and drain/overflow protections.","OEM / site plan","No bypassed interlock; isolate before intrusive work."]
+]},
+"industrial-cip":{group:"Industrial food production",label:"Food-production clean-in-place (CIP) skid and wash system",tasks:[
+["Tank and vessel integrity","Inspect solution tanks, lids, vents, level devices, supports, welds and identification.","Each visit","No leakage, corrosion damage or unauthorized modification."],
+["Pumps and flow path","Inspect supply/return pumps, seals, strainers, valves, spray devices, pipework and flow instrumentation.","Per OEM schedule","Flow path and valve configuration match approved P&ID."],
+["Chemical dosing and compatibility","Inspect chemical storage, dosing, concentration measurement, labels, bunding and SDS availability.","Each visit","Chemical identity, concentration and compatibility follow validated site procedure."],
+["Temperature and process instrumentation","Review temperature, conductivity, flow, pressure, timing and recipe sensor calibration.","Per validation plan","Calibration and process limits trace to validated sanitation program."],
+["Controls and sequence","Review PLC/HMI recipe, valve matrix, return verification, alarms and batch history.","Each cycle / site plan","No unauthorized recipe or safety-interlock change."],
+["Drainage and effluent","Inspect drain, return recovery, spill containment, neutralization and waste discharge records.","Per environmental plan","Wastewater and chemical disposal meet site and local requirements."]
+]},
 "drycleaning":{group:"Commercial & industrial laundry",label:"Dry-cleaning machine / solvent recovery system",tasks:[
 ["Process containment","Inspect vessel, door seal, pipework, filters, pumps and secondary containment.","Each visit","No solvent leakage or uncontrolled vapor release."],
 ["Solvent and vapor safety","Review solvent identity, detection, ventilation, recovery and emergency response.","Each visit / statutory","Follow solvent-specific SDS, OEM and local environmental/fire rules."],
