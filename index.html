@@ -55,7 +55,7 @@ function days(a,b){return Math.round((new Date(b)-new Date(a))/864e5)}
 function unit(id){return DB.units.filter(function(u){return u.id==id})[0]}
 function lastRepair(id){var c=DB.calls.filter(function(x){return x.unit==id&&x.type!="PM"}).sort(function(a,b){return a.date<b.date?1:-1});return c[0]}
 function nextPM(u){return u.lastPM?new Date(new Date(u.lastPM).getTime()+u.int*864e5).toISOString().slice(0,10):today()}
-function net(){var o=navigator.onLine;$("st").textContent=o?"ONLINE: AI boost":"OFFLINE: full tools";$("st").className="pill "+(o?"on":"off");if(tab=="ai")view();sweep();if(o)syncQueuedReports()}
+function net(){var o=navigator.onLine;$("st").textContent=o?"ONLINE: AI boost":"OFFLINE: full tools";$("st").className="pill "+(o?"on":"off");if(tab=="ai")view();sweep();if(o&&window.FieldKitReportQueue)window.FieldKitReportQueue.sync()}
 addEventListener("online",net);addEventListener("offline",net);
 var TABS=[["home","Home"],["log","Log"],["units","Units"],["pm","PM"],["hvacAudit","HVAC Audit"],["equipmentAudit","Equipment Audit"],["tools","Tools"],["dev","Devices"],["sym","Symbols"],["ai","AI"]];
 $("nv").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
