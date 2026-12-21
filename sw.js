@@ -1,9 +1,9 @@
 /* FieldKit Pro v41 — core-shell activation plus explicit, retryable OCR preparation.
    OCR model downloads are never allowed to block app startup or silently consume storage. */
 "use strict";
-const CACHE = "fieldkit-pro-v41-offline-ocr";
+const CACHE = "fieldkit-pro-v42-hvac-audit";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const CORE_SHELL = ["./", "index.html", "hvac-audit.js", "manifest.json", "icon-192.png", "icon-512.png"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
