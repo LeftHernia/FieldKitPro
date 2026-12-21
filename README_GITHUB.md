@@ -1,9 +1,9 @@
-# FieldKit Pro v15 — Offline Nameplate (GitHub Pages Edition)
+# FieldKit Pro v38 — Offline-First HVACR & Commercial Kitchen Field App
 
 Optimized for **https://github.com/LeftHernia/FieldKitPro** and GitHub Pages hosting.
 Package size is kept **under 24 MB** (both ZIP and every individual file).
 
-## What’s Improved in v15
+## v38 hardening changes
 - **Fixed auto-fill crash (`put0`):** v14 threw a `TypeError` on a removed `#f_name` element after filling fields, which blocked the scan summary and raw OCR transcript from showing. Fixed and guarded safely; manual **Site Location** (`#f_site`) is never overwritten.
 - **Stronger offline dataplate acquisition:**
   - Caps high-res processing canvas (`<= 3200 px`) to prevent mobile browser crashes on large camera photos.
@@ -23,6 +23,16 @@ Package size is kept **under 24 MB** (both ZIP and every individual file).
 - **GitHub 24 MB limit compliance:**
   - Removed the redundant `tess/` folder (~5.93 MB compressed / 10.52 MB uncompressed). PaddleOCR (`ocr/`) remains the primary, layout-aware offline engine with orientation detection, deskewing, tiled deep-scan, spatial key-value matching, and ZXing barcode/QR reading.
   - Added `.nojekyll` for clean GitHub Pages serving.
+
+## v38 safety and data-integrity changes
+- Electrical frequency is retained as read; 80 Hz is never silently converted to 60 Hz.
+- MCA, RLA, FLA and LRA are stored and displayed separately; they are not merged into total current.
+- Motor/heater kW values are not summed or inferred from equipment type. Only explicit plate values should populate ratings.
+- Clearing the registration form also clears pending scan/photo state.
+- Service-log add/delete operations roll back in memory when local storage cannot save.
+- Backup export includes IndexedDB full-resolution nameplate photos. Import validates the payload and asks before replacing existing records/photos.
+- Calculators validate required positive inputs, provide separate superheat/subcooling modes, and use the selected 50/60 Hz frequency for capacitor estimates.
+- Manufacturer, country-of-origin and manufacturing-date entry boxes remain removed; printed metadata is retained in Other Notes.
 
 ## Deploy to GitHub Pages
 1. Back up your existing equipment records first (**Tools → Backup → Export**).
