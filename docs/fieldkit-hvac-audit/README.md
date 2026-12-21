@@ -18,6 +18,14 @@ FieldKit HVAC Audit adds an offline-capable, equipment-family-specific preventiv
 10. PTAC / PTHP
 11. Ducted split AC
 12. Water-source heat pump
+13. Chiller (air-cooled or water-cooled)
+14. Cooling tower
+15. Boiler / hydronic heating plant
+16. Fan coil unit (FCU) / terminal unit
+17. Ventilation / exhaust fan
+18. Dedicated outdoor air system (DOAS)
+19. Energy recovery ventilator / heat recovery ventilator (ERV/HRV)
+20. Evaporative cooler
 
 Every family receives a common safety/identity/condition/closeout section plus equipment-specific tasks. Each task includes action, suggested planning interval and acceptance/recording guidance. Intervals are deliberately expressed as OEM/site schedule, seasonal or condition-based rather than invented universal calendar intervals.
 
@@ -42,6 +50,10 @@ These sources are reference material, not blanket authority for every model:
 - Vertiv Liebert CRV/CRD10 User Manual, nameplate/component information: https://www.vertiv.com/4992f9/globalassets/products/thermal-management/in-row-cooling/liebert-crv-in-row-cooling-system-10-40kw/liebert-crv-crd10_user-manual_sl-70637_rev7_01-23_web.pdf
 - GREE PTAC/PTHP Owner's Manual, unit nameplate and maintenance context: https://tradewinds.greecomfort.com/assets/our-products/ptac-ii/documents/ptac-ii-owner-s-manual-a.pdf
 - Trane RTHD IOM, unit identification/nameplate guidance: https://www.tranehk.com/files/Products/RTHD_IOM__AUG2018.pdf
+
+## Nameplate reference capture
+
+The audit form records exact transcribed nameplate fields separately: rated voltage/range, phase, frequency, refrigerant, factory charge, MCA, MOCP/MOP, compressor RLA, compressor LRA, fan FLA, capacity and input power. Unknown values remain blank. Measured operating current belongs in test readings, not in a nameplate rating field. See [the nameplate reference index](nameplate-reference-index.md) for source examples.
 
 ## Validation
 
