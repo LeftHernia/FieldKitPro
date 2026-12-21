@@ -1,0 +1,23 @@
+"use strict";
+const assert=require("node:assert/strict");
+const audit=require("../equipment-audit.js");
+const families=audit.getFamilies();
+assert.equal(families.length,29,"all supported equipment families are registered");
+const groups=new Set(families.map(x=>x.group));
+["Residential refrigeration","Commercial refrigeration","Commercial & industrial refrigeration","Commercial kitchen equipment","Commercial laundry equipment","Commercial & industrial laundry"].forEach(x=>assert.ok(groups.has(x),"coverage includes "+x));
+families.forEach(f=>{
+ const items=audit.getChecklist(f.id);
+ assert.ok(items.length>=13,f.id+" has common and equipment-specific tasks");
+ assert.equal(new Set(items.map(x=>x.id)).size,items.length,f.id+" task IDs are unique");
+ assert.ok(items.every(x=>x.title&&x.action&&x.interval&&x.acceptance),f.id+" tasks are complete");
+});
+assert.equal(audit.getChecklist("unknown").length,0);
+assert.deepEqual(audit.summarize([{status:"pass"},{status:"attention"},{status:"na"},{status:"not_checked"},{status:"unknown"}]),{total:5,pass:1,attention:1,na:1,not_checked:2});
+assert.deepEqual(audit.validateAudit({}),["Select a supported equipment family.","Technician name is required.","Inspection date is required.","Site or asset location is required.","Checklist items are missing."]);
+assert.deepEqual(audit.validateAudit({equipmentType:"washer",technician:"Tech",date:"2026-12-22",site:"Laundry plant",items:audit.getChecklist("washer")}),[]);
+const html=audit.render({units:[{id:"u1",site:"Plant room"}],equipmentAudits:[]});
+assert.match(html,/Refrigeration, Kitchen & Laundry Audit/);
+assert.match(html,/Industrial laundry line/);
+assert.match(html,/current/i);
+assert.match(html,/food-safety plan/);
+console.log("FieldKit Equipment Audit tests passed: 29 equipment families, eight domain groups, task integrity, summary, validation and rendering.");
