@@ -20,4 +20,4 @@ assert.match(html,/Refrigeration, Kitchen & Laundry Audit/);
 assert.match(html,/Industrial laundry line/);
 assert.match(html,/current/i);
 assert.match(html,/food-safety plan/);
-console.log("FieldKit Equipment Audit tests passed: 16 equipment families, six domain groups, task integrity, summary, validation and rendering.");
+console.log("FieldKit Equipment Audit tests passed: 29 equipment families, eight domain groups, task integrity, summary, validation and rendering.");
