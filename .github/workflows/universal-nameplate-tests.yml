@@ -12,6 +12,8 @@ on:
       - "tests/universal-nameplate.test.js"
       - "tests/offline-cache.test.js"
       - "sw.js"
+      - "hvac-audit.js"
+      - "tests/hvac-audit.test.js"
       - "index.html"
       - ".github/workflows/universal-nameplate-tests.yml"
 
@@ -27,5 +29,9 @@ jobs:
         run: node tests/universal-nameplate.test.js
       - name: Run offline cache lifecycle regression tests
         run: node tests/offline-cache.test.js
+      - name: Run FieldKit HVAC Audit tests
+        run: node tests/hvac-audit.test.js
+      - name: Compile HVAC Audit module syntax
+        run: node --check hvac-audit.js
       - name: Compile service worker syntax
         run: node --check sw.js
