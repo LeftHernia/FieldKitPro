@@ -305,7 +305,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
  if((!o.model||/^U\s+\d{4}$/.test(o.model)||/TYPE/i.test(o.model))&&/\b(SP-U)\b/.test(U)){o.model="SP-U";_explicitModel=true;}if(!o.model){var _mls=t.split("\n");for(var _mi=1;_mi<_mls.length;_mi++){if(/^\s*(?:MODEL|M[O0Q]D)\s*[:.]?\s*$/i.test(_mls[_mi])){var _pv=_mls[_mi-1].trim();if(/^[A-Z]{1,6}\s*[0-9][A-Z0-9\-]{1,16}$/i.test(_pv)&&!/^(?:NPE|V\d{2,3}|IP[0-6X])/i.test(_pv)){o.model=_pv;chk.push("model");break;}}}}if(o.serial&&(/\b(SERIAL|VOLTS?|PHASE|HZ|MODEL|NUMBER|PREFIX|SUFFIX)\b/.test(o.serial)||!/\d/.test(o.serial)||/^\d{1,4}$/.test(o.serial.trim())))o.serial="";
  var mi=U.lastIndexOf("MODEL");if(mi<0)mi=U.indexOf("MOD");var mt=U.slice(mi>-1?mi:0).match(/\b[A-Z]{1,4}[ \-]?\d{2,4}[A-Z]{0,3}\b/g)||[];
  if(!o.model){for(q=0;q<mt.length;q++){if(!/^(KW|HZ|IP[0-6X]?[0-9X]?|BAR|KPA|PSI|CE|MAX|MIN|AC|DC|UL|VIA|NSF|TUV|TEL|FAX|PO|NH|USA|NPE|BJ|NIN|V\d{2,3})\b|^BOX/.test(mt[q])&&!/^R[ \-]?\d/.test(mt[q])&&mt[q].length<=10){o.model=mt[q];break}}}
- // Do not infer serial numbers from arbitrary long tokens. Only explicit serial labels are accepted.
+ // v43 safety: do not infer serial numbers from arbitrary long tokens; require an explicit serial label.
  var _uBr=U.replace(/PATENTED\s+BY[^\n]{0,60}/g," ").replace(/PROPRIETARY\s+TO[^\n]{0,60}/g," ");
  for(i=0;i<BR.length;i++){var _bu=BR[i].toUpperCase();if(_bu==="LINCOLN"&&/LINCOLN\s*\.?\s*LN\d|ROAD\.?\s*LINCOLN/.test(_uBr))continue;var _bRe=new RegExp("(?:^|[^A-Z0-9])"+_bu.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?:$|[^A-Z0-9])");if(_bRe.test(_uBr)){o.brand=BR[i];o.mfr=BR[i];break}}
  var pf=function(x){return parseFloat(String(x).replace(",","."))};
