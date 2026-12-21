@@ -192,7 +192,7 @@ self.addEventListener("fetch", event => {
       const cached = status && Array.isArray(status.cached) ? status.cached.slice() : CORE_SHELL.slice();
       if (cached.indexOf("ocr/libheif.js") < 0) cached.push("ocr/libheif.js");
       const failed = status && Array.isArray(status.failed) ? status.failed.filter(item => item.path !== "ocr/libheif.js") : [];
-      await writeStatus(cache, cached, failed);
+      try { await writeStatus(cache, cached, failed); } catch (statusError) {}
       return response;
     })().catch(error => new Response("HEIC decoder unavailable: " + (error && error.message ? error.message : String(error)), {
       status: 503, headers: { "Content-Type": "text/plain" }
