@@ -52,6 +52,11 @@ The following references informed checklist structure. They are not blanket inst
 - OSHA machinery classification includes commercial/industrial machinery categories: https://www.osha.gov/sic-manual/3585
 - Kitchen task structure is generic in v1; obtain exact appliance OEM manuals for limits and test procedures.
 
+### Industrial food production and commercial kitchen
+- Electrolux Professional, Equipment Safeguarding and Preservation Guide for Professional Kitchens: https://www.electroluxprofessional.com/gb/customer-care/equipment-safeguarding-and-preservation-guide/ . The official guide covers equipment families including fryers, boiling pans, ovens, conveyor dishwashers, blast chillers and cold units. It is an idle-period preservation guide, not a substitute for the exact model service manual or a universal PM interval.
+- Winterhalter STR rack conveyor dishwasher Operating Instructions: https://s3.amazonaws.com/zcom-media/sites/a0i0L00000VH4TSQA1/media/mediamanager/STR_operating-instructions_INT_en.pdf . This is specific to the STR model family; its contents include safety, daily/monthly maintenance and care, service-only maintenance and technical data. Do not generalize its limits or procedures to other dishwashers.
+- No public, model-specific OEM source has yet been verified for every industrial cooking line, processing machine and CIP skid family in this v1 catalogue. Their tasks remain generic prompts; technicians must use the installed machine's exact OEM IOM, approved process validation and chemical SDS.
+
 ### Commercial and industrial laundry
 - Continental Laundry Solutions equipment manual library (washers, dryers and ironers): https://continental-laundry.com/services-support/technical-service/equipment-manuals/
 - UniMac maintenance and safety guidance: https://unimac.com/support/maintenance-safety-tips/
