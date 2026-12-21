@@ -184,6 +184,15 @@ self.addEventListener("fetch", event => {
       if (hit) return hit;
       const response = await fetch(new Request(HEIC_CODEC_SOURCE, { cache: "reload", mode: "cors" }));
       await putVerified(cache, event.request.url, response);
+      let status = null;
+      try {
+        const statusResponse = await cache.match(STATUS_URL);
+        status = statusResponse ? await statusResponse.json() : null;
+      } catch (error) {}
+      const cached = status && Array.isArray(status.cached) ? status.cached.slice() : CORE_SHELL.slice();
+      if (cached.indexOf("ocr/libheif.js") < 0) cached.push("ocr/libheif.js");
+      const failed = status && Array.isArray(status.failed) ? status.failed.filter(item => item.path !== "ocr/libheif.js") : [];
+      await writeStatus(cache, cached, failed);
       return response;
     })().catch(error => new Response("HEIC decoder unavailable: " + (error && error.message ? error.message : String(error)), {
       status: 503, headers: { "Content-Type": "text/plain" }
