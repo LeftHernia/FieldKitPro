@@ -194,6 +194,26 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  if (url.pathname.endsWith("/ocr/universal-nameplate.js")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const response = await fetch(event.request, { cache: "reload" });
+        if (response && response.ok && response.status === 200 && response.type !== "opaque") {
+          await cache.put(cacheKey, response.clone()).catch(() => {});
+          return response;
+        }
+      } catch (error) {
+        // Keep the last verified interpreter available when offline.
+      }
+      return (await cache.match(event.request, { ignoreSearch: true })) ||
+        new Response("Universal nameplate interpreter unavailable.", {
+          status: 503, headers: { "Content-Type": "text/plain" }
+        });
+    })());
+    return;
+  }
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(event.request, { ignoreSearch: true });
