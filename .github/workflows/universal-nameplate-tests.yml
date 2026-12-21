@@ -1,0 +1,24 @@
+name: Universal Nameplate Tests
+
+on:
+  push:
+    branches:
+      - main
+      - feature/universal-nameplate-v1
+  pull_request:
+    paths:
+      - "ocr/universal-nameplate.js"
+      - "tests/universal-nameplate.test.js"
+      - "index.html"
+      - ".github/workflows/universal-nameplate-tests.yml"
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run universal nameplate regression tests
+        run: node tests/universal-nameplate.test.js
