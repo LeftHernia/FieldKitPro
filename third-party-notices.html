@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FieldKit Pro — Third-party notices</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:850px;margin:32px auto;padding:0 18px;color:#152238}h1,h2{line-height:1.2}code{overflow-wrap:anywhere}a{color:#0759a5}</style></head>
+<body>
+<h1>Third-party software notices</h1>
+<h2>libheif-js 1.23.7</h2>
+<p>FieldKit Pro uses the unmodified browser build of <code>libheif-js</code> to decode HEIC/HEIF photographs when the browser does not provide native decoding. It is loaded as a separate script, on demand, from the pinned npm CDN URL below and may be cached locally for offline use.</p>
+<ul>
+<li>Project: <a href="https://github.com/catdad-experiments/libheif-js">catdad-experiments/libheif-js</a></li>
+<li>Package: <a href="https://www.npmjs.com/package/libheif-js/v/1.23.7">libheif-js 1.23.7</a></li>
+<li>Source package file: <a href="https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js">libheif/libheif.js</a></li>
+<li>License: GNU Lesser General Public License v3.0 (LGPL-3.0). A copy is included in <a href="licenses/libheif-js-LGPL-3.0.txt">licenses/libheif-js-LGPL-3.0.txt</a>.</li>
+</ul>
+<p>The decoder is a separate, replaceable component. FieldKit Pro application code does not modify the decoder library. The HEIC/HEIF file is decoded locally in the browser; the decoder itself does not upload the photo. If the optional online AI second opinion is enabled, the app's separately disclosed AI workflow may transmit the converted JPEG as described in the app's privacy information.</p>
+<p>HEIC/HEIF offline decoding requires the decoder to be downloaded and cached while connected using the app's Prepare offline OCR files action. JPEG and PNG do not require this additional codec.</p>
+<p>For licensing questions, review the included license and upstream source distribution.</p>
+</body></html>
