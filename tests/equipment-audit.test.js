@@ -4,7 +4,8 @@ const audit=require("../equipment-audit.js");
 const families=audit.getFamilies();
 assert.equal(families.length,29,"all supported equipment families are registered");
 const groups=new Set(families.map(x=>x.group));
-["Residential refrigeration","Commercial refrigeration","Commercial & industrial refrigeration","Commercial kitchen equipment","Commercial laundry equipment","Commercial & industrial laundry"].forEach(x=>assert.ok(groups.has(x),"coverage includes "+x));
+assert.equal(groups.size,8,"all eight domain groupings are present");
+["Residential refrigeration","Residential refrigeration & comfort cooling","Commercial refrigeration","Commercial & industrial refrigeration","Commercial kitchen equipment","Industrial food production","Commercial laundry equipment","Commercial & industrial laundry"].forEach(x=>assert.ok(groups.has(x),"coverage includes "+x));
 families.forEach(f=>{
  const items=audit.getChecklist(f.id);
  assert.ok(items.length>=13,f.id+" has common and equipment-specific tasks");
