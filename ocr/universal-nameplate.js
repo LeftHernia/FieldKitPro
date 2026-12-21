@@ -47,7 +47,7 @@
     match(/(?:^|\b)(?:PHASES?|PH)\s*[:=#-]?\s*([13])\s*(?:PH(?:ASES?)?)?\b/m,"phase");
     if(!out.phase){match(/\b([13])\s*PH(?:ASES?)?\b/,"phase");}
     match(/(?:FREQUENCY|HERTZ|HZ)\s*[:=#-]?\s*(50|60|400)\s*(?:HZ)?\b/,"hz");
-    if(!out.hz)match(/\b(50|60|400)\s*HZ\b/,"hz");
+    if(!out.hz)match(/\b(50|60|400)\s*(?:HZ|HERTZ)\b/,"hz");
     match(/\bMCA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"mca");
     match(/\bRLA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"rla");
     match(/\bFLA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"fla");
@@ -57,7 +57,7 @@
     if(!out.maxAmp)match(/\b(?:TOTAL\s*CURRENT|CURRENT\s*DRAW|AMPERAGE|AMP(?:S|ERE)?(?:\s*PER\s*(?:LINE|PHASE))?)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A\b/,"amps",function(v){return v+" A";});
     match(/\b(?:INPUT\s*POWER|POWER\s*INPUT|RATED\s*POWER|TOTAL\s*POWER)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"powerKW",function(v){return v+" kW";});
     if(!out.powerKW)match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"unclassifiedPowerKW",function(v){return v+" kW";});
-    match(/\b(?:MADE\s*IN|COUNTRY\s*OF\s*ORIGIN|MANUFACTURED\s*IN)\s*[:=-]?\s*([A-Z][A-Z ]{1,24})\b/,"country");
+    lines.forEach(function(line){m=clean(line).match(/\b(?:MADE\s*IN|COUNTRY\s*OF\s*ORIGIN|MANUFACTURED\s*IN)\s*[:=-]?\s*([A-Z][A-Z ]{1,24})\b/);if(m)add(out,"country",m[1].trim(),"line");});
     match(/\b(?:REFRIGERANT|REF\.?)\s*[:=#-]?\s*(R[\s-]?\d{2,4}[A-Z]{0,2}|CO2|NH3|AMMONIA|PROPANE)\b/,"refrigerant",function(v){return v.replace(/\s+/g,"");});
     match(/\b(?:CHARGE|REFRIGERANT\s*CHARGE)\s*[:=#-]?\s*(\d+(?:[.,]\d+)?\s*(?:OZ|LBS?|KG|G))\b/,"charge");
     // Generic table-row patterns such as "220/380 VAC 3 PH 60 HZ 11 kW Max 18 Amp".
@@ -65,7 +65,7 @@
       var L=clean(line);
       if(!out.volts){m=L.match(/\b((?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)(?:\s*[\/~\-]\s*(?:110|115|120|200|208|220|230|240|277|380|400|415|440|460|480)){1,2})\s*(?:VAC|V AC)\b/);if(m)add(out,"volts",m[1].replace(/\s+/g,""),"table-row");}
       if(!out.phase){m=L.match(/\b([13])\s*PH(?:ASES?)?\b/);if(m)add(out,"phase",m[1],"table-row");}
-      if(!out.hz){m=L.match(/\b(50|60|400)\s*HZ\b/);if(m)add(out,"hz",m[1],"table-row");}
+      if(!out.hz){m=L.match(/\b(50|60|400)\s*(?:HZ|HERTZ)\b/);if(m)add(out,"hz",m[1],"table-row");}
       if(!out.maxAmp){m=L.match(/\bMAX(?:IMUM)?\s+(\d{1,3}(?:[.,]\d+)?)\s*A(?:MP(?:S|ERE)?)?\b/);if(m)add(out,"maxAmp",m[1]+" A","table-row");}
       if(!out.unclassifiedPowerKW){m=L.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/);if(m)add(out,"unclassifiedPowerKW",m[1]+" kW","table-row");}
     });
