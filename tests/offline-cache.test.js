@@ -16,6 +16,7 @@ const calls = [];
 let skipWaiting = 0;
 let claims = 0;
 let failOnce = true;
+let failParserFetch = false;
 const cache = {
   async put(key, value) {
     const url = typeof key === "string" ? key : key.url;
@@ -41,6 +42,7 @@ const caches = {
 async function fakeFetch(input) {
   const url = typeof input === "string" ? input : input.url;
   calls.push(url);
+  if (url.endsWith("/ocr/universal-nameplate.js") && failParserFetch) throw new TypeError("simulated offline parser refresh");
   if (url.endsWith("/ocr/dict.txt") && calls.filter(x => x.endsWith("/ocr/dict.txt")).length <= 2) {
     throw new TypeError("simulated transient network failure");
   }
@@ -86,5 +88,26 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(progress.every((x, i) => x.completed === i + 1 && x.total === 8), "OCR progress must stay within 1/8 through 8/8");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/rec.onnx"), "cache-write retry stores model");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/dict.txt"), "network retry stores dictionary");
+  const parserUrl = "https://fieldkitpro.mechanictomediabuyer.com/ocr/universal-nameplate.js";
+  await cache.put(parserUrl, new Response("stale-parser", { status: 200 }));
+  let parserResponsePromise;
+  handlers.fetch({ request: new Request(parserUrl), respondWith(p) { parserResponsePromise = p; } });
+  const refreshedParser = await parserResponsePromise;
+  assert.strictEqual(await refreshedParser.text(), "asset:" + parserUrl, "parser module refreshes from network when online");
+  assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
+
+  failParserFetch = true;
+  let offlineParserPromise;
+  handlers.fetch({ request: new Request(parserUrl), respondWith(p) { offlineParserPromise = p; } });
+  const offlineParser = await offlineParserPromise;
+  assert.strictEqual(await offlineParser.text(), "asset:" + parserUrl, "offline parser request falls back to last verified cached copy");
+
+  const modelUrl = "https://fieldkitpro.mechanictomediabuyer.com/ocr/rec.onnx";
+  const modelFetchesBefore = calls.filter(x => x === modelUrl).length;
+  let modelResponsePromise;
+  handlers.fetch({ request: new Request(modelUrl), respondWith(p) { modelResponsePromise = p; } });
+  await modelResponsePromise;
+  assert.strictEqual(calls.filter(x => x === modelUrl).length, modelFetchesBefore, "large OCR model remains cache-first and is not re-downloaded");
+
   console.log("Offline cache lifecycle tests passed: core-only install, activation, retryable OCR preparation, cache verification.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
