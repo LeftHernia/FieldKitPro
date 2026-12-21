@@ -428,6 +428,7 @@ function checkOfflineOCR(){
 function prepareOfflineOCR(){
  var out=$("ocrReady");if(!out)return;
  if(!("serviceWorker" in navigator)||!("MessageChannel" in window)){out.textContent="This browser cannot run the offline OCR preparation task. Update Chrome and reopen FieldKit Pro.";out.style.color="#b45309";return}
+ if(!("caches" in window)){out.textContent="Cache Storage is unavailable in this browser; offline OCR cannot be prepared.";out.style.color="#b45309";return}
  out.textContent="Preparing FieldKit Pro v45 offline OCR and HEIC decoder. Existing cached OCR models will be reused; keep the app open and connected…";out.style.color="#b45309";
  var estimate=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate().catch(function(){return null}):Promise.resolve(null);
  var cacheName="fieldkit-pro-v41-offline-ocr",assetPaths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/libheif.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
