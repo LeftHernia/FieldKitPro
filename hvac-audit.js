@@ -5,7 +5,14 @@
 (function (root, factory) {
   var api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  if (root) root.FieldKitHVACAudit = api;
+  if (root) {
+    root.FieldKitHVACAudit = api;
+    root.hvacAuditFamilyChanged = api.familyChanged;
+    root.hvacAuditUnitChanged = api.unitChanged;
+    root.hvacAuditBuild = api.build;
+    root.hvacAuditSetStatus = api.setStatus;
+    root.hvacAuditSave = api.save;
+  }
 })(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this), function () {
   "use strict";
 
@@ -220,6 +227,143 @@
       }).join("") : "");
   }
 
+  var draftType = "";
+  var draftTasks = [];
+  var draftStatus = {};
+
+  function field(id) {
+    var el = typeof document !== "undefined" ? document.getElementById(id) : null;
+    return el ? el.value : "";
+  }
+
+  function familyChanged() {
+    draftType = field("hva-type");
+    draftTasks = [];
+    draftStatus = {};
+    var target = typeof document !== "undefined" ? document.getElementById("hva-checklist") : null;
+    if (target) target.innerHTML = '<div class="c m">Press “Load equipment checklist” to prepare the selected audit.</div>';
+  }
+
+  function unitChanged() {
+    var id = field("hva-unit");
+    if (!id || !Array.isArray(root.DB && root.DB.units)) return;
+    var u = root.DB.units.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!u) return;
+    var mapping = {
+      "hva-site": u.site || u.name || "",
+      "hva-brand": u.brand || u.manufacturer || "",
+      "hva-model": u.model || "",
+      "hva-serial": u.serial || u.serialNumber || "",
+      "hva-tag": u.tag || u.assetTag || ""
+    };
+    Object.keys(mapping).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && mapping[id]) el.value = mapping[id];
+    });
+  }
+
+  function build() {
+    draftType = field("hva-type");
+    draftTasks = getChecklist(draftType);
+    draftStatus = {};
+    var target = document.getElementById("hva-checklist");
+    if (!target) return;
+    if (!draftTasks.length) {
+      target.innerHTML = '<div class="c bad">Select a supported equipment family first.</div>';
+      return;
+    }
+    var groups = [
+      ["safety","Safety & authorization"],
+      ["identity","Asset identity"],
+      ["general","General condition"],
+      ["airside","Airside"],
+      ["thermal","Heat transfer & condensate"],
+      ["electrical","Electrical"],
+      ["controls","Controls & alarms"],
+      ["performance","Functional performance"],
+      ["closeout","Closeout"],
+      ["equipment","Equipment-specific inspection"]
+    ];
+    var html = '<div class="c"><b>' + escapeHtml(FAMILIES[draftType].label) + '</b><p class="m">For each item select Pass, Attention, N/A or Not checked. Record readings/evidence where applicable. Not checked is not a pass.</p>';
+    groups.forEach(function (group) {
+      var items = draftTasks.filter(function (t) { return t.section === group[0]; });
+      if (!items.length) return;
+      html += '<h3>' + group[1] + '</h3>';
+      items.forEach(function (task) {
+        html += '<div style="border-top:1px solid var(--ln);padding:9px 0">' +
+          '<b>' + escapeHtml(task.title) + '</b>' +
+          '<div class="m">' + escapeHtml(task.action) + '</div>' +
+          '<div class="m">Planning interval: ' + escapeHtml(task.interval) + '</div>' +
+          '<div class="m">Acceptance / record: ' + escapeHtml(task.acceptance) + '</div>' +
+          '<select data-hva-status="' + task.id + '" onchange="hvacAuditSetStatus(this.dataset.hvaStatus,this.value)">' +
+          '<option value="not_checked">Not checked</option><option value="pass">Pass</option><option value="attention">Attention / defect</option><option value="na">Not applicable</option></select>' +
+          '<input data-hva-evidence="' + task.id + '" placeholder="Evidence, readings, defect reference (optional)"></div>';
+      });
+    });
+    html += '<label class="m">Measured readings / test conditions<textarea id="hva-readings" placeholder="Record ambient, return/supply, voltage, current, static pressure, water temperatures, fault codes and instrument IDs as applicable. Include units and test conditions."></textarea></label>' +
+      '<label class="m">Defects, corrective actions and restrictions<textarea id="hva-defects" placeholder="Record defect, risk, action, parts, follow-up and any operating restriction."></textarea></label>' +
+      '<button class="b" onclick="hvacAuditSave()">Save HVAC audit</button></div>';
+    target.innerHTML = html;
+  }
+
+  function setStatus(id, value) {
+    if (!draftTasks.some(function (t) { return t.id === id; })) return;
+    if (["pass","attention","na","not_checked"].indexOf(value) < 0) return;
+    draftStatus[id] = value;
+  }
+
+  function save() {
+    var items = draftTasks.map(function (task) {
+      var evidenceEl = document.querySelector('[data-hva-evidence="' + task.id + '"]');
+      var statusEl = document.querySelector('[data-hva-status="' + task.id + '"]');
+      return {
+        id: task.id, section: task.section, title: task.title, action: task.action,
+        interval: task.interval, acceptance: task.acceptance,
+        status: (statusEl && statusEl.value) || draftStatus[task.id] || "not_checked",
+        evidence: evidenceEl ? evidenceEl.value.trim() : ""
+      };
+    });
+    var audit = {
+      id: "hva-" + Date.now().toString(36),
+      date: field("hva-date"),
+      equipmentType: field("hva-type"),
+      equipmentLabel: FAMILIES[field("hva-type")] ? FAMILIES[field("hva-type")].label : "",
+      unitId: field("hva-unit"),
+      site: field("hva-site").trim(),
+      technician: field("hva-tech").trim(),
+      manufacturer: field("hva-brand").trim(),
+      model: field("hva-model").trim(),
+      serial: field("hva-serial").trim(),
+      assetTag: field("hva-tag").trim(),
+      manualReference: field("hva-reference").trim(),
+      notes: field("hva-notes").trim(),
+      readings: field("hva-readings").trim(),
+      defects: field("hva-defects").trim(),
+      items: items,
+      summary: summarize(items),
+      savedAt: new Date().toISOString(),
+      checklistVersion: "1.0.0"
+    };
+    var errors = validateAudit(audit);
+    if (errors.length) {
+      if (typeof alert === "function") alert(errors.join("\n"));
+      return false;
+    }
+    if (!root.DB) {
+      if (typeof alert === "function") alert("FieldKit local database is unavailable. Audit was not saved.");
+      return false;
+    }
+    root.DB.hvacAudits = Array.isArray(root.DB.hvacAudits) ? root.DB.hvacAudits : [];
+    root.DB.hvacAudits.unshift(audit);
+    if (typeof root.save !== "function" || !root.save()) {
+      root.DB.hvacAudits.shift();
+      return false;
+    }
+    if (typeof alert === "function") alert("HVAC audit saved on this device.");
+    if (typeof root.view === "function") root.view();
+    return true;
+  }
+
   return {
     version: "1.0.0",
     getFamilies: getFamilies,
@@ -227,6 +371,11 @@
     summarize: summarize,
     validateAudit: validateAudit,
     render: render,
+    familyChanged: familyChanged,
+    unitChanged: unitChanged,
+    build: build,
+    setStatus: setStatus,
+    save: save,
     _families: FAMILIES
   };
 });
