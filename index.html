@@ -430,13 +430,15 @@ function prepareOfflineOCR(){
  if(!("serviceWorker" in navigator)||!("MessageChannel" in window)){out.textContent="This browser cannot run the offline OCR preparation task. Update Chrome and reopen FieldKit Pro.";out.style.color="#b45309";return}
  out.textContent="Preparing FieldKit Pro v45 offline OCR and HEIC decoder. Existing cached OCR models will be reused; keep the app open and connected…";out.style.color="#b45309";
  var estimate=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate().catch(function(){return null}):Promise.resolve(null);
- Promise.all([estimate,navigator.serviceWorker.ready]).then(function(values){
-  var st=values[0],reg=values[1],sw=navigator.serviceWorker.controller||reg.active;
+ var cacheName="fieldkit-pro-v41-offline-ocr",assetPaths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/libheif.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
+ var missingAssets=caches.open(cacheName).then(function(cache){return Promise.all(assetPaths.map(function(path){return cache.match(new URL(path,document.baseURI).href).then(function(hit){return hit?null:path})})).then(function(paths){return paths.filter(Boolean)})}).catch(function(){return assetPaths.slice()});
+ Promise.all([estimate,navigator.serviceWorker.ready,missingAssets]).then(function(values){
+  var st=values[0],reg=values[1],missing=values[2],sw=navigator.serviceWorker.controller||reg.active;
   if(!sw)throw new Error("No active FieldKit Pro service worker. Close and reopen the app after it updates.");
   if(st&&typeof st.quota==="number"&&typeof st.usage==="number"){
    var free=Math.max(0,st.quota-st.usage),freeMiB=(free/1048576).toFixed(1);
-   if(free<50*1048576)throw new Error("Browser estimates only "+freeMiB+" MiB free. Offline OCR preparation needs a conservative 50 MiB reserve for its model files. No existing equipment records or photos were changed.");
-   out.textContent="Browser storage estimate: "+freeMiB+" MiB available. Preparing OCR files…";
+   var needsLargeModels=missing.some(function(path){return /paddle\.js|\.onnx$|ort-wasm|dict\.txt|zx\.js/.test(path)}),reserve=missing.length===0?0:(needsLargeModels?50:10)*1048576;if(free<reserve)throw new Error("Browser estimates only "+freeMiB+" MiB free; this preparation needs about "+(reserve/1048576)+" MiB of reserve based on "+missing.length+" missing asset(s). Existing cached OCR models will be reused and no equipment records or photos were changed.");
+   out.textContent="Browser storage estimate: "+freeMiB+" MiB available; "+missing.length+" OCR asset(s) need downloading. Preparing files…";
   }
   var channel=new MessageChannel(),finished=false;
   var timeout=setTimeout(function(){if(!finished){finished=true;channel.port1.close();out.textContent="OCR preparation timed out or the service worker did not respond. Reopen the app and retry; existing records were not changed.";out.style.color="#b45309"}},900000);
