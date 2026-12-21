@@ -5,7 +5,7 @@ const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=
 assert.ok(html.includes("onclick=\"aiPlate(\\'chatgpt\\')\""));assert.ok(html.includes("onclick=\"aiPlate(\\'gemini\\')\""));
 assert.ok(!html.includes("Copy prompt + open Claude"));
 assert.ok(html.includes("if(sendBusy){status("));assert.ok(html.includes("Enter the site location before sending"));
-assert.ok(html.includes('"Idempotency-Key"'));assert.ok(html.includes("return r.text().then(function(body)"));
+assert.ok(html.includes("rep.idempotencyKey=rep.id"));assert.ok(html.includes("body:JSON.stringify(rep)"));assert.ok(html.includes("return r.text().then(function(body)"));
 assert.ok(html.includes('window.LASTRAW="";window.LASTITEMS=null'));
 assert.ok(html.includes("[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]"));
 assert.ok(html.includes("window.findRepeatedModelCandidate=repeatedModelCandidate"));
