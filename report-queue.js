@@ -27,7 +27,7 @@
     root.syncQueuedReports=queue.sync;
     root.exportAuditReports=queue.export;
     root._postReport=queue.post;
-    queue.migrateLegacy().catch(function(e){if(root.console&&root.console.warn)root.console.warn("Legacy report image migration deferred:",e);});
+    queue.migrateLegacy().then(function(){if(root.navigator&&root.navigator.onLine)queue.sync();}).catch(function(e){if(root.console&&root.console.warn)root.console.warn("Legacy report image migration deferred:",e);});
   }
 })(typeof window!=="undefined"?window:typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
