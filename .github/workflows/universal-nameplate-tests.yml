@@ -14,6 +14,7 @@ on:
       - "ocr/**"
       - "hvac-audit.js"
       - "equipment-audit.js"
+      - "report-queue.js"
       - "tests/**"
       - "docs/**"
       - "licenses/**"
@@ -42,6 +43,8 @@ jobs:
         run: node tests/backup-migration.test.js
       - name: Backup import safety tests
         run: node tests/backup-import-safety.test.js
+      - name: Report queue IndexedDB tests
+        run: node tests/report-queue.test.js
       - name: Offline cache lifecycle and parser refresh tests
         run: node tests/offline-cache.test.js
       - name: Offline cache upgrade preservation tests
