@@ -11,6 +11,7 @@ create table if not exists public.equipment_reports (
   processing_status text not null default 'received'
     check (processing_status in ('received','queued','analysing','review_required','action_created','completed','failed')),
   analysis jsonb,
+  email_notified_at timestamptz,
   created_server_at timestamptz not null default now()
 );
 create index if not exists equipment_reports_owner_created_idx
