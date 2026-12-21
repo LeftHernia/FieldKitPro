@@ -31,6 +31,8 @@ jobs:
         run: node tests/offline-cache.test.js
       - name: Run FieldKit Equipment Audit tests
         run: node tests/equipment-audit.test.js
+      - name: Run backup migration regression tests
+        run: node tests/backup-migration.test.js
       - name: Compile Equipment Audit module syntax
         run: node --check equipment-audit.js
       - name: Compile service worker syntax
