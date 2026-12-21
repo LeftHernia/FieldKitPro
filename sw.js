@@ -1,4 +1,4 @@
-/* FieldKit Pro v45 integrated release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
+/* FieldKit Pro v46 report queue release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
 "use strict";
 const CACHE = "fieldkit-pro-v41-offline-ocr";
 const CACHE_PREFIX = "fieldkit-pro-";
