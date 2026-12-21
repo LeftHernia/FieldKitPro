@@ -39,6 +39,8 @@ Deno.serve(async (req) => {
   const { data: userData, error: authError } = await authClient.auth.getUser(jwt);
   if (authError || !userData.user) return json({ error: "Invalid session" }, 401);
 
+  const contentLength = Number(req.headers.get("content-length") ?? "0");
+  if (contentLength > 12 * 1024 * 1024) return json({ error: "Report exceeds the 12 MB request limit" }, 413);
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
   if (typeof body.id !== "string" || !/^rep_[A-Za-z0-9_-]{8,80}$/.test(body.id) ||
@@ -50,6 +52,9 @@ Deno.serve(async (req) => {
   try {
     const image = decodeImage(body.nameplateImageDataUrl);
     const admin = createClient(url, service, { auth: { persistSession: false } });
+    const { data: prior, error: priorError } = await admin.from("equipment_reports").select("owner_id").eq("id", body.id).maybeSingle();
+    if (priorError) throw priorError;
+    if (prior && prior.owner_id !== userData.user.id) return json({ error: "Report identifier conflict" }, 409);
     if (image) {
       photoPath = userData.user.id + "/" + body.id + "." + image.ext;
       const { error: uploadError } = await admin.storage.from("fieldkit-private-nameplates")
