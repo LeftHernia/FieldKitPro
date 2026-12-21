@@ -105,6 +105,7 @@ function createReportQueue(deps){
  }
  function sendNow(){
   if(sendBusy){status("Report submission is already in progress. Please wait.");return Promise.resolve(false);}
+  if(syncBusy){status("Queued report synchronization is in progress. Wait for it to finish before submitting another report.");return Promise.resolve(false);}
   if(typeof deps.consent==="function"&&!deps.consent()){status("Please confirm the cloud data-upload notice before sending.");return Promise.resolve(false);}
   if(typeof deps.site==="function"&&!deps.site()){status("Enter the site location before sending this equipment report.");return Promise.resolve(false);}
   var rep=deps.collect(),has=Object.keys(rep.unit||{}).some(function(k){return rep.unit[k]&&k!=="pmIntervalDays"&&k!=="site";});
@@ -119,7 +120,7 @@ function createReportQueue(deps){
   return migrationPromise.then(function(){return syncNow();});
  }
  function syncNow(){
-  if(syncBusy||!online())return Promise.resolve(false);
+  if(syncBusy||sendBusy||!online())return Promise.resolve(false);
   var list=reports(),pending=list.filter(function(r){return r&&r.status!=="sent";});
   if(!pending.length){count(list);return Promise.resolve(true);}
   syncBusy=true;
