@@ -782,7 +782,7 @@ window.sendUnitReport=function(){
  if(sendBusy){status("Report submission is already in progress. Please wait.");return;}
  var consent=document.getElementById("reportConsent");if(!consent||!consent.checked){status("Please confirm the cloud data-upload notice before sending.");return;}
  var site=document.getElementById("f_site");if(!site||!String(site.value||"").trim()){status("Enter the site location before sending this equipment report.");if(site)site.focus();return;}
- var rep=window.collectUnitReport(),has=Object.keys(rep.unit||{}).some(function(k){return rep.unit[k]&&k!=="pmIntervalDays"&&k!=="site";});if(!has){status("Enter or scan equipment details first.");return;}
+ var rep=window.collectUnitReport(),stamp=new Date();rep.id="rep_"+stamp.getTime()+"_"+Math.random().toString(36).slice(2,8);rep.createdAt=stamp.toISOString();var has=Object.keys(rep.unit||{}).some(function(k){return rep.unit[k]&&k!=="pmIntervalDays"&&k!=="site";});if(!has){status("Enter or scan equipment details first.");return;}
  rep.createdAt=new Date().toISOString();rep.appVersion="v42";rep.idempotencyKey=rep.id;rep.clientFingerprint=fingerprint(rep);
  var list=window._getReports();if(!Array.isArray(list))list=[];var now=Date.now();
  if(list.some(function(x){if(!x||x.status==="sent"||x.clientFingerprint!==rep.clientFingerprint)return false;var age=now-Date.parse(x.createdAt||"");return Number.isFinite(age)&&age>=0&&age<120000;})){status("This same report is already queued. No duplicate was added.");return;}
