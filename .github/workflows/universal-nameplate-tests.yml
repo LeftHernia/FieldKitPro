@@ -6,6 +6,7 @@ on:
       - main
       - feature/universal-nameplate-v1
       - fix/offline-ocr-cache-v41
+      - feat/heic-heif-image-support-v44
   pull_request:
     paths:
       - "ocr/universal-nameplate.js"
