@@ -11,6 +11,8 @@ on:
       - "ocr/universal-nameplate.js"
       - "tests/universal-nameplate.test.js"
       - "tests/offline-cache.test.js"
+      - "equipment-audit.js"
+      - "tests/equipment-audit.test.js"
       - "sw.js"
       - "index.html"
       - ".github/workflows/universal-nameplate-tests.yml"
@@ -27,5 +29,9 @@ jobs:
         run: node tests/universal-nameplate.test.js
       - name: Run offline cache lifecycle regression tests
         run: node tests/offline-cache.test.js
+      - name: Run FieldKit Equipment Audit tests
+        run: node tests/equipment-audit.test.js
+      - name: Compile Equipment Audit module syntax
+        run: node --check equipment-audit.js
       - name: Compile service worker syntax
         run: node --check sw.js
