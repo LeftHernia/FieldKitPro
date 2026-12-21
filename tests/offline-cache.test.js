@@ -82,7 +82,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 15, "core shell and all OCR/HEIC assets should be cached");
+  assert.strictEqual(done.cached.length, 17, "core shell, license notices and all OCR/HEIC assets should be cached");
   const progress = messages.filter(x => x.type === "progress");
   assert.strictEqual(progress.length, 9, "one progress update is emitted per OCR/HEIC asset");
   assert(progress.every((x, i) => x.completed === i + 1 && x.total === 9), "OCR progress must stay within 1/9 through 9/9");
