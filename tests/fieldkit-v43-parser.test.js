@@ -42,15 +42,15 @@ const organised = sandbox.__formatPlateNotes(
 assert.strictEqual((organised.match(/IDENTIFICATION \/ ORIGIN/g) || []).length, 1, "notes heading must not repeat");
 assert.strictEqual((organised.match(/Made in China/g) || []).length, 1, "duplicate notes lines must be removed");
 assert(organised.includes("United Electronics Co"), "manufacturer text must remain in notes");
-const verbatim="  Line one  \\n\\nLine one  \\n⚡\\n";
-const rawFormatted=sandbox.__formatPlateNotes("[EXTRACTED DETAILS]\\n• Model: RC-001\\n[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\\n"+verbatim);
-const rawMarker="[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\\n";
+const verbatim="  Line one  \n\nLine one  \n⚡\n";
+const rawFormatted=sandbox.__formatPlateNotes("[EXTRACTED DETAILS]\n• Model: RC-001\n[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\n"+verbatim);
+const rawMarker="[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\n";
 assert(rawFormatted.includes(rawMarker), "raw OCR marker is explicit");
 assert.strictEqual(rawFormatted.slice(rawFormatted.indexOf(rawMarker)+rawMarker.length),verbatim,"raw OCR whitespace, duplicate lines, blank lines and symbols remain verbatim");
 const finishStart=html.indexOf("function finish(text,eng,codes,items){");
-const finishEnd=html.indexOf("\\nfunction ocr(c,why,bp)",finishStart);
+const finishEnd=html.indexOf("\nfunction ocr(c,why,bp)",finishStart);
 const finishSource=html.slice(finishStart,finishEnd);
 assert(finishSource.includes('var rawPlate=String(text==null?"":text);'),"finish retains the untrimmed OCR source");
-assert(finishSource.includes('"[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\\\\n"+rawPlate'),"finish persists exact OCR text in notes");
+assert(finishSource.includes('"[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\\n"+rawPlate'),"finish persists exact OCR text in notes");
 
 console.log("FieldKit v43 parser safety tests passed.");
