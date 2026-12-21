@@ -48,6 +48,7 @@ create table if not exists public.equipment_report_actions (
   id uuid primary key default gen_random_uuid(),
   report_id text not null references public.equipment_reports(id) on delete cascade,
   owner_id uuid not null references auth.users(id) on delete cascade,
+  source_key text not null unique,
   action text not null,
   priority text not null check (priority in ('low','medium','high','urgent')),
   requires_qualified_technician boolean not null default true,
