@@ -9,6 +9,7 @@ on:
     paths:
       - "ocr/universal-nameplate.js"
       - "tests/universal-nameplate.test.js"
+      - "tests/fieldkit-v42-hardening.test.js"
       - "index.html"
       - ".github/workflows/universal-nameplate-tests.yml"
 
@@ -22,3 +23,5 @@ jobs:
           node-version: 20
       - name: Run universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
+      - name: Run FieldKit v42 hardening regression tests
+        run: node tests/fieldkit-v42-hardening.test.js
