@@ -27,4 +27,20 @@ assert.strictEqual(parsed.amps || "", "", "capacity must not be inferred as curr
 assert.strictEqual(parsed.kwx, "0.70", "700 W converted to 0.70 kW");
 assert.strictEqual(parsed.type, "Rice cooker", "equipment type suggestion");
 assert(/Batch number P0-000296/.test(parsed.notes || ""), "batch number preserved in notes");
+
+assert.strictEqual(parsed.phase || "", "", "phase must remain unknown when absent from the plate");
+const noteStart = html.indexOf("function formatPlateNotes(raw){");
+const noteEnd = html.indexOf("\nfunction organisePlateNotes", noteStart);
+assert(noteStart >= 0 && noteEnd > noteStart, "formatPlateNotes function must be present");
+vm.runInContext(html.slice(noteStart, noteEnd) + "\nthis.__formatPlateNotes = formatPlateNotes;", sandbox);
+const organised = sandbox.__formatPlateNotes(
+  "IDENTIFICATION / ORIGIN\\nMade in China\\n" +
+  "IDENTIFICATION / ORIGIN\\nMade in China\\n" +
+  "CERTIFICATION / WARNINGS\\nCE\\n" +
+  "OTHER PRINTED DATA\\nUnited Electronics Co"
+);
+assert.strictEqual((organised.match(/IDENTIFICATION \/ ORIGIN/g) || []).length, 1, "notes heading must not repeat");
+assert.strictEqual((organised.match(/Made in China/g) || []).length, 1, "duplicate notes lines must be removed");
+assert(organised.includes("United Electronics Co"), "manufacturer text must remain in notes");
+
 console.log("FieldKit v43 parser safety tests passed.");
