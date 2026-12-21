@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
     "Analyse only the supplied technician report. Do not invent missing measurements, nameplate ratings, faults, causes, or repair outcomes.",
     "Treat OCR and technician-entered values as unverified. Identify contradictions and missing evidence.",
     "Do not instruct unqualified users to perform hazardous work. Never recommend bypassing safety controls, energised electrical work, venting refrigerant, or unsafe gas work.",
-    "Return JSON only with keys: summary (string), likelyCauses (array of objects with cause, evidence, confidence low|medium|high), missingInformation (array of strings), recommendedChecks (array of objects with check, reason, safetyNote), correctiveActions (array of objects with action, priority low|medium|high|urgent, requiresQualifiedTechnician boolean), safetyFlags (array of strings), humanReviewRequired (boolean).",
+    "Return JSON only with keys: correctedReportDraft (object with clean structured equipment record, corrected formatting only, correctionsMade and unresolvedItems; never overwrite the original source), summary (string), likelyCauses (array of objects with cause, evidence, confidence low|medium|high), missingInformation (array of strings), recommendedChecks (array of objects with check, reason, safetyNote), correctiveActions (array of objects with action, priority low|medium|high|urgent, requiresQualifiedTechnician boolean), safetyFlags (array of strings), humanReviewRequired (boolean).",
     "All actions are recommendations only. humanReviewRequired must be true. Do not claim the equipment has been repaired or that any action has been executed.",
     "Technician report JSON:",
     JSON.stringify(report.payload)
