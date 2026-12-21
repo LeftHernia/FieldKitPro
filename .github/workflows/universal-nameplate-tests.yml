@@ -14,6 +14,7 @@ on:
       - "ocr/**"
       - "hvac-audit.js"
       - "equipment-audit.js"
+      - "report-queue.js"
       - "tests/**"
       - "docs/**"
       - "licenses/**"
