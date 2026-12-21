@@ -1,9 +1,10 @@
-const CACHE = "fieldkit-pro-v39-github-offline";
+const CACHE = "fieldkit-pro-v40-universal-nameplate";
 const CORE_SHELL = ["./", "index.html", "manifest.json"];
 const STATIC_ASSETS = [
   "icon-192.png",
   "icon-512.png",
   "ocr/paddle.js",
+  "ocr/universal-nameplate.js",
   "ocr/det.onnx",
   "ocr/rec.onnx",
   "ocr/dict.txt",
