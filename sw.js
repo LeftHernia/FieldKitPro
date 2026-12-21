@@ -2,7 +2,7 @@
 "use strict";
 const CACHE = "fieldkit-pro-v41-offline-ocr";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt", "hvac-audit.js", "equipment-audit.js"];
+const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt", "hvac-audit.js", "equipment-audit.js", "report-queue.js"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
@@ -31,7 +31,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v45-integrated-audits-heic",
+    appBuild: "v46-report-queue-idb",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
