@@ -5,7 +5,7 @@ function values(raw){const x=U.extract(raw,[]);const o={};Object.keys(x).forEach
 const tests=[
   {
     name:"Rice cooker: batch is not serial, capacity is not current, dual frequency preserved",
-    raw:"prime Do no Do not immorse In any liquld\\nRice Cooker 1.8 L IPX IPXO CE\\nModel No.:RC-001\\n220-240V~/50/60Hz/700W 700W\\nBatch No:P0-000296\\nUnited Electronics Co\\nMade in China",
+    raw:"prime Do no Do not immorse In any liquld\nRice Cooker 1.8 L IPX IPXO CE\nModel No.:RC-001\n220-240V~/50/60Hz/700W 700W\nBatch No:P0-000296\nUnited Electronics Co\nMade in China",
     expected:{model:"RC-001",volts:"220-240",hz:"50/60",country:"CHINA",batch:"P0-000296"}
   },
 
