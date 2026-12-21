@@ -3,7 +3,7 @@
  * No operating limits or service intervals are invented by this module.
  */
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) {
     root.FieldKitHVACAudit = api;
@@ -13,7 +13,7 @@
     root.hvacAuditSetStatus = api.setStatus;
     root.hvacAuditSave = api.save;
   }
-})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this), function () {
+})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this), function (root) {
   "use strict";
 
   var FAMILIES = {
