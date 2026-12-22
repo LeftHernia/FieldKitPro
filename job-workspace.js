@@ -175,8 +175,37 @@
  }
  function saveFromForm(){
   var id=root.FK_SELECTED_JOB_ID,before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
-  try{updateJob(root.DB,id,{siteSnapshot:formValue("fkJobSiteEdit"),unitId:formValue("fkJobUnitEdit"),technician:formValue("fkJobTechEdit"),complaint:formValue("fkJobComplaintEdit"),initialCondition:formValue("fkJobInitialEdit")});if(!persist(before))return false;root.view();return true}
+  try{updateJob(root.DB,id,{siteSnapshot:formValue("fkJobSiteEdit"),unitId:formValue("fkJobUnitEdit"),technician:formValue("fkJobTechEdit"),complaint:formValue("fkJobComplaintEdit"),initialCondition:formValue("fkJobInitialEdit"),diagnosis:formValue("fkJobDiagnosisEdit"),workPerformed:formValue("fkJobWorkEdit"),operatingRestrictions:formValue("fkJobRestrictionsEdit"),followUp:formValue("fkJobFollowUpEdit")});if(!persist(before))return false;root.view();return true}
   catch(e){root.DB.jobs=before;if(typeof root.alert==="function")root.alert(e.message);return false}
+ }
+ function addReadingFromForm(){
+  var before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
+  try{addReading(root.DB,root.FK_SELECTED_JOB_ID,{point:formValue("fkJobReadingPoint"),value:formValue("fkJobReadingValue"),unit:formValue("fkJobReadingUnit")});if(!persist(before))return false;root.view();return true}
+  catch(e){root.DB.jobs=before;if(root.alert)root.alert(e.message);return false}
+ }
+ function addPartFromForm(){
+  var before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
+  try{addPart(root.DB,root.FK_SELECTED_JOB_ID,{description:formValue("fkJobPartDescription"),partNumber:formValue("fkJobPartNumber"),quantity:formValue("fkJobPartQty"),unit:formValue("fkJobPartUnit")});if(!persist(before))return false;root.view();return true}
+  catch(e){root.DB.jobs=before;if(root.alert)root.alert(e.message);return false}
+ }
+ function addLaborFromForm(){
+  var before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
+  try{addLabor(root.DB,root.FK_SELECTED_JOB_ID,{technician:formValue("fkJobLaborTech"),hours:formValue("fkJobLaborHours"),description:formValue("fkJobLaborDescription")});if(!persist(before))return false;root.view();return true}
+  catch(e){root.DB.jobs=before;if(root.alert)root.alert(e.message);return false}
+ }
+ function finalizeFromForm(){
+  var before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
+  try{finalizeReport(root.DB,root.FK_SELECTED_JOB_ID);if(!persist(before))return false;root.view();return true}
+  catch(e){root.DB.jobs=before;if(root.alert)root.alert(e.message);return false}
+ }
+ function startCorrectionFromForm(){
+  var before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
+  try{startReportCorrection(root.DB,root.FK_SELECTED_JOB_ID,formValue("fkJobCorrectionReason"));if(!persist(before))return false;if(root.FieldKitJobSchema)root.FieldKitJobSchema.setActiveJob(root.DB,root.FK_SELECTED_JOB_ID);root.view();return true}
+  catch(e){root.DB.jobs=before;if(root.alert)root.alert(e.message);return false}
+ }
+ function viewFinalReport(){
+  try{var job=findJob(root.DB,root.FK_SELECTED_JOB_ID);if(!job.report||!job.report.snapshot)throw new Error("No finalized report is available.");var win=root.open("about:blank","_blank");if(!win)throw new Error("The browser blocked the report window. Allow pop-ups and retry.");win.document.open();win.document.write(reportHtml(job.report.snapshot));win.document.close();return true}
+  catch(e){if(root.alert)root.alert(e.message);return false}
  }
  function setStatusFromForm(id,next){
   var before=JSON.parse(JSON.stringify(root.DB.jobs||[])),reason=String(formValue("fkJobReason")||"").trim();
@@ -216,8 +245,8 @@
   }catch(e){if(root.alert)root.alert(e.message)}
  }
  root.fkJobAttach=attachFromInput;root.fkJobViewAttachment=viewAttachment;
- function openJob(id){var job=findJob(root.DB,id);root.FK_SELECTED_JOB_ID=job.id;if(root.FieldKitJobSchema){if(job.status==="completed"||job.status==="cancelled")root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(root.DB,job.id)}root.tab="work";root.view()}
- function go(tabName){var job=findJob(root.DB,root.FK_SELECTED_JOB_ID);if(job.status==="completed"||job.status==="cancelled"){if(typeof root.alert==="function")root.alert("Reopen this job before adding service records.");return false}if(!job.unitId){if(typeof root.alert==="function")root.alert("Select a registered asset before opening a service record or inspection.");return false}if(root.FieldKitJobSchema)root.FieldKitJobSchema.setActiveJob(root.DB,job.id);root.tab=tabName;root.view();return true}
- root.fkJobCreate=createFromForm;root.fkJobSave=saveFromForm;root.fkJobOpen=openJob;root.fkJobSetStatus=setStatusFromForm;root.fkJobGo=go;
- return{statuses:STATUSES,createJob:createJob,updateJob:updateJob,transitionJob:transitionJob,addAttachment:addAttachment,render:render};
+ function openJob(id){var job=findJob(root.DB,id),correctionOpen=job.report&&job.report.correctionReason&&!job.report.snapshot;root.FK_SELECTED_JOB_ID=job.id;if(root.FieldKitJobSchema){if((job.status==="completed"||job.status==="cancelled")&&!correctionOpen)root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(root.DB,job.id)}root.tab="work";root.view()}
+ function go(tabName){var job=findJob(root.DB,root.FK_SELECTED_JOB_ID),correctionOpen=job.report&&job.report.correctionReason&&!job.report.snapshot;if((job.status==="completed"||job.status==="cancelled")&&!correctionOpen){if(typeof root.alert==="function")root.alert("Start a corrected report revision before adding service records.");return false}if(!job.unitId){if(typeof root.alert==="function")root.alert("Select a registered asset before opening a service record or inspection.");return false}if(root.FieldKitJobSchema)root.FieldKitJobSchema.setActiveJob(root.DB,job.id);root.tab=tabName;root.view();return true}
+ root.fkJobCreate=createFromForm;root.fkJobSave=saveFromForm;root.fkJobOpen=openJob;root.fkJobSetStatus=setStatusFromForm;root.fkJobGo=go;root.fkJobAddReading=addReadingFromForm;root.fkJobAddPart=addPartFromForm;root.fkJobAddLabor=addLaborFromForm;root.fkJobFinalizeReport=finalizeFromForm;root.fkJobStartCorrection=startCorrectionFromForm;root.fkJobViewReport=viewFinalReport;
+ return{statuses:STATUSES,createJob:createJob,updateJob:updateJob,transitionJob:transitionJob,addReading:addReading,addPart:addPart,addLabor:addLabor,addAttachment:addAttachment,finalizeReport:finalizeReport,startReportCorrection:startReportCorrection,render:render,reportHtml:reportHtml};
 });
