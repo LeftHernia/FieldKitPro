@@ -26,7 +26,7 @@ const HEIC = require("../ocr/heic-image.js");
     setTimeout:(fn)=>setTimeout(fn,1000),
     clearTimeout:(id)=>clearTimeout(id)
   };
-  const fakeLib={HeifDecoder:function(){this.decode=()=>[{
+  const fakeLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
     get_width:()=>2,get_height:()=>1,
     display:(pixels,done)=>{pixels.data.set([255,0,0,255,0,255,0,255]);done(pixels)}
   }] }};
