@@ -32,11 +32,11 @@
   if(!site)throw new Error("Site location is required");
   if(!technician)throw new Error("Technician name is required");
   if(!complaint)throw new Error("Customer complaint is required");
-  if(job.serviceCallId&&complaint!==String(job.complaint&&job.complaint.reported||""))throw new Error("Complaint cannot be changed after a service call is linked");
+  var linkedCall=null,oldComplaint=String(job.complaint&&job.complaint.reported||"");if(job.serviceCallId&&complaint!==oldComplaint){if(!correctionOpen)throw new Error("Complaint cannot be changed after a service call is linked");linkedCall=(db.calls||[]).filter(function(c){return c&&c.id===job.serviceCallId&&c.jobId===job.id})[0];if(!linkedCall)throw new Error("The linked service call is missing; complaint correction is blocked.");}
   var unitId=input.unitId===undefined?job.unitId:String(input.unitId||"")||null,unit=unitId?findUnit(db,unitId):null;
   if(unitId&&!unit)throw new Error("Selected asset does not exist");
   if(String(unitId||"")!==String(job.unitId||"")&&(job.serviceCallId||(Array.isArray(job.inspectionRefs)&&job.inspectionRefs.length)))throw new Error("Asset cannot be changed after a service call or inspection is linked");
-  job.siteSnapshot=site;job.technician=technician;job.complaint=Object.assign({},job.complaint||{},{reported:complaint});job.initialCondition=String(input.initialCondition==null?job.initialCondition:input.initialCondition).trim();job.diagnosis=String(input.diagnosis==null?job.diagnosis:input.diagnosis).trim();job.workPerformed=String(input.workPerformed==null?job.workPerformed:input.workPerformed).trim();job.operatingRestrictions=normalizeLines(input.operatingRestrictions==null?job.operatingRestrictions:input.operatingRestrictions);job.followUp=normalizeLines(input.followUp==null?job.followUp:input.followUp);
+  job.siteSnapshot=site;job.technician=technician;job.complaint=Object.assign({},job.complaint||{},{reported:complaint});if(linkedCall)linkedCall.complaint=complaint;job.initialCondition=String(input.initialCondition==null?job.initialCondition:input.initialCondition).trim();job.diagnosis=String(input.diagnosis==null?job.diagnosis:input.diagnosis).trim();job.workPerformed=String(input.workPerformed==null?job.workPerformed:input.workPerformed).trim();job.operatingRestrictions=normalizeLines(input.operatingRestrictions==null?job.operatingRestrictions:input.operatingRestrictions);job.followUp=normalizeLines(input.followUp==null?job.followUp:input.followUp);
   if(String(unitId||"")!==String(job.unitId||"")){job.unitId=unit?String(unit.id):null;job.assetSnapshot=snapshotUnit(unit)}
   job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return job;
  }
@@ -135,7 +135,7 @@
  function render(db){
   db=db||{};var list=jobs(db),selectedId=root.FK_SELECTED_JOB_ID||"",selected=null;
   if(selectedId)selected=list.filter(function(j){return j&&String(j.id)===String(selectedId)})[0]||null;
-  if(selected&&selected.report&&selected.report.snapshot)freezeDeep(selected.report.snapshot);
+  if(selected&&selected.report){if(selected.report.snapshot)freezeDeep(selected.report.snapshot);(selected.report.history||[]).forEach(function(h){if(h&&h.snapshot)freezeDeep(h.snapshot)})}
   if(selected&&root.FieldKitJobSchema){var correctionOpen=selected.report&&selected.report.correctionReason&&!selected.report.snapshot;if((selected.status==="completed"||selected.status==="cancelled")&&!correctionOpen)root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(db,selected.id)}
   var unitOptions='<option value="">No registered asset yet (draft)</option>'+(Array.isArray(db.units)?db.units:[]).map(function(u){return'<option value="'+esc(u.id)+'">'+esc(u.site||u.name||u.id)+' · '+esc(u.type||"asset")+'</option>'}).join("");
   var html='<h2>Technician Work</h2><p class="m">One job record keeps the service visit, asset identity, complaint and linked inspections together. All records are saved locally on this device.</p>';
@@ -174,9 +174,9 @@
   catch(e){root.DB.jobs=before;if(typeof root.alert==="function")root.alert(e.message);return false}
  }
  function saveFromForm(){
-  var id=root.FK_SELECTED_JOB_ID,before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
-  try{updateJob(root.DB,id,{siteSnapshot:formValue("fkJobSiteEdit"),unitId:formValue("fkJobUnitEdit"),technician:formValue("fkJobTechEdit"),complaint:formValue("fkJobComplaintEdit"),initialCondition:formValue("fkJobInitialEdit"),diagnosis:formValue("fkJobDiagnosisEdit"),workPerformed:formValue("fkJobWorkEdit"),operatingRestrictions:formValue("fkJobRestrictionsEdit"),followUp:formValue("fkJobFollowUpEdit")});if(!persist(before))return false;root.view();return true}
-  catch(e){root.DB.jobs=before;if(typeof root.alert==="function")root.alert(e.message);return false}
+  var id=root.FK_SELECTED_JOB_ID,before=JSON.parse(JSON.stringify(root.DB.jobs||[])),beforeCalls=JSON.parse(JSON.stringify(root.DB.calls||[]));
+  try{updateJob(root.DB,id,{siteSnapshot:formValue("fkJobSiteEdit"),unitId:formValue("fkJobUnitEdit"),technician:formValue("fkJobTechEdit"),complaint:formValue("fkJobComplaintEdit"),initialCondition:formValue("fkJobInitialEdit"),diagnosis:formValue("fkJobDiagnosisEdit"),workPerformed:formValue("fkJobWorkEdit"),operatingRestrictions:formValue("fkJobRestrictionsEdit"),followUp:formValue("fkJobFollowUpEdit")});if(!persist(before)){root.DB.calls=beforeCalls;return false}root.view();return true}
+  catch(e){root.DB.jobs=before;root.DB.calls=beforeCalls;if(typeof root.alert==="function")root.alert(e.message);return false}
  }
  function addReadingFromForm(){
   var before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
