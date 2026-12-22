@@ -116,7 +116,7 @@ function formatReport(s){
  lines.push("","OPERATING RESTRICTIONS");(s.operatingRestrictions||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.operatingRestrictions||[]).length)lines.push("None recorded.");
  lines.push("","FOLLOW-UP");(s.followUp||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.followUp||[]).length)lines.push("None recorded.");
  lines.push("","EVIDENCE PHOTOS");(s.attachmentRefs||[]).forEach(function(x){lines.push((x.purpose||"Photo")+" · "+(x.fileName||"Evidence photo")+" · "+(x.mediaType||"")+" · "+(x.sizeBytes||0)+" bytes · "+(x.capturedAt||""))});if(!(s.attachmentRefs||[]).length)lines.push("No photos attached.");
- lines.push("","LINKED SERVICE CALL",s.serviceCallSummary||"No linked service call.");(s.inspectionSummaries||[]).forEach(function(x){lines.push("","LINKED "+String(x.kind||"").toUpperCase()+" INSPECTION",x.summary||"Inspection details unavailable.")});
+ lines.push("","LINKED SERVICE CALL",s.serviceCallSummary||"No linked service call.");if(!(s.inspectionSummaries||[]).length)lines.push("","LINKED INSPECTIONS","No inspections linked.");(s.inspectionSummaries||[]).forEach(function(x){lines.push("","LINKED "+String(x.kind||"").toUpperCase()+" INSPECTION",x.summary||"Inspection details unavailable.")});
  return lines.join("\n");
 }
 function render(db,selectedId,activeId,esc){
