@@ -16,5 +16,13 @@ assert.match(html,/activeJob\.complaint\.reported/,"service log pre-fills the jo
 assert.match(html,/assetSelect\.value=aj\.unitId/,"HVAC and equipment audits preselect the active job asset");
 assert.match(records,/localStorage\.setItem\(ACTIVE_KEY,id\)/,"active job selection persists");
 assert.match(workspace,/statusHistory/);
+assert.match(workspace,/Reading point/);
+assert.match(workspace,/Parts used/);
+assert.match(workspace,/Labor/);
+assert.match(workspace,/Operating restrictions/);
+assert.match(workspace,/Follow-up/);
+assert.match(html,/function addJobReading\(\)/);
+assert.match(html,/function addJobPart\(\)/);
+assert.match(html,/function addJobLabor\(\)/);
 assert.match(sw,/"job-workspace\.js"/,"job workspace is included in the offline core shell");
 console.log("Technician Work integration tests passed: navigation, job lifecycle, active context restore, complaint/asset prefill and offline shell.");
