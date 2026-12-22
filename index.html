@@ -39,13 +39,15 @@ input.warn{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac)}</sty
 <script src="ocr/heic-image.js"></script>
 <script src="job-schema.js"></script>
 <script src="job-records.js"></script>
+<script src="job-workspace.js"></script>
 <script src="hvac-audit.js"></script>
 <script src="equipment-audit.js"></script>
 <script>
-var KEY="fkp1",DB={units:[],calls:[],hvacAudits:[],equipmentAudits:[]},tab="home",$=function(i){return document.getElementById(i)};
+var KEY="fkp1",DB={units:[],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]},tab="home",jobViewId=null,$=function(i){return document.getElementById(i)};
 try{var s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s);DB.units=(DB.units||[]).map(function(u){if(!u.site)u.site=u.name||"";if(!u.name)u.name=u.site||"";return u})}catch(e){}
 if(!DB||typeof DB!=="object"||Array.isArray(DB))DB={};DB.units=Array.isArray(DB.units)?DB.units:[];DB.calls=Array.isArray(DB.calls)?DB.calls:[];DB.hvacAudits=Array.isArray(DB.hvacAudits)?DB.hvacAudits:[];DB.equipmentAudits=Array.isArray(DB.equipmentAudits)?DB.equipmentAudits:[];
 if(window.FieldKitJobSchema)DB=FieldKitJobSchema.migrateDatabase(DB);
+if(window.FieldKitJobContext&&window.FieldKitJobContext.restoreActiveJob)window.FieldKitJobContext.restoreActiveJob(DB);
 function save(){
  var payload=JSON.stringify(DB);
  try{localStorage.setItem(KEY,payload);if(localStorage.getItem(KEY)!==payload)throw new Error("Saved data could not be verified");return true}
@@ -60,7 +62,7 @@ function lastRepair(id){var c=DB.calls.filter(function(x){return x.unit==id&&x.t
 function nextPM(u){return u.lastPM?new Date(new Date(u.lastPM).getTime()+u.int*864e5).toISOString().slice(0,10):today()}
 function net(){var o=navigator.onLine;$("st").textContent=o?"ONLINE: AI boost":"OFFLINE: full tools";$("st").className="pill "+(o?"on":"off");if(tab=="ai")view();sweep();if(o&&window.FieldKitReportQueue)window.FieldKitReportQueue.sync()}
 addEventListener("online",net);addEventListener("offline",net);
-var TABS=[["home","Home"],["log","Log"],["units","Units"],["pm","PM"],["hvacAudit","HVAC Audit"],["equipmentAudit","Equipment Audit"],["tools","Tools"],["dev","Devices"],["sym","Symbols"],["ai","AI"]];
+var TABS=[["home","Home"],["jobs","Work"],["log","Log"],["units","Units"],["pm","PM"],["hvacAudit","HVAC Audit"],["equipmentAudit","Equipment Audit"],["tools","Tools"],["dev","Devices"],["sym","Symbols"],["ai","AI"]];
 $("nv").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
 $("nv").onclick=function(e){var t=e.target.dataset.t;if(t){tab=t;view()}};
 function uopts(sel){return DB.units.map(function(u){return '<option value="'+u.id+'"'+(u.id==sel?" selected":"")+'>'+esc(u.site||u.name)+'</option>'}).join("")}
@@ -225,9 +227,20 @@ function aiAsk(du,p){var k=ls("fkk");if(!k)return Promise.reject(new Error("no k
 function shrink(f,max){return new Promise(function(ok,no){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.85))};im.onerror=no;im.src=URL.createObjectURL(f)})}
 function symRead(inp){var f=inp.files[0];if(!f)return;var o=$("so");if(!navigator.onLine||!ls("fkk")){o.textContent="The symbol reader needs internet and a free AI key (Tools tab). The reference above works offline.";return}o.textContent="AI reading the symbols…";shrink(f,1600).then(function(d){return aiAsk(d,SYMQ)}).then(function(t){o.textContent=t}).catch(function(e){o.textContent="AI read failed: "+e.message});inp.value=""}
 function view(){var m=$("v");[].forEach.call($("nv").children,function(b){b.className=b.dataset.t==tab?"a":""});
-if(tab=="home")m.innerHTML=vHome();else if(tab=="log")m.innerHTML=vLog();else if(tab=="units")m.innerHTML=vUnits();else if(tab=="pm")m.innerHTML=vPM();else if(tab=="hvacAudit")m.innerHTML=window.FieldKitHVACAudit.render(DB);else if(tab=="equipmentAudit")m.innerHTML=window.FieldKitEquipmentAudit.render(DB);else if(tab=="tools")m.innerHTML=vTools();else if(tab=="dev")m.innerHTML=vDev();else if(tab=="sym")m.innerHTML=vSym();else m.innerHTML=vAI();
+if(tab=="home")m.innerHTML=vHome();else if(tab=="jobs")m.innerHTML=vJobs();else if(tab=="log")m.innerHTML=vLog();else if(tab=="units")m.innerHTML=vUnits();else if(tab=="pm")m.innerHTML=vPM();else if(tab=="hvacAudit")m.innerHTML=window.FieldKitHVACAudit.render(DB);else if(tab=="equipmentAudit")m.innerHTML=window.FieldKitEquipmentAudit.render(DB);else if(tab=="tools")m.innerHTML=vTools();else if(tab=="dev")m.innerHTML=vDev();else if(tab=="sym")m.innerHTML=vSym();else m.innerHTML=vAI();
 if(tab=="tools"){calc();fkCloudInit();}if(tab=="ai")pick();if(tab=="dev")btKnown();if(tab=="units")warm();var ab=$("nv").querySelector(".a");if(ab)$("nv").scrollLeft=ab.offsetLeft-60}
-function vLog(){var q=($("q")||{}).value||"";var r='<h2>Service log</h2><div class="c">'+(DB.units.length?'<select id="cu">'+uopts()+'</select><input id="cd" type="date" value="'+today()+'"><input id="cc" placeholder="Complaint"><textarea id="cf" placeholder="Findings and readings">'+esc(LOGD)+'</textarea><textarea id="cw" placeholder="Work performed"></textarea><input id="cp" placeholder="Parts used"><button class="b" onclick="addCall()">Save call</button>':'<p>Add a unit first in the Units tab.</p>')+'</div>';
+function vJobs(){return FieldKitJobWorkspace.render(DB,jobViewId,FieldKitJobContext.getActiveJobId(),esc)}
+function openJob(id){jobViewId=id;tab="jobs";view()}
+function closeJob(){jobViewId=null;view()}
+function createJob(){var now=new Date().toISOString(),id="job_"+uid();try{var j=FieldKitJobWorkspace.create(DB,{unitId:$("newJobAsset").value,complaint:$("newJobComplaint").value,siteSnapshot:$("newJobSite").value},id,now);DB.jobs.push(j);if(!save()){DB.jobs.pop();return}jobViewId=id;view()}catch(e){alert("Could not create job: "+e.message)}}
+function saveJobDetails(id){var old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.update(DB,id,{siteSnapshot:$("jobSite").value,complaint:$("jobComplaint").value,initialCondition:$("jobInitial").value,diagnosis:$("jobDiagnosis").value,workPerformed:$("jobWork").value},new Date().toISOString());if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert("Could not save job: "+e.message)}}
+function linkJobAsset(id){var old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.linkAsset(DB,id,$("jobAsset").value,new Date().toISOString());if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert("Could not link asset: "+e.message)}}
+function activateJob(id){try{FieldKitJobContext.setActiveJob(id,DB);view()}catch(e){alert(e.message)}}
+function deactivateJob(){FieldKitJobContext.clearActiveJob();view()}
+function openJobTab(target){tab=target;view()}
+function changeJobStatus(id,status){var old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;if((status==="completed"||status==="cancelled")&&!confirm("Confirm "+status+" for this job?"))return;try{FieldKitJobWorkspace.setStatus(DB,id,status,"Technician changed status",new Date().toISOString());if(!save()){DB.jobs[index]=old;return}if((status==="completed"||status==="cancelled")&&FieldKitJobContext.getActiveJobId()===id)FieldKitJobContext.clearActiveJob();view()}catch(e){alert("Could not change job status: "+e.message)}}
+function reopenJob(id){if(!confirm("Reopen this closed job as a new revision?"))return;var old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.setStatus(DB,id,"in_progress","Explicitly reopened by technician",new Date().toISOString(),true);if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert(e.message)}}
+function vLog(){var q=($("q")||{}).value||"",activeJob=DB.jobs.filter(function(j){return j.id===FieldKitJobContext.getActiveJobId()})[0]||null;var r='<h2>Service log</h2><div class="c">'+(DB.units.length?'<select id="cu">'+uopts(activeJob&&activeJob.unitId)+'</select><input id="cd" type="date" value="'+today()+'"><input id="cc" placeholder="Complaint" value="'+esc(activeJob&&activeJob.complaint&&activeJob.complaint.reported||"")+'"><textarea id="cf" placeholder="Findings and readings">'+esc(LOGD)+'</textarea><textarea id="cw" placeholder="Work performed"></textarea><input id="cp" placeholder="Parts used"><button class="b" onclick="addCall()">Save call</button>':'<p>Add a unit first in the Units tab.</p>')+'</div>';
 var l=DB.calls.slice().sort(function(a,b){return a.date<b.date?1:-1}).filter(function(c){return JSON.stringify(c).toLowerCase().indexOf(q.toLowerCase())>-1});
 r+='<input id="q" placeholder="Search all calls" value="'+esc(q)+'" oninput="view();var e=$(\'q\');e.focus();e.setSelectionRange(99,99)">';
 return r+l.slice(0,40).map(function(c){var u=unit(c.unit);return '<div class="c"><h3>'+esc(c.date)+' · '+esc(u?u.name:"deleted unit")+'</h3><div class="m">'+esc(c.type=="PM"?"PM completed":c.complaint)+'</div><p>'+esc(c.findings)+'</p><p><b>Work:</b> '+esc(c.work)+(c.parts?'<br><b>Parts:</b> '+esc(c.parts):"")+'</p><button class="g" onclick="rep(\''+c.id+'\')">Copy report</button><button class="g" onclick="printCall(\''+c.id+'\')">Print</button><button class="g" onclick="btCall(\''+c.id+'\')">BT print</button><button class="g" onclick="polish(\''+c.id+'\')">Polish with AI</button><button class="g" onclick="delCall(\''+c.id+'\')">Delete</button></div>'}).join("")}
