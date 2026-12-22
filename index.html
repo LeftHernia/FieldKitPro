@@ -405,8 +405,8 @@ function checkOfflineOCR(){
  var cacheName="fieldkit-pro-v41-offline-ocr";
  var requiredFiles=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/heic-image.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
  var heicPath="ocr/libheif.js";
- out.textContent="Checking FieldKit Pro v46 offline OCR readiness…";
- if(!("caches" in window)){out.textContent="Cache Storage is unavailable in this browser.";out.style.color="#b45309";return}
+ out.textContent="Checking FieldKit Pro v46 offline OCR readiness…";out.style.color="#b45309";
+ if(!("caches" in window)){out.textContent="Cache Storage is unavailable in this browser.";return}
  caches.open(cacheName).then(function(cache){
   return Promise.all(requiredFiles.map(function(path){return cache.match(new URL(path,document.baseURI).href).then(function(hit){return hit?null:path})})).then(function(missing){
    return Promise.all([cache.match(new URL("./__offline-assets-status.json",document.baseURI).href),cache.match(new URL(heicPath,document.baseURI).href)]).then(function(results){
@@ -415,11 +415,19 @@ function checkOfflineOCR(){
      var problems=missing.filter(Boolean);
      if(status&&Array.isArray(status.failed))status.failed.forEach(function(x){if(x.path!==heicPath&&problems.indexOf(x.path)<0)problems.push(x.path)});
      if(status&&status.version!==cacheName)problems.push("service-worker cache namespace mismatch");
-     if(problems.length){out.textContent="Offline OCR is NOT ready. Missing/failed: "+problems.join(", ")+". Tap Prepare offline OCR files while connected.";out.style.color="#b45309";return}
-     out.textContent="Core OCR files are cached. Checking PaddleOCR initialisation…";out.style.color="#16803c";
+     if(problems.length){out.textContent="Offline OCR is NOT ready. Missing/failed: "+problems.join(", ")+". Tap Prepare offline OCR files while connected.";return}
+     out.textContent="Core OCR files are cached. Initialising PaddleOCR…";
      return getPadRetry().then(function(){
-      out.textContent=heicCached?"Offline OCR ready for JPEG/PNG and HEIC/HEIF.":"Offline OCR ready for JPEG/PNG. HEIC/HEIF offline decoder is not cached yet; tap Prepare offline OCR files while connected.";
-      out.style.color=heicCached?"#16803c":"#b45309";
+      if(!heicCached){out.textContent="JPEG/PNG offline OCR is ready. HEIC/HEIF decoder is not cached; connect and tap Prepare offline OCR files.";out.style.color="#b45309";return}
+      out.textContent="JPEG/PNG engine ready. Verifying HEIC decoder runtime…";
+      return loadHeicLibrary().then(function(lib){
+       var version=window.FieldKitHEIC.validateLibrary(lib,HEIC_LIB_VERSION);
+       out.textContent="Offline OCR engines ready. HEIC decoder runtime verified (libheif-js "+version+"). A real HEIC/HEIF photo decode is verified when you scan a photo.";
+       out.style.color="#16803c";
+      }).catch(function(e){
+       out.textContent="JPEG/PNG offline OCR is ready, but HEIC/HEIF decoder runtime verification failed: "+((e&&e.message)||String(e))+". Retry Prepare offline OCR files while connected.";
+       out.style.color="#b45309";
+      });
      }).catch(function(e){out.textContent="OCR assets are cached, but PaddleOCR initialisation failed: "+((e&&e.message)||String(e));out.style.color="#b45309"});
     });
    });
@@ -802,16 +810,24 @@ function ocr(c,why,bp){var sc=$("sc");PEND=true;sc.innerHTML=thumb()+(why?'<span
 var run=ls("fkdeep")==="0"?padText().then(function(t){return{t:t,e:"PaddleOCR fast"}}):deepScan().then(function(a){return{t:itemsText(a),e:"PaddleOCR deep",R:a.R,items:a}});
 run.then(function(r){if(!r.t||!r.t.trim())throw new Error("No readable text detected. Try moving closer with less glare.");say("Checking barcode/QR & auto-filling fields…");return bp.then(function(cs){if(cs.length||!r.R)return cs;return decCanvas(crop(HI,r.R.x,r.R.y,r.R.w,r.R.h,Math.min(2400,Math.max(r.R.w,r.R.h))).c).then(function(a){showBC(a);return a}).catch(function(){return cs})}).then(function(cs){finish(r.t,r.e,cs,r.items)})}).catch(function(e){PADERR=(e&&e.message)||PADERR||"unknown";sc.innerHTML=thumb()+'<span class="bad">Offline OCR could not read this plate: '+esc(PADERR)+'</span><p class="m">Check offline OCR readiness above, retake the photo straight-on without glare, or enter values manually.</p>'})}
 var HEIC_LIB_PROMISE=null;
+var HEIC_LIB_VERSION="1.23.7";
 function loadHeicLibrary(){
- if(window.libheif&&window.libheif.HeifDecoder)return Promise.resolve(window.libheif);
+ if(window.libheif){try{window.FieldKitHEIC.validateLibrary(window.libheif,HEIC_LIB_VERSION);return Promise.resolve(window.libheif)}catch(e){window.libheif=null}}
  if(HEIC_LIB_PROMISE)return HEIC_LIB_PROMISE;
  HEIC_LIB_PROMISE=new Promise(function(resolve,reject){
-  var sources=["ocr/libheif.js","https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js"],at=0;
+  var sources=["ocr/libheif.js","https://cdn.jsdelivr.net/npm/libheif-js@"+HEIC_LIB_VERSION+"/libheif/libheif.js"],at=0,lastError=null;
   function attempt(){
-   if(at>=sources.length){HEIC_LIB_PROMISE=null;reject(new Error(navigator.onLine?"Could not load the HEIC decoder. Check your connection and retry.":"HEIC/HEIF decoder is not cached for offline use. Connect and tap Prepare offline OCR files first."));return}
-   var script=document.createElement("script");script.async=true;script.src=sources[at++];script.crossOrigin="anonymous";
-   script.onload=function(){if(window.libheif&&window.libheif.HeifDecoder)resolve(window.libheif);else{script.remove();attempt()}};
-   script.onerror=function(){script.remove();attempt()};
+   if(at>=sources.length){HEIC_LIB_PROMISE=null;reject(new Error("HEIC_DECODER_LOAD_FAILED: "+(lastError&&lastError.message?lastError.message:(navigator.onLine?"Pinned libheif-js could not be loaded. Check the connection or decoder cache.":"The HEIC decoder is not cached. Connect and tap Prepare offline OCR files."))));return}
+   var script=document.createElement("script"),settled=false,timer=setTimeout(function(){finish(new Error("HEIC decoder script timed out: "+script.src))},20000);
+   script.async=true;script.src=sources[at++];script.crossOrigin="anonymous";
+   function finish(error){
+    if(settled)return;settled=true;clearTimeout(timer);
+    if(error){lastError=error;script.remove();attempt();return}
+    try{window.FieldKitHEIC.validateLibrary(window.libheif,HEIC_LIB_VERSION);resolve(window.libheif)}
+    catch(e){lastError=e;script.remove();attempt()}
+   }
+   script.onload=function(){finish()};
+   script.onerror=function(){finish(new Error("Could not fetch decoder script: "+script.src))};
    document.head.appendChild(script);
   }
   attempt();
