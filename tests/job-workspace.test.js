@@ -39,6 +39,7 @@ assert.equal(finalized.report.snapshot.inspectionSummaries.length,2);
 assert.match(finalized.report.snapshot.inspectionSummaries[1].summary,/Oil temperature 175 C/);
 assert.match(W.formatReport(finalized.report.snapshot),/LINKED HVAC INSPECTION/);
 assert.match(W.formatReport(finalized.report.snapshot),/LINKED EQUIPMENT INSPECTION/);
+assert.match(W.formatReport({jobId:"job_empty",inspectionSummaries:[]}),/No inspections linked/);
 const reportText=W.formatReport(finalized.report.snapshot);assert.match(reportText,/Room not cooling/);assert.match(reportText,/Pending tests/);
 const done=W.setStatus(db,j.id,"completed","Work finished","2026-12-22T12:20:00.000Z");
 assert.throws(()=>W.update(db,j.id,{diagnosis:"change"},"2026-12-22T12:21:00.000Z"),/read-only/);
