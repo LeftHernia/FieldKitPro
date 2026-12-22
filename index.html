@@ -239,7 +239,17 @@ function createJob(){var now=new Date().toISOString(),id="job_"+uid();try{var j=
 function saveJobDetails(id){var old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.update(DB,id,{siteSnapshot:$("jobSite").value,complaint:$("jobComplaint").value,initialCondition:$("jobInitial").value,diagnosis:$("jobDiagnosis").value,workPerformed:$("jobWork").value},new Date().toISOString());if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert("Could not save job: "+e.message)}}
 function linkJobAsset(id){var old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.linkAsset(DB,id,$("jobAsset").value,new Date().toISOString());if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert("Could not link asset: "+e.message)}}
 function finalizeJobReport(){var id=jobViewId,old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.finalizeReport(DB,id,new Date().toISOString(),$("jobReportReason")?$("jobReportReason").value:"");if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert("Could not finalize report: "+e.message)}}
-function printJobReport(){var j=FieldKitJobWorkspace.getJob(DB,jobViewId);if(!j||!j.report||!j.report.snapshot){alert("No finalized report is available.");return}pr("Customer service report",'<pre style="white-space:pre-wrap;font:inherit">'+esc(FieldKitJobWorkspace.formatReport(j.report.snapshot))+'</pre>')}
+async function printJobReport(){
+ var j=FieldKitJobWorkspace.getJob(DB,jobViewId);
+ if(!j||!j.report||!j.report.snapshot){alert("No finalized report is available.");return}
+ var html="<pre style=\"white-space:pre-wrap;font:inherit\">"+esc(FieldKitJobWorkspace.formatReport(j.report.snapshot))+"</pre>";
+ for(var i=0;i<(j.report.snapshot.attachmentRefs||[]).length;i++){
+  var a=j.report.snapshot.attachmentRefs[i];
+  try{var data=await FieldKitJobAttachments.get(a.key);if(data)html+="<div style=\"page-break-inside:avoid;margin:12px 0\"><b>Evidence: "+esc(a.purpose)+"</b><br><img src=\""+esc(data)+"\" style=\"max-width:100%;max-height:480px;object-fit:contain\"></div>";else html+="<p>Evidence photo unavailable: "+esc(a.key)+"</p>"}
+  catch(e){html+="<p>Evidence photo unavailable: "+esc(a.key)+"</p>"}
+ }
+ pr("Customer service report",html);
+}
 async function addJobAttachment(){var id=jobViewId,old=FieldKitJobWorkspace.getJob(DB,id);if(!old)return;var input=$("jobAttachmentFile"),file=input&&input.files&&input.files[0];if(!file){alert("Choose a photo first.");return}try{await FieldKitJobAttachments.add(DB,id,file,$("jobAttachmentPurpose").value,"attachment_"+uid(),new Date().toISOString(),save);view()}catch(e){alert("Could not attach photo: "+e.message)}}
 function viewJobAttachment(key){FieldKitJobAttachments.get(key).then(function(data){if(!data){alert("The saved photo is unavailable.");return}pr("Job evidence",'<img src="'+esc(data)+'" style="max-width:100%;height:auto">')}).catch(function(e){alert("Could not open photo: "+e.message)})}
 async function cleanupJobAttachmentOrphans(){try{var r=await FieldKitJobAttachments.cleanupOrphans(DB);alert("Attachment cleanup complete: "+r.removed+" unreferenced photo(s) removed; "+r.retained+" referenced photo(s) retained; "+r.pending+" cleanup item(s) remain.");}catch(e){alert("Attachment cleanup could not complete: "+e.message)}}
