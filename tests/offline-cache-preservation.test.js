@@ -23,6 +23,10 @@ const caches={
 async function fakeFetch(input){
  const url=typeof input==="string"?input:input.url;
  calls.push(url);
+ if(url.indexOf("https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/")===0){
+  const codecStub="/* pinned libheif runtime fixture */ function HeifDecoder(){} function heif_get_version(){return '1.23.7';} "+"x".repeat(1200);
+  return new Response(codecStub,{status:200,headers:{"Content-Length":String(codecStub.length),"Content-Type":"application/javascript"}});
+ }
  return new Response("fresh:"+url,{status:200,headers:{"Content-Length":"20"}});
 }
 const self={
