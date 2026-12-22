@@ -39,6 +39,7 @@ const reader=async()=> "data:image/jpeg;base64,QUJD";
  store.set("jobimg_untracked_orphan","data:image/jpeg;base64,QUJD");
  const untracked=await A.cleanupOrphans(db);
  assert.equal(untracked.removed,1,"cleanup discovers untracked job-photo orphans from IndexedDB");
+ assert.equal(untracked.scanComplete,true,"cleanup reports complete only after IndexedDB scan succeeds");
  assert.equal(store.has("jobimg_untracked_orphan"),false);
  const scan=global.iall;global.iall=async()=>{throw new Error("simulated IndexedDB scan failure")};
  const partial=await A.cleanupOrphans(db);
