@@ -37,6 +37,7 @@ assert.match(html,/function viewJobInspection\(kind,id\)/);
 assert.match(workspace,/View saved inspection/);
 assert.match(workspace,/inspectionSummaries:getLinkedInspectionSummaries/);
 assert.match(html,/validateAttachments\(imported,photos\)/,"backup import validates every job attachment against stored photo data");
+assert.match(html,/validateAttachments\(DB,photos\)/,"backup export validates every current and historical job photo reference");
 assert.match(html,/<script src="job-attachments\.js"><\/script>/);
 assert.match(html,/function addJobReading\(\)/);
 assert.match(html,/function addJobPart\(\)/);
