@@ -28,7 +28,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  if(!/^[A-Za-z0-9_-]{1,80}$/.test(jobId)||!/^[A-Za-z0-9_-]{1,80}$/.test(attachmentId))throw new Error("Attachment identity is invalid.");
  if(["nameplate","condition","reading","repair","other"].indexOf(purpose)<0)throw new Error("Select a valid attachment purpose.");
  if(typeof root.iput!=="function"||typeof root.iget!=="function"||typeof saveFn!=="function")throw new Error("Local attachment storage is unavailable.");
- var key="jobimg_"+jobId+"_"+attachmentId;if(isReferenced(db,key))throw new Error("This attachment identity is already in use.");
+ var key="jobimg_"+jobId+"_"+attachmentId;if(key.length>80)throw new Error("Attachment key exceeds the backup identity limit.");if(isReferenced(db,key))throw new Error("This attachment identity is already in use.");
  var data=await (readFn?readFn(file):readDataUrl(file)),prefix="data:"+file.type+";base64,";
  if(typeof data!=="string"||data.length>12*1024*1024||data.indexOf(prefix)!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.slice(prefix.length)))throw new Error("The selected photo could not be prepared safely.");
  var staged=false;
