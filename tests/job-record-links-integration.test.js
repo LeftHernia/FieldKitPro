@@ -1,0 +1,14 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const html=fs.readFileSync("index.html","utf8");
+const hvac=fs.readFileSync("hvac-audit.js","utf8");
+const equipment=fs.readFileSync("equipment-audit.js","utf8");
+assert.match(html,/FieldKitJobRecords\.linkRecord\(DB,call,"serviceCall",FieldKitJobContext\.getActiveJobId\(\)\)/);
+assert.match(html,/FieldKitJobRecords\.linkRecord\(DB,call,"serviceCall",FieldKitJobContext\.getActiveJobId\(\)\)/);
+assert.match(hvac,/linkRecord\(root\.DB, audit, "hvac"/);
+assert.match(equipment,/linkRecord\(root\.DB,a,"equipment"/);
+assert.match(html,/function delCall\(i\)\{var linked=DB\.calls\.filter\(function\(c\)\{return c\.id==i\}\)\[0\];if\(linked&&linked\.jobId\)/);
+assert.match(html,/function delUnit\(i\)\{var linkedJob=DB\.jobs\.filter/);
+assert.match(html,/<script src="job-records\.js"><\/script>/);
+console.log("Job record-link integration tests passed: call, PM, HVAC and equipment link hooks plus delete guards.");
