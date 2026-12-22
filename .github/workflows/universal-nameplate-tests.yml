@@ -37,6 +37,8 @@ jobs:
         run: node tests/heic-image.test.js
       - name: HVAC Audit tests
         run: node tests/hvac-audit.test.js
+      - name: Unified technician workflow tests
+        run: node tests/unified-workflow.test.js
       - name: Refrigeration, kitchen and laundry Audit tests
         run: node tests/equipment-audit.test.js
       - name: Backup migration tests
