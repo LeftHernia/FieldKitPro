@@ -138,4 +138,12 @@ closedContext.delCall("call_closed");
 assert.equal(closedDb.calls.length,1,"closed job service call is retained");
 assert.equal(closedDb.jobs[0].serviceCallId,"call_closed");
 assert.match(closedMessage,/reopen the closed job/);
+const correctionDb={units:[{id:"u1"}],calls:[{id:"call_correction",unit:"u1",jobId:"job_correction"}],jobs:[Object.assign(freshJob("job_correction","completed"),{serviceCallId:"call_correction",report:{snapshot:null,correctionReason:"Correct a service-call entry",history:[]}})]};
+const correctionContext={DB:correctionDb,confirm:()=>true,save:()=>true,view:()=>{},alert:()=>{}};
+require("node:vm").runInNewContext(deleteSource,correctionContext);
+correctionContext.delCall("call_correction");
+assert.equal(correctionDb.calls.length,0,"explicit report correction permits linked call removal");
+assert.equal(correctionDb.jobs[0].serviceCallId,null);
+assert.equal(correctionDb.jobs[0].revision,2);
+
 console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");
