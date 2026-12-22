@@ -16,7 +16,7 @@ function readDataUrl(file){
   var reader=new root.FileReader();reader.onload=function(){resolve(reader.result)};reader.onerror=function(){reject(reader.error||new Error("Could not read the selected photo."))};reader.onabort=function(){reject(new Error("Photo reading was cancelled."))};reader.readAsDataURL(file);
  });
 }
-function listOrphans(){try{var v=JSON.parse(root.localStorage.getItem(ORPHAN_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function listOrphans(){try{var v=JSON.parse(root.localStorage.getItem(ORPHAN_KEY)||"[]");return Array.isArray(v)?v.filter(function(k){return typeof k==="string"&&/^jobimg_[A-Za-z0-9_-]{1,160}$/.test(k)}):[]}catch(e){return[]}}
 function saveOrphans(items){try{root.localStorage.setItem(ORPHAN_KEY,JSON.stringify(items));return true}catch(e){return false}}
 function markOrphan(key){var items=listOrphans();if(items.indexOf(key)<0)items.push(key);saveOrphans(items)}
 async function removeStaged(key){try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(key);return true}catch(e){markOrphan(key);return false}}
