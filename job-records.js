@@ -21,7 +21,7 @@ function linkRecord(db,record,kind,jobId){
   record.jobId=jobId;job.serviceCallId=record.id;
  }else{
   if(kind!=="hvac"&&kind!=="equipment")throw new Error("Unsupported job record type.");
-  job.inspectionRefs=Array.isArray(job.inspectionRefs)?job.inspectionRefs:[];
+  job.inspectionRefs=Array.isArray(job.inspectionRefs)?job.inspectionRefs.slice():[];
   if(job.inspectionRefs.some(function(x){return x&&x.kind===kind&&x.id===record.id;}))throw new Error("This inspection is already linked to the job.");
   record.jobId=jobId;
   job.inspectionRefs.push({kind:kind,id:record.id,checklistVersion:record.checklistVersion||record.version||"1.0.0"});
