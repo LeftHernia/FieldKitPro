@@ -18,6 +18,8 @@ assert.throws(()=>sandbox.normalizeBackupDatabase(polluted,ok),/forbidden object
 const nestedPolluted=JSON.parse('{"units":[],"calls":[],"jobs":[{"id":"j1","constructor":{"prototype":{"polluted":true}}}]}');
 assert.throws(()=>sandbox.normalizeBackupDatabase(nestedPolluted,ok),/forbidden object property/);
 assert.equal({}.polluted,undefined,"backup rejection does not pollute Object.prototype");
+assert.throws(()=>sandbox.assertSafeBackupKeys(JSON.parse('{"photos":[{"value":{"prototype":{"polluted":true}}}]}')),/forbidden object property/);
+assert.throws(()=>sandbox.assertSafeBackupKeys(JSON.parse('{"reports":[{"meta":{"__proto__":{}}}]}')),/forbidden object property/);
 assert.equal(sandbox.safeBackupImage('data:image/jpeg;base64,"><svg onload=alert(1)>'),false);
 const legacy=sandbox.normalizeBackupDatabase({units:[{id:"u1"}],calls:[]},ok);
 assert.equal(legacy.units.length,1);
