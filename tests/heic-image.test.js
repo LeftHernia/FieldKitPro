@@ -53,6 +53,38 @@ const HEIC = require("../ocr/heic-image.js");
   }] }};
   await assert.rejects(()=>HEIC.decode(file("bad-canvas.heic","image/heic",[1]),noCanvasLib,noCanvasEnv),/Canvas is unavailable/);
   assert.strictEqual(canvasFailureFreed,1,"decoded image handle is released when canvas setup fails");
+  let renderFailureFreed=0;
+  const renderFailureLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
+    get_width:()=>2,get_height:()=>2,
+    display:(pixels,done)=>done(null),
+    free:()=>{renderFailureFreed++}
+  },{free:()=>{renderFailureFreed++}}] }};
+  await assert.rejects(()=>HEIC.decode(file("render-failure.heic","image/heic",[1]),renderFailureLib,fakeEnv),/could not render/);
+  assert.strictEqual(renderFailureFreed,2,"all decoded image handles are released after an asynchronous render failure");
+
+  let displayThrowFreed=0;
+  const displayThrowLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
+    get_width:()=>2,get_height:()=>2,
+    display:()=>{throw new Error("display exploded")},
+    free:()=>{displayThrowFreed++}
+  }] }};
+  await assert.rejects(()=>HEIC.decode(file("display-throw.heic","image/heic",[1]),displayThrowLib,fakeEnv),/rendering failed: display exploded/);
+  assert.strictEqual(displayThrowFreed,1,"decoded image handles are released when display throws synchronously");
+
+  let timeoutFreed=0;
+  const timeoutLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
+    get_width:()=>2,get_height:()=>2,
+    display:()=>{},
+    free:()=>{timeoutFreed++}
+  },{free:()=>{timeoutFreed++}}] }};
+  const timeoutEnv={
+    document:fakeEnv.document,
+    setTimeout:(fn)=>setTimeout(fn,5),
+    clearTimeout
+  };
+  await assert.rejects(()=>HEIC.decode(file("timeout.heic","image/heic",[1]),timeoutLib,timeoutEnv),/timed out/);
+  assert.strictEqual(timeoutFreed,2,"all decoded image handles are released after decoder timeout");
+
   await assert.rejects(()=>HEIC.decode({size:HEIC.maxFileBytes+1,arrayBuffer:async()=>new ArrayBuffer(0)},fakeLib,fakeEnv),/50 MiB/);
   console.log("HEIC/HEIF detection and conversion safety tests passed.");
 })().catch(error=>{console.error(error);process.exitCode=1});
