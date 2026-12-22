@@ -26,6 +26,7 @@ assert.equal(draft.complaint.reported,"Temperature still rising");
 assert.equal(draft.initialCondition,"Evaporator iced");
 assert.equal(draft.revision,4);
 draft.serviceCallId="call_1";
+assert.throws(()=>workspace.updateJob(db,draft.id,{complaint:"Changed after call"}),/cannot be changed after a service call/);
 assert.throws(()=>workspace.updateJob(db,draft.id,{unitId:"missing"}),/Selected asset does not exist/);
 db.units.push({id:"u2",site:"Freezer",type:"Walk-in freezer"});
 assert.throws(()=>workspace.updateJob(db,draft.id,{unitId:"u2"}),/cannot be changed after/);
