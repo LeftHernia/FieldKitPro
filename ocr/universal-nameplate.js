@@ -79,6 +79,7 @@
       if(!out.maxAmp){m=L.match(/\bMAX(?:IMUM)?\s+(\d{1,3}(?:[.,]\d+)?)\s*A(?:MP(?:S|ERE)?)?\b/);if(m)add(out,"maxAmp",m[1]+" A","table-row");}
       if(!out.unclassifiedPowerKW){m=L.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/);if(m)add(out,"unclassifiedPowerKW",m[1]+" kW","table-row");}
     });
+    out.readableLines=spatial.length?spatial:lines;
     return out;
   }
   var api={version:"1.1.0",extract:extract};
