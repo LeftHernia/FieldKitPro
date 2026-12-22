@@ -115,4 +115,12 @@ function runServiceCallDelete(saveResult){
 }
 runServiceCallDelete(true);
 runServiceCallDelete(false);
+const closedDb={units:[{id:"u1"}],calls:[{id:"call_closed",unit:"u1",jobId:"job_closed"}],jobs:[Object.assign(freshJob("job_closed","completed"),{serviceCallId:"call_closed"})]};
+let closedMessage="";
+const closedContext={DB:closedDb,confirm:()=>true,save:()=>true,view:()=>{},alert:m=>{closedMessage=m}};
+require("node:vm").runInNewContext(deleteSource,closedContext);
+closedContext.delCall("call_closed");
+assert.equal(closedDb.calls.length,1,"closed job service call is retained");
+assert.equal(closedDb.jobs[0].serviceCallId,"call_closed");
+assert.match(closedMessage,/reopen the closed job/);
 console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");
