@@ -42,7 +42,7 @@ function makeHarness(load, prepare) {
   };
   return { sandbox, fields, state, sc, bc };
 }
-const values = fields => Object.fromEntries(Object.entries(fields).map(([k,v]) => [k,v.value]));
+const values = fields => Object.fromEntries(Object.entries(fields).filter(([k]) => k !== "name").map(([k,v]) => [k,v.value]));
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 
 async function runFailureTests() {
