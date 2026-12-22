@@ -1,0 +1,28 @@
+"use strict";
+const assert=require("node:assert/strict");
+const store=new Map(),deleted=[],local={};
+global.localStorage={getItem(k){return local[k]||null},setItem(k,v){local[k]=String(v)},removeItem(k){delete local[k]}};
+global.iput=async(k,v)=>store.set(k,v);
+global.iget=async k=>store.get(k);
+global.idel=async k=>{deleted.push(k);store.delete(k)};
+const A=require("../job-attachments.js");
+const db={jobs:[{id:"job_1",status:"in_progress",revision:1,attachmentRefs:[],report:{snapshot:null}}]};
+const file={type:"image/jpeg",size:100};
+const reader=async()=> "data:image/jpeg;base64,QUJD";
+(async()=>{
+ const ref=await A.add(db,"job_1",file,"nameplate","att_1","2026-12-22T12:00:00.000Z",()=>true,reader);
+ assert.equal(ref.key,"jobimg_job_1_att_1");assert.equal(await A.get(ref.key),"data:image/jpeg;base64,QUJD");
+ assert.equal(db.jobs[0].attachmentRefs.length,1);assert.equal(db.jobs[0].revision,2);
+ const before=db.jobs[0];
+ await assert.rejects(()=>A.add(db,"job_1",file,"condition","att_2","2026-12-22T12:01:00.000Z",()=>false,reader),/safely removed/);
+ assert.equal(db.jobs[0],before,"failed save restores the previous job object");
+ assert.equal(store.has("jobimg_job_1_att_2"),false,"failed save removes only the staged attachment");
+ await assert.rejects(()=>A.add(db,"job_1",{type:"image/heic",size:100},"other","att_3","now",()=>true,reader),/JPEG, PNG or WebP/);
+ await assert.rejects(()=>A.add(db,"job_1",{type:"image/png",size:9*1024*1024},"other","att_4","now",()=>true,reader),/8 MiB/);
+ const ref2=await A.add(db,"job_1",file,"repair","att_5","2026-12-22T12:02:00.000Z",()=>true,reader);
+ local.fkp_job_attachment_orphans=JSON.stringify(["jobimg_orphan_1",ref2.key]);
+ const cleanup=await A.cleanupOrphans(db);
+ assert.equal(cleanup.removed,1);assert.equal(cleanup.retained,1,"referenced photo is never deleted");
+ assert.equal(store.has(ref2.key),true);assert.deepEqual(A.listOrphans(),[]);
+ console.log("Job attachment tests passed: staged write/readback, save rollback, file validation and reference-safe orphan cleanup.");
+})().catch(e=>{console.error(e);process.exitCode=1});
