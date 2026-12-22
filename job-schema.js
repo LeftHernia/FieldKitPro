@@ -15,7 +15,24 @@ function migrateDatabase(database){
  if(database.dataSchemaVersion===undefined)database.dataSchemaVersion=VERSION;
  return database;
 }
-var api={VERSION:VERSION,migrateDatabase:migrateDatabase};
+function validateReferences(database){
+ if(!isRecord(database))throw new TypeError("FieldKit database must be an object");
+ var jobs=Array.isArray(database.jobs)?database.jobs:[],units=Array.isArray(database.units)?database.units:[],calls=Array.isArray(database.calls)?database.calls:[],hvac=Array.isArray(database.hvacAudits)?database.hvacAudits:[],equipment=Array.isArray(database.equipmentAudits)?database.equipmentAudits:[];
+ var byId=Object.create(null),unitIds=Object.create(null),callIds=Object.create(null),hvacIds=Object.create(null),equipmentIds=Object.create(null);
+ units.forEach(function(x){if(x&&x.id!=null)unitIds[String(x.id)]=1});
+ function index(records,target,label){records.forEach(function(x){if(x&&x.id!=null){var id=String(x.id);if(target[id])throw new Error("Duplicate "+label+" id: "+id);target[id]=x;}})}
+ jobs.forEach(function(j){if(!isRecord(j)||typeof j.id!=="string"||!j.id||j.id.length>80)throw new Error("Backup job identity is invalid.");if(byId[j.id])throw new Error("Duplicate job id: "+j.id);byId[j.id]=j;if(j.unitId!=null&&j.unitId!==""&&!unitIds[String(j.unitId)])throw new Error("Job references a missing asset: "+j.id)});
+ index(calls,callIds,"service call");index(hvac,hvacIds,"HVAC audit");index(equipment,equipmentIds,"equipment audit");
+ function checkLinked(records,kind){records.forEach(function(r){if(!r||r.jobId==null||r.jobId==="")return;var j=byId[String(r.jobId)];if(!j)throw new Error("Record references a missing job: "+r.id);var rid=r.unitId!=null?r.unitId:r.unit;if(j.unitId&&rid&&String(j.unitId)!==String(rid))throw new Error("Job record asset mismatch: "+r.id)})}
+ checkLinked(calls,"serviceCall");checkLinked(hvac,"hvac");checkLinked(equipment,"equipment");
+ jobs.forEach(function(j){
+  if(j.serviceCallId!=null&&j.serviceCallId!==""){var call=callIds[String(j.serviceCallId)];if(!call||call.jobId!==j.id)throw new Error("Job service-call reference is missing or inconsistent: "+j.id)}
+  if(j.inspectionRefs!==undefined&&!Array.isArray(j.inspectionRefs))throw new Error("Job inspection references are invalid: "+j.id);
+  (j.inspectionRefs||[]).forEach(function(ref){if(!isRecord(ref)||!["hvac","equipment"].includes(ref.kind)||typeof ref.id!=="string")throw new Error("Job inspection reference is invalid: "+j.id);var record=(ref.kind==="hvac"?hvacIds:equipmentIds)[ref.id];if(!record||record.jobId!==j.id)throw new Error("Job inspection reference is missing or inconsistent: "+j.id)});
+ });
+ return database;
+}
+var api={VERSION:VERSION,migrateDatabase:migrateDatabase,validateReferences:validateReferences};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.FieldKitJobSchema=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
