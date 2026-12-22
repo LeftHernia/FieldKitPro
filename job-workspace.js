@@ -31,6 +31,7 @@
   if(!site)throw new Error("Site location is required");
   if(!technician)throw new Error("Technician name is required");
   if(!complaint)throw new Error("Customer complaint is required");
+  if(job.serviceCallId&&complaint!==String(job.complaint&&job.complaint.reported||""))throw new Error("Complaint cannot be changed after a service call is linked");
   var unitId=input.unitId===undefined?job.unitId:String(input.unitId||"")||null,unit=unitId?findUnit(db,unitId):null;
   if(unitId&&!unit)throw new Error("Selected asset does not exist");
   if(String(unitId||"")!==String(job.unitId||"")&&(job.serviceCallId||(Array.isArray(job.inspectionRefs)&&job.inspectionRefs.length)))throw new Error("Asset cannot be changed after a service call or inspection is linked");
