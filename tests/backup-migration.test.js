@@ -25,6 +25,9 @@ assert.equal(current.jobs[0].inspectionRefs[0].id,"h1","job inspection links sur
 assert.equal(current.jobs[0].attachmentRefs[0].key,"jobimg_1_att1","job attachment references survive backup normalization");
 assert.equal(current.jobs[0].inspectionRefs.length,2,"both inspection references survive backup migration");
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u2"}],calls:[{id:"c1",unit:"u2",jobId:"missing"}],jobs:[]},ok),/missing job/,"dangling call-to-job links are rejected");
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u2"}],calls:[{id:"c1",unit:"u2",jobId:"job1"}],jobs:[{id:"job1",unitId:"u2"}]},ok),/no matching job reference/,"service-call links must be reciprocal");
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u2"}],calls:[],hvacAudits:[{id:"h1",jobId:"job1"}],jobs:[{id:"job1",unitId:"u2"}]},ok),/no matching job reference/,"audit links must have a matching job inspection reference");
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u2"}],calls:[],jobs:[{id:"job1",unitId:"u2",inspectionRefs:[{kind:"hvac",id:"missing"}]}]},ok),/dangling or inconsistent/,"job inspection references must point to existing audits");
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u2"}],calls:[],jobs:[{id:"job1",unitId:"missing"}]},ok),/asset that is missing/,"jobs cannot reference missing assets");
 assert.equal(sandbox.validateJobAttachments(current.jobs,[{key:"jobimg_1_att1"}]),true);
 assert.throws(()=>sandbox.validateJobAttachments(current.jobs,[]),/missing from the backup/,"dangling job photo references are rejected");
