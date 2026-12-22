@@ -111,7 +111,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v46-report-queue-idb", "offline status identifies the app build independently from the preserved cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v47-job-record-links", "offline status identifies the app build independently from the preserved cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;
