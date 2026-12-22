@@ -39,6 +39,7 @@ assert.throws(()=>sandbox.normalizeBackupReports([{id:"bad id"}],ok),/identity/)
 assert.throws(()=>sandbox.normalizeBackupReports([{id:"rep_2",nameplateImageDataUrl:'data:image/jpeg;base64,"><svg onload=alert(1)>'}],ok),/image data/);
 assert.match(html,/reports:_getReports\(\)/,"backup export includes report queue metadata");
 assert.match(html,/reportsProvided\?normalizeBackupReports\(raw\.reports,okRec\):null/,"backup import validates report queue metadata");
+assert.match(html,/JSON.parse\(backupText\);assertSafeBackupKeys\(raw\)/,"backup import rejects unsafe nested keys before processing any payload section");
 assert.match(html,/reportimg_/,"older backups preserve current report attachment keys");
 
 assert.match(html,/\(safeBackupImage\(u\.img\)&&u\.img\?/,"untrusted images are not rendered");
