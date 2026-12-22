@@ -72,6 +72,7 @@ assert.equal(firstSnapshot.reportRevision,1);
 assert.equal(firstSnapshot.serviceCall.id,"call_report");
 assert.equal(firstSnapshot.inspections[0].counts.pass,1);
 assert.equal(firstSnapshot.inspections[0].counts.attention,1);
+assert.equal(firstSnapshot.inspections[0].items[0].label,"Inspection item 1");
 assert.equal(firstSnapshot.readings[0].value,"208–240");
 assert.equal(firstSnapshot.parts[0].quantity,2);
 assert.equal(firstSnapshot.labor[0].hours,1.5);
@@ -83,6 +84,7 @@ assert.throws(()=>workspace.transitionJob(reportDb,reportJob.id,"in_progress","R
 assert.throws(()=>workspace.startReportCorrection(reportDb,reportJob.id,""),/correction reason/);
 const reportHtml=workspace.reportHtml(firstSnapshot);
 assert.match(reportHtml,/FieldKit Pro — Service Report/);
+assert.match(reportHtml,/Inspection item 1/,"frozen report includes individual inspection checks");
 assert.match(reportHtml,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/,"report text is escaped before printing");
 assert.doesNotMatch(reportHtml,/<script>alert/);
 workspace.startReportCorrection(reportDb,reportJob.id,"Correct diagnosis after review","2026-12-22T12:10:00.000Z");
