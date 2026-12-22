@@ -18,13 +18,30 @@ const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);
 const HEIC_CODEC_SOURCE = "https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js";
 const STATUS_URL = new URL("./__offline-assets-status.json", self.registration.scope).href;
 
+async function validateHeicCodecResponse(response) {
+  if (!response || !response.ok || response.status !== 200 || response.type === "opaque") {
+    throw new Error("HEIC decoder download returned HTTP " + (response ? response.status : "no response"));
+  }
+  const type = String(response.headers.get("content-type") || "").toLowerCase();
+  if (type.indexOf("javascript") < 0 && type.indexOf("ecmascript") < 0) {
+    throw new Error("HEIC decoder response is not JavaScript (content-type: " + (type || "missing") + ")");
+  }
+  const source = await response.clone().text();
+  if (source.length < 1000 || source.indexOf("HeifDecoder") < 0 || source.indexOf("heif_get_version") < 0) {
+    throw new Error("Downloaded HEIC decoder is incomplete or does not expose the expected libheif API");
+  }
+  return response;
+}
+
 async function putVerified(cache, url, response) {
   if (!response || !response.ok || response.status !== 200 || response.type === "opaque") {
     throw new Error("Uncacheable response (HTTP " + (response ? response.status : "no response") + ")");
   }
+  if (url.indexOf("/ocr/libheif.js") >= 0) await validateHeicCodecResponse(response);
   await cache.put(url, response.clone());
   const stored = await cache.match(url);
   if (!stored) throw new Error("Cache write completed without a retrievable entry");
+  if (url.indexOf("/ocr/libheif.js") >= 0) await validateHeicCodecResponse(stored);
   return Number(response.headers.get("content-length")) || 0;
 }
 
