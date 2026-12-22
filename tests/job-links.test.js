@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const Schema=require("../job-schema.js");
 
 function freshJob(id,status){
- return {id:id,status:status||"in_progress",inspectionRefs:[],serviceCallId:null};
+ return {id:id,status:status||"in_progress",unitId:"u1",inspectionRefs:[],serviceCallId:null};
 }
 const db={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_1")]};
 assert.equal(Schema.setActiveJob(db,"job_1"),"job_1");
