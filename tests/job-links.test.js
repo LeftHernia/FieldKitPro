@@ -96,4 +96,23 @@ function runServiceCallSave(saveResult){
 }
 runServiceCallSave(true);
 runServiceCallSave(false);
+const deleteStart=index.indexOf("function delCall(");
+const deleteEnd=index.indexOf("\nfunction repTxt(",deleteStart);
+assert.ok(deleteStart>=0&&deleteEnd>deleteStart,"service-call delete action can be isolated");
+const deleteSource=index.slice(deleteStart,deleteEnd)+"\nthis.delCall=delCall;";
+function runServiceCallDelete(saveResult){
+ const callDb={units:[{id:"u1"}],calls:[{id:"call_delete",unit:"u1",jobId:"job_delete"}],jobs:[Object.assign(freshJob("job_delete"),{serviceCallId:"call_delete"})]};
+ const context={DB:callDb,confirm:()=>true,save:()=>saveResult,view:()=>{},alert:()=>{}};
+ require("node:vm").runInNewContext(deleteSource,context);
+ context.delCall("call_delete");
+ if(saveResult){
+  assert.equal(callDb.calls.length,0,"linked service call is deleted");
+  assert.equal(callDb.jobs[0].serviceCallId,null,"deleting a service call clears its canonical job link");
+ }else{
+  assert.equal(callDb.calls.length,1,"failed service-call delete restores the call");
+  assert.equal(callDb.jobs[0].serviceCallId,"call_delete","failed delete restores the canonical job link");
+ }
+}
+runServiceCallDelete(true);
+runServiceCallDelete(false);
 console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");
