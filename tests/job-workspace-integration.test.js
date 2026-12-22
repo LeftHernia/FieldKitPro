@@ -30,6 +30,7 @@ assert.match(workspace,/finalizeReport:finalizeReport/);
 assert.match(html,/function finalizeJobReport\(\)/);
 assert.match(html,/function addJobAttachment\(\)/);
 assert.match(html,/function printJobReport\(\)/);
+assert.match(html,/validateAttachments\(imported,photos\)/,"backup import validates every job attachment against stored photo data");
 assert.match(html,/<script src="job-attachments\.js"><\/script>/);
 assert.match(html,/function addJobReading\(\)/);
 assert.match(html,/function addJobPart\(\)/);
