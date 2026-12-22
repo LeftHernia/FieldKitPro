@@ -250,7 +250,20 @@ async function printJobReport(){
  }
  pr("Customer service report",html);
 }
-async function addJobAttachment(){var id=jobViewId,old=FieldKitJobWorkspace.getJob(DB,id);if(!old)return;var input=$("jobAttachmentFile"),file=input&&input.files&&input.files[0];if(!file){alert("Choose a photo first.");return}try{await FieldKitJobAttachments.add(DB,id,file,$("jobAttachmentPurpose").value,"attachment_"+uid(),new Date().toISOString(),save);view()}catch(e){alert("Could not attach photo: "+e.message)}}
+async function addJobAttachment(){
+ var id=jobViewId,old=FieldKitJobWorkspace.getJob(DB,id);if(!old)return;
+ var input=$("jobAttachmentFile"),file=input&&input.files&&input.files[0];if(!file){alert("Choose a photo first.");return}
+ try{
+  if(window.FieldKitHEIC&&await window.FieldKitHEIC.isHeif(file)){
+   var lib=await loadHeicLibrary(),canvas=await window.FieldKitHEIC.decode(file,lib,window);
+   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",0.88)});
+   if(!blob)throw new Error("HEIC/HEIF photo could not be converted to JPEG.");
+   file=new File([blob],String(file.name||"evidence").replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
+  }
+  await FieldKitJobAttachments.add(DB,id,file,$("jobAttachmentPurpose").value,"attachment_"+uid(),new Date().toISOString(),save);
+  view();
+ }catch(e){alert("Could not attach photo: "+e.message)}
+}
 function viewJobAttachment(key){FieldKitJobAttachments.get(key).then(function(data){if(!data){alert("The saved photo is unavailable.");return}pr("Job evidence",'<img src="'+esc(data)+'" style="max-width:100%;height:auto">')}).catch(function(e){alert("Could not open photo: "+e.message)})}
 async function cleanupJobAttachmentOrphans(){try{var r=await FieldKitJobAttachments.cleanupOrphans(DB);alert("Attachment cleanup complete: "+r.removed+" unreferenced photo(s) removed; "+r.retained+" referenced photo(s) retained; "+r.pending+" cleanup item(s) remain.");}catch(e){alert("Attachment cleanup could not complete: "+e.message)}}
 function addJobReading(){var id=jobViewId,old=FieldKitJobWorkspace.getJob(DB,id),index=DB.jobs.indexOf(old);if(!old)return;try{FieldKitJobWorkspace.addReading(DB,id,{point:$("jobReadingPoint").value,value:$("jobReadingValue").value,unit:$("jobReadingUnit").value,verified:$("jobReadingVerified").checked},"reading_"+uid(),new Date().toISOString());if(!save()){DB.jobs[index]=old;return}view()}catch(e){alert("Could not add reading: "+e.message)}}
