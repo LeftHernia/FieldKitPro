@@ -41,6 +41,7 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  assert.ok(store.has(scope+"equipment-audit.js"),"new equipment module enters the existing core cache");
  assert.ok(store.has(scope+"ai-review.js"),"AI review helper enters the existing core cache");
  assert.ok(store.has(scope+"db-recovery.js"),"database recovery helper enters the existing core cache");
+ assert.ok(store.has(scope+"db-recovery.js"),"database recovery helper enters the existing core cache");
  assert.ok(store.has(scope+"report-queue.js"),"report queue module enters the existing core cache");
  assert.ok(store.has(scope+"ocr/heic-image.js"),"HEIC helper enters the existing core cache");
  assert.ok(oldAssets.every(p=>store.has(scope+p)),"previously prepared OCR assets remain in the cache");
