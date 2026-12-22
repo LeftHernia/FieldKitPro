@@ -43,6 +43,7 @@
  function transitionJob(db,id,next,reason,now){
   var job=findJob(db,id),target=String(next||""),why=String(reason||"").trim();
   if(STATUSES.indexOf(target)<0)throw new Error("Unsupported job status");
+  if(job.report&&job.report.snapshot)throw new Error("Finalized reports are immutable; start a corrected report revision first.");
   if(target===job.status)return job;
   if((job.status==="completed"||job.status==="cancelled")&&target!=="in_progress")throw new Error("Closed jobs must be explicitly reopened before another status change");
   if((job.status==="completed"||job.status==="cancelled")&&target==="in_progress"&&why!=="Reopened by technician")throw new Error("Reopening requires an explicit technician action");
@@ -51,12 +52,12 @@
   var at=now||new Date().toISOString();job.statusHistory=Array.isArray(job.statusHistory)?job.statusHistory:[];job.statusHistory.push({from:job.status,to:target,at:at,reason:why});job.status=target;job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return job;
  }
  function normalizeLines(value){
-  var values=Array.isArray(value)?value:String(value||"").split(/\\r?\\n/);
+  var values=Array.isArray(value)?value:String(value||"").split(/\r?\n/);
   return values.map(function(x){return String(x||"").trim()}).filter(Boolean).slice(0,100);
  }
  function canEditJob(job){return job.status!=="completed"&&job.status!=="cancelled"||!!(job.report&&job.report.correctionReason&&!job.report.snapshot)}
  function addReading(db,id,input,now){
-  var job=findJob(db,id),point=String(input&&input.point||"").trim(),value=String(input&&input.value==null?"":input.value).trim(),unit=String(input&&input.unit||"").trim();
+  input=input||{};var job=findJob(db,id),point=String(input.point||"").trim(),value=String(input.value==null?"":input.value).trim(),unit=String(input.unit||"").trim();
   if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
   if(!point||!value||!unit)throw new Error("Reading point, value and unit are required.");
   job.readings=Array.isArray(job.readings)?job.readings:[];
@@ -64,7 +65,7 @@
   job.readings.push(reading);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return reading;
  }
  function addPart(db,id,input,now){
-  var job=findJob(db,id),description=String(input&&input.description||"").trim(),quantity=Number(input&&input.quantity),unit=String(input&&input.unit||"").trim();
+  input=input||{};var job=findJob(db,id),description=String(input&&input.description||"").trim(),quantity=Number(input&&input.quantity),unit=String(input&&input.unit||"").trim();
   if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
   if(!description||!Number.isFinite(quantity)||quantity<=0||!unit)throw new Error("Part description, positive quantity and unit are required.");
   job.parts=Array.isArray(job.parts)?job.parts:[];
@@ -72,7 +73,7 @@
   job.parts.push(part);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return part;
  }
  function addLabor(db,id,input,now){
-  var job=findJob(db,id),technician=String(input&&input.technician||"").trim(),hours=Number(input&&input.hours),description=String(input&&input.description||"").trim();
+  input=input||{};var job=findJob(db,id),technician=String(input&&input.technician||"").trim(),hours=Number(input&&input.hours),description=String(input&&input.description||"").trim();
   if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
   if(!technician||!Number.isFinite(hours)||hours<=0||!description)throw new Error("Technician, positive labor hours and work description are required.");
   job.labor=Array.isArray(job.labor)?job.labor:[];
@@ -81,7 +82,7 @@
  }
  function addAttachment(db,id,ref,now){
   var job=findJob(db,id),allowed=["nameplate","condition","reading","repair","other"];
-  if(job.status==="completed"||job.status==="cancelled")throw new Error("Closed jobs cannot accept new attachments");
+  if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
   if(!isRecord(ref)||!/^[A-Za-z0-9_-]{1,80}$/.test(String(ref.id||""))||!/^[A-Za-z0-9_-]{1,80}$/.test(String(ref.key||"")))throw new Error("Attachment identity is invalid");
   if(ref.store!=="i"||String(ref.key).indexOf("jobimg_"+job.id+"_")!==0)throw new Error("Attachment must use a unique job-scoped IndexedDB key");
   if(!/^image\/(jpeg|png|webp)$/.test(String(ref.mediaType||"")))throw new Error("Attachment media type is not supported");
