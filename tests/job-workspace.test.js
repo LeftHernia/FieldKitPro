@@ -21,9 +21,15 @@ db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"},{kind:
 db.jobs[db.jobs.indexOf(held)].serviceCallId="missing";
 assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:16:00.000Z",""),/linked service call is missing/);
 db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
+db.calls[0].jobId="job_other";
+assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:16:30.000Z",""),/missing or inconsistent/);
+db.calls[0].jobId=j.id;
 db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"missing"}];
 assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:17:00.000Z",""),/linked inspection is missing/);
 db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"},{kind:"equipment",id:"audit_2"}];
+db.equipmentAudits[0].unitId="other";
+assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:18:00.000Z",""),/missing or inconsistent/);
+db.equipmentAudits[0].unitId="u1";
 assert.equal(W.getServiceCall(db,"call_1").complaint,"Warm room");
 assert.equal(W.getInspection(db,"hvac","audit_1").equipmentLabel,"Split system");
 assert.equal(W.getInspection(db,"equipment","audit_2").equipmentLabel,"Electric fryer");
