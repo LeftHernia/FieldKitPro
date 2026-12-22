@@ -191,6 +191,9 @@ assert.ok(reportJob.report.snapshot);
 
 
 (async()=>{
+ global.DB={units:[{id:"u_photo",site:"Kitchen",type:"Cooler",brand:"Test",model:"M1",serial:"S1"}],jobs:[],calls:[],hvacAudits:[],equipmentAudits:[]};
+ const photoJob=workspace.createJob(global.DB,{siteSnapshot:"Kitchen",unitId:"u_photo",technician:"Photo Tech",complaint:"Photo evidence test"});
+ global.FK_SELECTED_JOB_ID=photoJob.id;global.FieldKitJobSchema=Schema;global.save=()=>true;global.view=()=>{};form.fkJobPhotoPurpose={value:"reading"};
  const photoStore=new Map();
  global.FKJobPhotoStore={prepare:async()=>({dataUrl:"data:image/jpeg;base64,QUJD",mediaType:"image/jpeg"}),put:async(k,v)=>photoStore.set(k,v),get:async k=>photoStore.get(k),delete:async k=>photoStore.delete(k)};
  global.FK_SELECTED_JOB_ID=global.DB.jobs[0].id;
