@@ -95,7 +95,7 @@ function formatReport(s){
  if(!(s.labor||[]).length)lines.push("No labor entries recorded.");
  lines.push("","OPERATING RESTRICTIONS");(s.operatingRestrictions||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.operatingRestrictions||[]).length)lines.push("None recorded.");
  lines.push("","FOLLOW-UP");(s.followUp||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.followUp||[]).length)lines.push("None recorded.");
- lines.push("","EVIDENCE PHOTOS");(s.attachmentRefs||[]).forEach(function(x){lines.push((x.purpose||"Photo")+" · "+(x.mediaType||"")+" · "+(x.capturedAt||""))});if(!(s.attachmentRefs||[]).length)lines.push("No photos attached.");
+ lines.push("","EVIDENCE PHOTOS");(s.attachmentRefs||[]).forEach(function(x){lines.push((x.purpose||"Photo")+" · "+(x.fileName||"Evidence photo")+" · "+(x.mediaType||"")+" · "+(x.sizeBytes||0)+" bytes · "+(x.capturedAt||""))});if(!(s.attachmentRefs||[]).length)lines.push("No photos attached.");
  lines.push("","Linked service call: "+(s.serviceCallId||"None"),"Linked inspections: "+(s.inspectionRefs||[]).map(function(x){return x.kind+":"+x.id}).join(", "));
  return lines.join("\n");
 }
@@ -131,7 +131,7 @@ function render(db,selectedId,activeId,esc){
   if(!locked)html+='<input id="jobRestriction" placeholder="Operating restriction or handover condition"><button class="g" onclick="addJobText(\'operatingRestrictions\')">Add restriction</button>';
   html+='<h3>Follow-up</h3>'+(selected.followUp||[]).map(function(x){return '<p class="m">'+esc(x.text||x)+'</p>'}).join("");
   if(!locked)html+='<input id="jobFollowUp" placeholder="Return visit, parts, monitoring or customer action"><button class="g" onclick="addJobText(\'followUp\')">Add follow-up</button>';
-  html+='<h3>Evidence photos</h3>'+(selected.attachmentRefs||[]).map(function(x){return '<p class="m">'+esc(x.purpose)+' · '+esc(x.mediaType)+' · '+esc(x.capturedAt)+' <button class="g" onclick="viewJobAttachment(\''+esc(x.key)+'\')">Preview / print</button></p>'}).join("");
+  html+='<h3>Evidence photos</h3>'+(selected.attachmentRefs||[]).map(function(x){return '<p class="m">'+esc(x.purpose)+' · '+esc(x.fileName||'Evidence photo')+' · '+esc(x.sizeBytes||0)+' bytes · '+esc(x.capturedAt)+' <button class="g" onclick="viewJobAttachment(\''+esc(x.key)+'\')">Preview / print</button></p>'}).join("");
   if(!locked)html+='<div class="fg2"><label class="m">Photo<input id="jobAttachmentFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="m">Purpose<select id="jobAttachmentPurpose"><option value="nameplate">Nameplate</option><option value="condition">Equipment condition</option><option value="reading">Reading / measurement</option><option value="repair">Repair evidence</option><option value="other">Other</option></select></label></div><button class="g" onclick="addJobAttachment()">Attach photo</button>';
   html+='<button class="g" onclick="cleanupJobAttachmentOrphans()">Clean up unreferenced staged photos</button>';
   html+='<h3>Customer report</h3>';
