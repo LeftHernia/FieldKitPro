@@ -77,4 +77,7 @@ const jobView=W.render(db,j.id,null);
 assert.match(jobView,/View saved call/);
 assert.match(jobView,/View saved inspection/);
 assert.match(jobView,/Customer report/);
+const unassignedView=W.render(db,unassigned.id,null);
+assert.match(unassignedView,/Link a registered asset before creating service calls/);
+assert.doesNotMatch(unassignedView,/Service log/);
 console.log("Job workspace model tests passed: draft creation, asset snapshots, revisioning, status history, close/reopen and asset linking.");
