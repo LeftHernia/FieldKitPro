@@ -55,7 +55,7 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  await message;
  const done=messages.find(x=>x.type==="complete");
  assert.ok(done,"offline preparation completes");
- assert.equal(done.failed.length,0,"reused cache plus new HEIC decoder prepares cleanly");
+ assert.equal(done.failed.length,0,"reused cache plus new HEIC decoder prepares cleanly: "+JSON.stringify(done.failed));
  assert.equal(done.cached.length,20,"all v46 core and OCR assets are accounted for");
  for(const path of oldAssets)assert.equal(calls.filter(x=>x===scope+path).length,0,path+" must not be downloaded again");
  assert.ok(calls.includes("https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js"),"only new HEIC codec is downloaded from CDN");
