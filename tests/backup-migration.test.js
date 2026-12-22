@@ -23,7 +23,8 @@ assert.equal(current.futureCollection[0].id,"future","unknown future database co
 assert.equal(current.jobs[0].serviceCallId,"c1","job service-call links survive backup normalization");
 assert.equal(current.jobs[0].inspectionRefs[0].id,"h1","job inspection links survive backup normalization");
 assert.equal(current.jobs[0].attachmentRefs[0].key,"jobimg_1_att1","job attachment references survive backup normalization");
-assert.deepEqual(JSON.parse(JSON.stringify(current.jobs)),[],"legacy backup import initializes the job collection");
+assert.equal(current.jobs.length,1,"backup migration preserves existing jobs");
+assert.equal(current.jobs[0].id,"job1","existing job identity survives backup migration");
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],hvacAudits:{}},ok),/hvacAudits/);
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],equipmentAudits:[null]},ok),/equipmentAudits/);
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:'x"><img src=x onerror=alert(1)>'}],calls:[]},ok),/identity/);
