@@ -59,5 +59,7 @@ assert.strictEqual(geo.phase.value,"3","geometry / phase");
 assert.strictEqual(geo.hz.value,"60","geometry / frequency");
 assert.strictEqual(geo.maxAmp.value,"18 A","geometry / max current");
 assert.strictEqual(geo.unclassifiedPowerKW.value,"11 kW","geometry / power");
+assert(Array.isArray(geo.readableLines)&&geo.readableLines.length===1,"geometry should reconstruct a readable plate line");
+assert(geo.readableLines[0].includes("220/380 VAC 3 PH 60 HZ"),"reconstructed line should preserve reading order");
 
 console.log("Universal Nameplate Interpreter tests passed: "+tests.length+" text fixtures + geometry fixture");
