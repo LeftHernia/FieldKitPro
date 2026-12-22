@@ -24,8 +24,9 @@ const equipment={id:"eka-1",jobId:job.id,date:"2026-12-22",equipmentType:"walk-i
 const hvacLink=Schema.linkInspection(db,job.id,{kind:"hvac",id:hvac.id,checklistVersion:hvac.checklistVersion});
 const equipmentLink=Schema.linkInspection(db,job.id,{kind:"equipment",id:equipment.id,checklistVersion:equipment.checklistVersion});
 db.hvacAudits.push(hvac);db.equipmentAudits.push(equipment);
-assert.equal(hvacLink.job.inspectionRefs.length,1);
+assert.equal(hvacLink.job.inspectionRefs.length,2);
 assert.equal(equipmentLink.job.inspectionRefs.length,2);
+assert.equal(hvacLink.job,equipmentLink.job,"both audit links update the same canonical job object");
 
 const photoKey="jobimg_"+job.id+"_att_integration";
 Workspace.addAttachment(db,job.id,{id:"att_integration",store:"i",key:photoKey,mediaType:"image/jpeg",purpose:"condition",capturedAt:"2026-12-22T12:00:00.000Z"});
