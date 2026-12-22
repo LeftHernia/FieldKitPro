@@ -23,7 +23,7 @@ function validateReferences(database){
  function index(records,target,label){records.forEach(function(x){if(x&&x.id!=null){var id=String(x.id);if(target[id])throw new Error("Duplicate "+label+" id: "+id);target[id]=x;}})}
  jobs.forEach(function(j){if(!isRecord(j)||typeof j.id!=="string"||!j.id||j.id.length>80)throw new Error("Backup job identity is invalid.");if(byId[j.id])throw new Error("Duplicate job id: "+j.id);byId[j.id]=j;if(j.unitId!=null&&j.unitId!==""&&!unitIds[String(j.unitId)])throw new Error("Job references a missing asset: "+j.id)});
  index(calls,callIds,"service call");index(hvac,hvacIds,"HVAC audit");index(equipment,equipmentIds,"equipment audit");
- function checkLinked(records,kind){records.forEach(function(r){if(!r||r.jobId==null||r.jobId==="")return;var j=byId[String(r.jobId)];if(!j)throw new Error("Record references a missing job: "+r.id);var rid=r.unitId!=null?r.unitId:r.unit;if(j.unitId&&rid&&String(j.unitId)!==String(rid))throw new Error("Job record asset mismatch: "+r.id)})}
+ function checkLinked(records,kind){records.forEach(function(r){if(!r||r.jobId==null||r.jobId==="")return;var j=byId[String(r.jobId)];if(!j)throw new Error("Record references a missing job: "+r.id);var rid=r.unitId!=null?r.unitId:r.unit;if(!j.unitId&&rid)throw new Error("Job record cannot link before an asset is selected: "+r.id);if(j.unitId&&rid&&String(j.unitId)!==String(rid))throw new Error("Job record asset mismatch: "+r.id)})}
  checkLinked(calls,"serviceCall");checkLinked(hvac,"hvac");checkLinked(equipment,"equipment");
  jobs.forEach(function(j){
   if(j.serviceCallId!=null&&j.serviceCallId!==""){var call=callIds[String(j.serviceCallId)];if(!call||call.jobId!==j.id)throw new Error("Job service-call reference is missing or inconsistent: "+j.id)}
