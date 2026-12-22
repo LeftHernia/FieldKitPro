@@ -42,5 +42,5 @@ const linked={units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1",serviceCallId:"c1",in
 assert.equal(Schema.validateReferences(linked),linked,"valid reciprocal job links pass backup validation");
 assert.throws(()=>Schema.validateReferences({units:[],jobs:[],calls:[{id:"c1",jobId:"missing"}]}),/missing job/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1",serviceCallId:"c2"}],calls:[],hvacAudits:[],equipmentAudits:[]}),/service-call reference/);
-assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/asset mismatch/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",unit:"u2",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/asset mismatch/);
 console.log("Job schema migration tests passed: additive legacy upgrade, idempotence, existing job preservation and invalid-shape rejection.");
