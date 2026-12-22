@@ -4,9 +4,10 @@ var ORPHAN_KEY="fkp_job_attachment_orphans",MAX_BYTES=8*1024*1024;
 function findJob(db,id){return (db.jobs||[]).filter(function(j){return j&&j.id===id})[0]||null}
 function isReferenced(db,key){
  return (db.jobs||[]).some(function(j){
-  if((j.attachmentRefs||[]).some(function(r){return r&&r.key===key}))return true;
-  var report=j.report||{};if((report.snapshot&&report.snapshot.attachmentRefs||[]).some(function(r){return r&&r.key===key}))return true;
-  return (report.history||[]).some(function(h){return h&&h.snapshot&&(h.snapshot.attachmentRefs||[]).some(function(r){return r&&r.key===key})});
+  if((Array.isArray(j.attachmentRefs)?j.attachmentRefs:[]).some(function(r){return r&&r.key===key}))return true;
+  var report=j.report||{},snapshotRefs=report.snapshot&&Array.isArray(report.snapshot.attachmentRefs)?report.snapshot.attachmentRefs:[];
+  if(snapshotRefs.some(function(r){return r&&r.key===key}))return true;
+  return (Array.isArray(report.history)?report.history:[]).some(function(h){return h&&h.snapshot&&(Array.isArray(h.snapshot.attachmentRefs)?h.snapshot.attachmentRefs:[]).some(function(r){return r&&r.key===key})});
  });
 }
 function readDataUrl(file){
