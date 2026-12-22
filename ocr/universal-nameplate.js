@@ -55,8 +55,17 @@
     // Distinguish explicitly labelled MAX AMPS from generic running current.
     match(/\b(?:MAX(?:IMUM)?\s*(?:AMP(?:S|ERE)?|CURRENT)|AMP(?:S|ERE)?\s*MAX)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"maxAmp",function(v){return v+" A";});
     if(!out.maxAmp)match(/\b(?:TOTAL\s*CURRENT|CURRENT\s*DRAW|AMPERAGE|AMP(?:S|ERE)?(?:\s*PER\s*(?:LINE|PHASE))?)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A\b/,"amps",function(v){return v+" A";});
+    // Preserve printed wattage ranges; never reduce a range to one endpoint.
+    m=all.match(/\\b(\\d+(?:[.,]\\d+)?)\\s*W(?:ATTS?)?\\s*[-–—/]\\s*(\\d+(?:[.,]\\d+)?)\\s*W(?:ATTS?)?\\b/);
+    if(m){var w1=Number(m[1].replace(",",".")),w2=Number(m[2].replace(",","."));if(isFinite(w1)&&isFinite(w2)&&w1>0&&w2>=w1)add(out,"powerKWRange",(w1/1000).toFixed(2)+"–"+(w2/1000).toFixed(2)+" kW","watt-range");}
     match(/\b(?:INPUT\s*POWER|POWER\s*INPUT|RATED\s*POWER|TOTAL\s*POWER)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"powerKW",function(v){return v+" kW";});
     if(!out.powerKW)match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"unclassifiedPowerKW",function(v){return v+" kW";});
+    // Brand/manufacturer requires explicit label or a corporate suffix.
+    lines.forEach(function(line){
+      var B=clean(line),bm=B.match(/\\b(?:MANUFACTURER|MANUFACTURED\\s*BY|MADE\\s*BY|BRAND)\\s*[:=#-]?\\s*([A-Z][A-Z0-9&.' -]{1,48}?)(?=\\s+(?:MODEL|MOD\\.?|SERIAL|S\\/N|MADE\\s*IN|COUNTRY)|$)/);
+      if(!bm)bm=B.match(/^([A-Z][A-Z0-9&.' -]{2,42}?)\\s+(?:CORP(?:ORATION)?\\.?|COMPANY|CO\\.?|LTD\\.?|LIMITED|INC(?:ORPORATED)?\\.?|GMBH|S\\.?A\\.?|B\\.?V\\.?)\\b/);
+      if(bm)add(out,"brand",bm[1].trim().replace(/\\s+/g," "),"manufacturer-line");
+    });
     lines.forEach(function(line){m=clean(line).match(/\b(?:MADE\s*IN|COUNTRY\s*OF\s*ORIGIN|MANUFACTURED\s*IN)\s*[:=-]?\s*(UNITED STATES|SOUTH KOREA|HONG KONG|CZECH REPUBLIC|UNITED KINGDOM|CHINA|JAPAN|FRANCE|GERMANY|ITALY|SPAIN|MEXICO|CANADA|TAIWAN|POLAND|THAILAND|VIETNAM|INDIA|MALAYSIA|NETHERLANDS|BELGIUM|SWITZERLAND|SWEDEN|AUSTRIA|BRAZIL|USA|UK)\b/);if(m)add(out,"country",m[1].trim(),"line");});
     match(/\bBATCH(?:\s*(?:NO\.?|NUMBER|#))?\s*[:=#.\-]*\s*([A-Z0-9][A-Z0-9\-\/_]{3,30})\b/,"batch");
     match(/\b(?:REFRIGERANT|REF\.?)\s*[:=#-]?\s*(R[\s-]?\d{2,4}[A-Z]{0,2}|CO2|NH3|AMMONIA|PROPANE)\b/,"refrigerant",function(v){return v.replace(/\s+/g,"");});
@@ -72,7 +81,7 @@
     });
     return out;
   }
-  var api={version:"1.0.0",extract:extract};
+  var api={version:"1.1.0",extract:extract};
   root.FKUniversalNameplate=api;
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:this);
