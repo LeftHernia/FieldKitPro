@@ -3,7 +3,7 @@
 var ACTIVE_KEY="fkp_active_job",activeJobId=null;try{activeJobId=localStorage.getItem(ACTIVE_KEY)||null}catch(e){}
 function isRecord(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
 function findJob(db,id){return (db.jobs||[]).filter(function(j){return j&&j.id===id})[0]||null}
-function linkRecord(db,record,kind,jobId){
+function linkRecord(db,record,kind,jobId,now){
  if(!jobId)return function(){};
  if(!isRecord(db)||!Array.isArray(db.jobs)||!isRecord(record))throw new Error("Job record context is unavailable.");
  var job=findJob(db,jobId);
@@ -15,6 +15,7 @@ function linkRecord(db,record,kind,jobId){
  var oldJobId=record.jobId,hadJobId=Object.prototype.hasOwnProperty.call(record,"jobId");
  var oldServiceCallId=job.serviceCallId,hadServiceCallId=Object.prototype.hasOwnProperty.call(job,"serviceCallId");
  var oldRefs=job.inspectionRefs,hadRefs=Object.prototype.hasOwnProperty.call(job,"inspectionRefs");
+ var oldUpdatedAt=job.updatedAt,hadUpdatedAt=Object.prototype.hasOwnProperty.call(job,"updatedAt"),oldRevision=job.revision,hadRevision=Object.prototype.hasOwnProperty.call(job,"revision"),oldReport=job.report;
  if(oldJobId&&oldJobId!==jobId)throw new Error("This record is already linked to another job.");
  if(kind==="serviceCall"){
   if(job.serviceCallId&&job.serviceCallId!==record.id)throw new Error("This job already has a linked service call.");
@@ -26,10 +27,12 @@ function linkRecord(db,record,kind,jobId){
   record.jobId=jobId;
   job.inspectionRefs.push({kind:kind,id:record.id,checklistVersion:record.checklistVersion||record.version||"1.0.0"});
  }
+ job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;if(job.report&&job.report.snapshot)job.report=Object.assign({},job.report,{current:false});
  return function(){
   if(hadJobId)record.jobId=oldJobId;else delete record.jobId;
   if(hadServiceCallId)job.serviceCallId=oldServiceCallId;else delete job.serviceCallId;
   if(hadRefs)job.inspectionRefs=oldRefs;else delete job.inspectionRefs;
+  if(hadUpdatedAt)job.updatedAt=oldUpdatedAt;else delete job.updatedAt;if(hadRevision)job.revision=oldRevision;else delete job.revision;job.report=oldReport;
  };
 }
 function getActiveJobId(){return activeJobId}
