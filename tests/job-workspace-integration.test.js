@@ -11,6 +11,7 @@ assert.match(html,/function createJob\(\)/);
 assert.match(html,/function saveJobDetails\(id\)/);
 assert.match(html,/function activateJob\(id\)/);
 assert.match(html,/restoreActiveJob\(DB\)/,"active job is restored after app startup");
+assert.match(html,/jobViewId=window\.FieldKitJobContext\.getActiveJobId\(\)/,"restored active job opens directly in the Work tab");
 assert.match(html,/uopts\(activeJob&&activeJob\.unitId\)/,"service log selects the active job asset");
 assert.match(html,/activeJob\.complaint\.reported/,"service log pre-fills the job complaint");
 assert.match(html,/assetSelect\.value=aj\.unitId/,"HVAC and equipment audits preselect the active job asset");
