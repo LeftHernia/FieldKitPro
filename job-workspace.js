@@ -80,6 +80,46 @@
   var labor={id:"labor_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),technician:technician,hours:hours,description:description};
   job.labor.push(labor);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return labor;
  }
+ function clone(value){return value==null?value:JSON.parse(JSON.stringify(value))}
+ function auditReportSnapshot(db,ref){
+  var list=ref.kind==="hvac"?db.hvacAudits:db.equipmentAudits,audit=(Array.isArray(list)?list:[]).filter(function(x){return x&&String(x.id)===String(ref.id)})[0];
+  if(!audit||audit.jobId!==ref.jobId&&audit.jobId!==undefined)throw new Error("A linked inspection is missing or inconsistent; report finalization is blocked.");
+  var items=Array.isArray(audit.items)?audit.items:(Array.isArray(audit.tasks)?audit.tasks:[]),counts={pass:0,attention:0,na:0,notChecked:0};
+  items.forEach(function(item){var status=String(item.status||item.result||"").toLowerCase();if(["pass","passed","ok"].indexOf(status)>=0)counts.pass++;else if(["attention","fail","failed","defect"].indexOf(status)>=0)counts.attention++;else if(["na","n/a","not_applicable"].indexOf(status)>=0)counts.na++;else counts.notChecked++});
+  return{kind:ref.kind,id:String(audit.id),date:audit.date||audit.createdAt||"",site:audit.site||audit.siteLocation||"",technician:audit.tech||audit.technician||"",equipment:audit.type||audit.equipmentType||audit.family||"",checklistVersion:audit.checklistVersion||"",itemCount:items.length,counts:counts};
+ }
+ function finalizeReport(db,id,now){
+  var job=findJob(db,id);if(job.status!=="completed")throw new Error("Complete the job before finalizing its service report.");
+  if(job.report&&job.report.snapshot)throw new Error("This report is already finalized; start a corrected report revision first.");
+  var report=job.report&&isRecord(job.report)?job.report:{generatedAt:null,snapshot:null,revision:0,history:[],correctionReason:null};
+  var call=null;if(job.serviceCallId){call=(db.calls||[]).filter(function(x){return x&&String(x.id)===String(job.serviceCallId)&&x.jobId===job.id})[0]||null;if(!call)throw new Error("The linked service call is missing or inconsistent; report finalization is blocked.")}
+  var refs=Array.isArray(job.inspectionRefs)?job.inspectionRefs:[],inspections=refs.map(function(ref){return auditReportSnapshot(db,ref)});
+  var readings=Array.isArray(job.readings)?job.readings:[],parts=Array.isArray(job.parts)?job.parts:[],labor=Array.isArray(job.labor)?job.labor:[];
+  if(!call&&!inspections.length&&!readings.length&&!String(job.diagnosis||"").trim()&&!String(job.workPerformed||"").trim())throw new Error("Add a service call, inspection, reading, diagnosis or work record before finalizing.");
+  var at=now||new Date().toISOString(),revision=(Number(report.revision)||0)+1;
+  var snapshot={format:"FieldKitProServiceReport",jobId:String(job.id),reportRevision:revision,generatedAt:at,jobRevision:Number(job.revision)||1,status:job.status,siteSnapshot:job.siteSnapshot,technician:job.technician,unitId:job.unitId,assetSnapshot:clone(job.assetSnapshot),complaint:clone(job.complaint),initialCondition:job.initialCondition||"",readings:clone(readings),diagnosis:job.diagnosis||"",workPerformed:job.workPerformed||"",parts:clone(parts),labor:clone(labor),operatingRestrictions:clone(job.operatingRestrictions||[]),followUp:clone(job.followUp||[]),serviceCall:clone(call),inspections:inspections,attachments:clone(job.attachmentRefs||[]),correctionReason:report.correctionReason||""};
+  report.generatedAt=at;report.revision=revision;report.history=Array.isArray(report.history)?report.history:[];report.snapshot=clone(snapshot);report.correctionReason=null;report.status="finalized";job.report=report;job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return report.snapshot;
+ }
+ function startReportCorrection(db,id,reason,now){
+  var job=findJob(db,id),report=job.report;if(!report||!report.snapshot)throw new Error("There is no finalized report to correct.");
+  var why=String(reason||"").trim();if(!why)throw new Error("Enter a correction reason before starting a new report revision.");
+  var at=now||new Date().toISOString();report.history=Array.isArray(report.history)?report.history:[];
+  report.history.push({reportRevision:report.revision,finalizedAt:report.generatedAt,supersededAt:at,reason:why,snapshot:clone(report.snapshot)});
+  report.snapshot=null;report.correctionReason=why;report.status="correction_in_progress";job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return job;
+ }
+ function freezeDeep(value){
+  if(!value||typeof value!=="object"||typeof Object.freeze!=="function")return value;
+  Object.keys(value).forEach(function(key){freezeDeep(value[key])});return Object.freeze(value);
+ }
+ function reportHtml(snapshot){
+  function list(values){return Array.isArray(values)&&values.length?values.map(function(x){return"<li>"+esc(x)+"</li>"}).join(""):"<li>None recorded</li>"}
+  var asset=snapshot.assetSnapshot||{},call=snapshot.serviceCall,readingRows=(snapshot.readings||[]).map(function(r){return"<tr><td>"+esc(r.point)+"</td><td>"+esc(r.value)+"</td><td>"+esc(r.unit)+"</td><td>"+esc(r.capturedAt)+"</td></tr>"}).join("");
+  var partRows=(snapshot.parts||[]).map(function(p){return"<tr><td>"+esc(p.description)+"</td><td>"+esc(p.partNumber)+"</td><td>"+esc(p.quantity)+"</td><td>"+esc(p.unit)+"</td></tr>"}).join("");
+  var laborRows=(snapshot.labor||[]).map(function(l){return"<tr><td>"+esc(l.technician)+"</td><td>"+esc(l.description)+"</td><td>"+esc(l.hours)+"</td></tr>"}).join("");
+  var inspections=(snapshot.inspections||[]).map(function(a){return"<li>"+esc(a.kind.toUpperCase())+" · "+esc(a.id)+" · "+esc(a.date)+" · "+esc(a.itemCount)+" checks · "+esc(a.counts.attention)+" requiring attention</li>"}).join("")||"<li>None recorded</li>";
+  var attachments=(snapshot.attachments||[]).map(function(a){return"<li>"+esc(a.purpose)+" · "+esc(a.capturedAt)+" ("+esc(a.mediaType)+")</li>"}).join("")||"<li>None recorded</li>";
+  return'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FieldKit Pro Service Report</title><style>body{font:14px Arial,sans-serif;color:#18212b;margin:28px;line-height:1.45}h1,h2{margin:0 0 10px}h2{margin-top:22px;border-bottom:1px solid #bbb;padding-bottom:5px}p{margin:6px 0}table{width:100%;border-collapse:collapse;margin:8px 0}th,td{border:1px solid #bbb;padding:6px;text-align:left}button{padding:9px 14px;margin:0 0 15px}@media print{button{display:none}body{margin:10mm}}</style></head><body><button onclick="window.print()">Print / Save PDF</button><h1>FieldKit Pro — Service Report</h1><p>Job: '+esc(snapshot.jobId)+' · Report revision '+esc(snapshot.reportRevision)+' · '+esc(snapshot.generatedAt)+'</p><h2>Site and equipment</h2><p>Site: '+esc(snapshot.siteSnapshot)+'</p><p>Technician: '+esc(snapshot.technician)+'</p><p>Asset: '+esc(asset.brand)+' '+esc(asset.model)+' · Serial: '+esc(asset.serial)+' · '+esc(asset.equipmentType)+'</p><h2>Reported complaint and initial condition</h2><p>'+esc(snapshot.complaint&&snapshot.complaint.reported)+'</p><p>'+esc(snapshot.initialCondition)+'</p><h2>Readings</h2><table><tr><th>Point</th><th>Value</th><th>Unit</th><th>Captured</th></tr>'+readingRows+'</table><h2>Diagnosis and work performed</h2><p><b>Diagnosis / findings:</b> '+esc(snapshot.diagnosis)+'</p><p><b>Work performed:</b> '+esc(snapshot.workPerformed)+'</p><p><b>Service call:</b> '+esc(call?call.id:"Not linked")+' · '+esc(call&&call.date||"")+'</p><p><b>Service findings:</b> '+esc(call&&call.findings||"")+'</p><p><b>Service work:</b> '+esc(call&&call.work||"")+'</p><h2>Parts used</h2><table><tr><th>Description</th><th>Part number</th><th>Quantity</th><th>Unit</th></tr>'+partRows+'</table><h2>Labor</h2><table><tr><th>Technician</th><th>Description</th><th>Hours</th></tr>'+laborRows+'</table><h2>Inspections</h2><ul>'+inspections+'</ul><h2>Operating restrictions</h2><ul>'+list(snapshot.operatingRestrictions)+'</ul><h2>Follow-up</h2><ul>'+list(snapshot.followUp)+'</ul><h2>Evidence photos</h2><ul>'+attachments+'</ul><p>Report generated from the frozen job record. This report does not replace site permits, OEM procedures or applicable safety requirements.</p></body></html>';
+ }
  function addAttachment(db,id,ref,now){
   var job=findJob(db,id),allowed=["nameplate","condition","reading","repair","other"];
   if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
