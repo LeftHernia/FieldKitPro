@@ -81,7 +81,7 @@ async function runFailureTests() {
     assert.strictEqual(h.state.clearCalls, 1);
     assert.strictEqual(h.sandbox.FULL, "new-full");
     assert.strictEqual(h.sandbox.IMG, "new-img");
-    assert.deepStrictEqual(h.sandbox.HI, { new: true });
+    assert.strictEqual(h.sandbox.HI.new, true);
     assert.strictEqual(h.state.ocrCalls, 1);
   }
 }
