@@ -15,7 +15,7 @@ function linkRecord(db,record,kind,jobId,now){
  var oldJobId=record.jobId,hadJobId=Object.prototype.hasOwnProperty.call(record,"jobId");
  var oldServiceCallId=job.serviceCallId,hadServiceCallId=Object.prototype.hasOwnProperty.call(job,"serviceCallId");
  var oldRefs=job.inspectionRefs,hadRefs=Object.prototype.hasOwnProperty.call(job,"inspectionRefs");
- var oldUpdatedAt=job.updatedAt,hadUpdatedAt=Object.prototype.hasOwnProperty.call(job,"updatedAt"),oldRevision=job.revision,hadRevision=Object.prototype.hasOwnProperty.call(job,"revision"),oldReport=job.report;
+ var oldUpdatedAt=job.updatedAt,hadUpdatedAt=Object.prototype.hasOwnProperty.call(job,"updatedAt"),oldRevision=job.revision,hadRevision=Object.prototype.hasOwnProperty.call(job,"revision"),oldReport=job.report,hadReport=Object.prototype.hasOwnProperty.call(job,"report");
  if(oldJobId&&oldJobId!==jobId)throw new Error("This record is already linked to another job.");
  if(kind==="serviceCall"){
   if(job.serviceCallId&&job.serviceCallId!==record.id)throw new Error("This job already has a linked service call.");
@@ -32,7 +32,7 @@ function linkRecord(db,record,kind,jobId,now){
   if(hadJobId)record.jobId=oldJobId;else delete record.jobId;
   if(hadServiceCallId)job.serviceCallId=oldServiceCallId;else delete job.serviceCallId;
   if(hadRefs)job.inspectionRefs=oldRefs;else delete job.inspectionRefs;
-  if(hadUpdatedAt)job.updatedAt=oldUpdatedAt;else delete job.updatedAt;if(hadRevision)job.revision=oldRevision;else delete job.revision;job.report=oldReport;
+  if(hadUpdatedAt)job.updatedAt=oldUpdatedAt;else delete job.updatedAt;if(hadRevision)job.revision=oldRevision;else delete job.revision;if(hadReport)job.report=oldReport;else delete job.report;
  };
 }
 function getActiveJobId(){return activeJobId}
