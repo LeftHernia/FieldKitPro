@@ -11,13 +11,17 @@ assert.equal(Schema.setActiveJob(db,"job_1"),"job_1");
 assert.equal(Schema.getActiveJobId(db),"job_1");
 const callLink=Schema.linkServiceCall(db,"job_1","call_1");
 assert.equal(db.jobs[0].serviceCallId,"call_1");
+assert.equal(db.jobs[0].revision,2,"service-call linking increments the job revision");
 assert.throws(()=>Schema.linkServiceCall(db,"job_1","call_2"),/already has a linked service call/);
 Schema.rollbackServiceCall(callLink);
 assert.equal(db.jobs[0].serviceCallId,null,"failed service-call save restores the prior job link");
+assert.equal(db.jobs[0].revision,1,"failed service-call save restores the prior job revision");
 const inspectionLink=Schema.linkInspection(db,"job_1",{kind:"hvac",id:"hva_1",checklistVersion:"1.0.0"});
 assert.deepEqual(db.jobs[0].inspectionRefs,[{kind:"hvac",id:"hva_1",checklistVersion:"1.0.0"}]);
+assert.equal(db.jobs[0].revision,2,"inspection linking increments the job revision");
 Schema.rollbackInspection(inspectionLink);
 assert.deepEqual(db.jobs[0].inspectionRefs,[],"failed audit save restores the prior inspection references");
+assert.equal(db.jobs[0].revision,1,"failed audit save restores the prior job revision");
 assert.throws(()=>Schema.linkInspection(db,"job_1",{kind:"other",id:"x"}),/valid inspection reference/);
 assert.throws(()=>Schema.setActiveJob(db,"missing"),/no longer exists/);
 db.jobs.push(freshJob("job_done","completed"));
@@ -49,6 +53,7 @@ function runAuditModule(modulePath,kind,typeField,typeValue,siteField,techField,
  assert.equal(global.DB.jobs[0].inspectionRefs.length,1);
  assert.equal(global.DB.jobs[0].inspectionRefs[0].kind,kind);
  assert.equal(global.DB.jobs[0].inspectionRefs[0].id,collection[0].id);
+ assert.equal(global.DB.jobs[0].revision,2,kind+" audit increments the job revision");
 
  global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
  Schema.setActiveJob(global.DB,"job_audit");
@@ -57,6 +62,7 @@ function runAuditModule(modulePath,kind,typeField,typeValue,siteField,techField,
  assert.equal(module.save(),false,kind+" audit reports a failed save");
  assert.equal(kind==="hvac"?global.DB.hvacAudits.length:global.DB.equipmentAudits.length,0);
  assert.deepEqual(global.DB.jobs[0].inspectionRefs,[],"failed "+kind+" save rolls back the job reference");
+ assert.equal(global.DB.jobs[0].revision,1,"failed "+kind+" save rolls back the job revision");
  Schema.clearActiveJob();
  global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
  global.save=()=>true;
@@ -91,11 +97,13 @@ function runServiceCallSave(saveResult){
   assert.equal(callDb.jobs[0].diagnosis,"Box temperature high");
   assert.equal(callDb.jobs[0].workPerformed,"Inspected unit");
   assert.equal(callDb.jobs[0].complaint.reported,"No cooling");
+  assert.equal(callDb.jobs[0].revision,2,"service-call save increments the job revision once");
  }else{
   assert.equal(callDb.calls.length,0,"failed service-call save is rolled back");
   assert.equal(callDb.jobs[0].serviceCallId,null,"failed service-call save rolls back the job link");
   assert.equal(callDb.jobs[0].diagnosis,"","failed service-call save rolls back diagnosis changes");
   assert.equal(callDb.jobs[0].workPerformed,"","failed service-call save rolls back work changes");
+  assert.equal(callDb.jobs[0].revision,1,"failed service-call save restores the prior revision");
  }
  Schema.clearActiveJob();
 }
@@ -113,9 +121,11 @@ function runServiceCallDelete(saveResult){
  if(saveResult){
   assert.equal(callDb.calls.length,0,"linked service call is deleted");
   assert.equal(callDb.jobs[0].serviceCallId,null,"deleting a service call clears its canonical job link");
+  assert.equal(callDb.jobs[0].revision,2,"deleting a linked call increments the job revision");
  }else{
   assert.equal(callDb.calls.length,1,"failed service-call delete restores the call");
   assert.equal(callDb.jobs[0].serviceCallId,"call_delete","failed delete restores the canonical job link");
+  assert.equal(callDb.jobs[0].revision,1,"failed delete restores the prior job revision");
  }
 }
 runServiceCallDelete(true);
