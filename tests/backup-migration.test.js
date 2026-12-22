@@ -23,6 +23,9 @@ assert.equal(current.futureCollection[0].id,"future","unknown future database co
 assert.deepEqual(JSON.parse(JSON.stringify(current.jobs)),[],"legacy backup import initializes the job collection");
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],hvacAudits:{}},ok),/hvacAudits/);
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[],equipmentAudits:[null]},ok),/equipmentAudits/);
+assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[{id:"c1",unit:"",jobId:"missing"}]},ok),/missing job/);
+const linked=sandbox.normalizeBackupDatabase({units:[{id:"u1"}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],jobs:[{id:"j1",unitId:"u1",serviceCallId:"c1"}]},ok);
+assert.equal(linked.jobs[0].serviceCallId,"c1","valid job links survive backup normalization");
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:'x"><img src=x onerror=alert(1)>'}],calls:[]},ok),/identity/);
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[{id:"u1",img:'data:image/jpeg;base64,"><svg onload=alert(1)>'}],calls:[]},ok),/identity/);
 assert.throws(()=>sandbox.normalizeBackupDatabase({units:[],calls:[{id:"c1",unit:"bad id ' "}]},ok),/identity/);
