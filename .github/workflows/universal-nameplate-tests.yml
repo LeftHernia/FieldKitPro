@@ -45,6 +45,8 @@ jobs:
         run: node tests/job-schema.test.js
       - name: Job record-link tests
         run: node tests/job-records.test.js
+      - name: Job record-link integration tests
+        run: node tests/job-record-links-integration.test.js
       - name: Backup import safety tests
         run: node tests/backup-import-safety.test.js
       - name: Report queue IndexedDB tests
