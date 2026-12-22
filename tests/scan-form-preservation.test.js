@@ -17,6 +17,7 @@ function makeHarness(load, prepare) {
   const sandbox = {
     FULL: state.FULL, IMG: state.IMG, PEND: state.PEND, HI: state.HI,
     navigator: { onLine: false },
+    ls: function() { return ""; },
     Promise,
     setTimeout,
     $: function(id) { return id === "sc" ? sc : null; },
