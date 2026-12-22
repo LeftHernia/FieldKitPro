@@ -56,8 +56,12 @@
     match(/\b(?:MAX(?:IMUM)?\s*(?:AMP(?:S|ERE)?|CURRENT)|AMP(?:S|ERE)?\s*MAX)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"maxAmp",function(v){return v+" A";});
     if(!out.maxAmp)match(/\b(?:TOTAL\s*CURRENT|CURRENT\s*DRAW|AMPERAGE|AMP(?:S|ERE)?(?:\s*PER\s*(?:LINE|PHASE))?)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A\b/,"amps",function(v){return v+" A";});
     // Preserve printed wattage ranges; never reduce a range to one endpoint.
-    m=all.match(/\b(\d+(?:[.,]\d+)?)\s*W(?:ATTS?)?\s*[-–—/]\s*(\d+(?:[.,]\d+)?)\s*W(?:ATTS?)?\b/);
-    if(m){var w1=Number(m[1].replace(",",".")),w2=Number(m[2].replace(",","."));if(isFinite(w1)&&isFinite(w2)&&w1>0&&w2>=w1)add(out,"powerKWRange",(w1/1000).toFixed(2)+"–"+(w2/1000).toFixed(2)+" kW","watt-range");}
+    m=all.match(/\b(\d+(?:[.,]\d+)?)\s*(KW|W)(?:ATTS?)?\s*[-–—/]\s*(\d+(?:[.,]\d+)?)\s*(KW|W)(?:ATTS?)?\b/);
+    if(m){
+      var powerToKW=function(value,unit){var n=Number(String(value).replace(",","."));if(unit==="W")n/=1000;return isFinite(n)?n.toFixed(6).replace(/0+$/,"").replace(/\.$/,""):"";};
+      var p1=powerToKW(m[1],m[2]),p2=powerToKW(m[3],m[4]);
+      if(p1&&p2&&Number(p1)>0&&Number(p2)>=Number(p1))add(out,"powerKWRange",p1+"–"+p2+" kW","power-range");
+    }
     match(/\b(?:INPUT\s*POWER|POWER\s*INPUT|RATED\s*POWER|TOTAL\s*POWER)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"powerKW",function(v){return v+" kW";});
     if(!out.powerKW)match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"unclassifiedPowerKW",function(v){return v+" kW";});
     // Brand/manufacturer requires explicit label or a corporate suffix.
