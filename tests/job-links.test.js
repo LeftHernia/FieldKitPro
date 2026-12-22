@@ -73,4 +73,27 @@ const index=fs.readFileSync("index.html","utf8");
 assert.match(index,/call\.jobId=activeJobId/,"job-created service calls carry the stable job ID");
 assert.match(index,/linkServiceCall\(DB,activeJobId,call\.id\)/,"service calls update the canonical job link");
 assert.match(index,/rollbackServiceCall\(jobLink\)/,"failed service-call saves roll back the job link");
+const callStart=index.indexOf("function addCall(){");
+const callEnd=index.indexOf("\nfunction delCall(",callStart);
+assert.ok(callStart>=0&&callEnd>callStart,"service-call action can be isolated for a behavior test");
+const callSource=index.slice(callStart,callEnd)+"\nthis.addCall=addCall;";
+function runServiceCallSave(saveResult){
+ const callDb={units:[{id:"u1"}],calls:[],jobs:[freshJob("job_call")]};
+ Schema.setActiveJob(callDb,"job_call");
+ const values={cc:{value:"No cooling"},cf:{value:"Box temperature high"},cw:{value:"Inspected unit"},cp:{value:"None"},cu:{value:"u1"},cd:{value:"2026-12-22"}};
+ const context={window:{FieldKitJobSchema:Schema},DB:callDb,$:id=>values[id],uid:()=>"call_ui",save:()=>saveResult,view:()=>{},alert:()=>{},LOGD:""};
+ require("node:vm").runInNewContext(callSource,context);
+ context.addCall();
+ if(saveResult){
+  assert.equal(callDb.calls.length,1,"service call saves");
+  assert.equal(callDb.calls[0].jobId,"job_call");
+  assert.equal(callDb.jobs[0].serviceCallId,"call_ui");
+ }else{
+  assert.equal(callDb.calls.length,0,"failed service-call save is rolled back");
+  assert.equal(callDb.jobs[0].serviceCallId,null,"failed service-call save rolls back the job link");
+ }
+ Schema.clearActiveJob();
+}
+runServiceCallSave(true);
+runServiceCallSave(false);
 console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");
