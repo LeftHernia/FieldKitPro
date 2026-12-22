@@ -425,9 +425,22 @@
       return false;
     }
     root.DB.hvacAudits = Array.isArray(root.DB.hvacAudits) ? root.DB.hvacAudits : [];
+    var jobSchema = root.FieldKitJobSchema;
+    var activeJobId = jobSchema && typeof jobSchema.getActiveJobId === "function" ? jobSchema.getActiveJobId(root.DB) : "";
+    var jobLink = null;
+    if (activeJobId) {
+      audit.jobId = activeJobId;
+      try {
+        jobLink = jobSchema.linkInspection(root.DB, activeJobId, { kind: "hvac", id: audit.id, checklistVersion: audit.checklistVersion });
+      } catch (linkError) {
+        if (typeof alert === "function") alert("Could not attach this HVAC audit to the active job: " + linkError.message);
+        return false;
+      }
+    }
     root.DB.hvacAudits.unshift(audit);
     if (typeof root.save !== "function" || !root.save()) {
       root.DB.hvacAudits.shift();
+      if (jobLink) jobSchema.rollbackInspection(jobLink);
       return false;
     }
     if (typeof alert === "function") alert("HVAC audit saved on this device.");
