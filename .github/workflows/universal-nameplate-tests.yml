@@ -61,6 +61,8 @@ jobs:
         run: node --check ocr/heic-image.js
       - name: Compile job record-link helper
         run: node --check job-records.js
+      - name: Compile job workspace module
+        run: node --check job-workspace.js
       - name: Compile HVAC Audit module
         run: node --check hvac-audit.js
       - name: Compile equipment Audit module
