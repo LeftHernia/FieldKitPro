@@ -5,6 +5,7 @@ global.localStorage={getItem(k){return local[k]||null},setItem(k,v){local[k]=Str
 global.iput=async(k,v)=>store.set(k,v);
 global.iget=async k=>store.get(k);
 global.idel=async k=>{deleted.push(k);store.delete(k)};
+global.iall=async()=>Array.from(store.entries()).map(([key,value])=>({key,value}));
 const A=require("../job-attachments.js");
 const db={jobs:[{id:"job_1",status:"in_progress",revision:1,attachmentRefs:[],report:{snapshot:{jobId:"job_1"},current:true}}]};
 const file={type:"image/jpeg",size:100};
@@ -35,6 +36,10 @@ const reader=async()=> "data:image/jpeg;base64,QUJD";
  assert.equal(cleanup.removed,1);assert.equal(cleanup.retained,1,"referenced photo is never deleted");
  assert.equal(deleted.includes("unit_photo_key"),false,"orphan cleanup never deletes non-job photo keys");
  assert.equal(store.has(ref2.key),true);assert.deepEqual(A.listOrphans(),[]);
+ store.set("jobimg_untracked_orphan","data:image/jpeg;base64,QUJD");
+ const untracked=await A.cleanupOrphans(db);
+ assert.equal(untracked.removed,1,"cleanup discovers untracked job-photo orphans from IndexedDB");
+ assert.equal(store.has("jobimg_untracked_orphan"),false);
  const realDelete=global.idel;
  global.idel=async()=>{throw new Error("simulated delete failure")};
  await assert.rejects(()=>A.add(db,"job_1",file,"other","att_orphan","2026-12-22T12:03:00.000Z",()=>false,reader),/cleanup is pending/);
