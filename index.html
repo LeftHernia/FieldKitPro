@@ -862,11 +862,12 @@ window.FKJobPhotoStore={put:iput,get:iget,delete:idel,prepare:function(file){
   var width=Number(img.width||img.naturalWidth),height=Number(img.height||img.naturalHeight);
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)throw new Error("Photo dimensions are invalid.");
   if(width*height>24000000)throw new Error("Photo exceeds the 24-megapixel processing limit.");
-  var scale=Math.min(1,1600/Math.max(width,height)),canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
-  var ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable for photo preparation.");
-  try{ctx.drawImage(img,0,0,canvas.width,canvas.height);var data=canvas.toDataURL("image/jpeg",.84);if(!/^data:image\/jpeg;base64,/.test(data)||data.length>12*1024*1024)throw new Error("Prepared photo is invalid or too large.");return{dataUrl:data,mediaType:"image/jpeg"}}
-  finally{if(img&&typeof img.close==="function")try{img.close()}catch(e){}}
+  var scale=Math.min(1,1600/Math.max(width,height)),canvas;
+  try{
+   canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+   var ctx=canvas.getContext("2d");if(!ctx)throw new Error("Canvas is unavailable for photo preparation.");
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);var data=canvas.toDataURL("image/jpeg",.84);if(!/^data:image\/jpeg;base64,/.test(data)||data.length>12*1024*1024)throw new Error("Prepared photo is invalid or too large.");return{dataUrl:data,mediaType:"image/jpeg"}
+  }finally{if(img&&typeof img.close==="function")try{img.close()}catch(e){}}
  });
 }};
 function safeBackupId(v){return typeof v==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(v);}
