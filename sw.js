@@ -107,6 +107,13 @@ async function prepareOcrAssets(port) {
     const url = new URL(path, self.registration.scope).href;
     try {
       let hit = await cache.match(url);
+      if (hit && path === "ocr/libheif.js") {
+        try { await validateHeicCodecResponse(hit); }
+        catch (invalidCachedCodec) {
+          await cache.delete(url);
+          hit = null;
+        }
+      }
       if (!hit) {
         let lastError = null;
         for (let attempt = 1; attempt <= 3; attempt++) {
@@ -198,8 +205,11 @@ self.addEventListener("fetch", event => {
   if (url.pathname.endsWith("/ocr/libheif.js")) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(event.request.url);
-      if (hit) return hit;
+      let hit = await cache.match(event.request.url);
+      if (hit) {
+        try { await validateHeicCodecResponse(hit); return hit; }
+        catch (invalidCachedCodec) { await cache.delete(event.request.url); }
+      }
       const response = await fetch(new Request(HEIC_CODEC_SOURCE, { cache: "reload", mode: "cors" }));
       await putVerified(cache, event.request.url, response);
       let status = null;
