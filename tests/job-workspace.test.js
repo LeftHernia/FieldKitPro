@@ -189,8 +189,9 @@ assert.equal(global.fkJobSave(),true,"corrected job and linked service-call data
 assert.equal(reportDb.calls[0].complaint,"UI corrected complaint");
 assert.equal(reportDb.calls[0].findings,"UI corrected diagnosis");
 assert.equal(global.fkJobFinalizeReport(),true,"UI finalizes the corrected report revision");
-assert.equal(reportJob.report.revision,3);
-assert.ok(reportJob.report.snapshot);
+const finalUiJob=global.DB.jobs.filter(j=>j.id===reportJob.id)[0];
+assert.equal(finalUiJob.report.revision,3);
+assert.ok(finalUiJob.report.snapshot);
 
 
 (async()=>{
