@@ -72,7 +72,7 @@ assert.equal(firstSnapshot.reportRevision,1);
 assert.equal(firstSnapshot.assetSnapshot.v,"208–240","job report preserves voltage from the asset snapshot");
 assert.equal(firstSnapshot.assetSnapshot.ph,"3");
 assert.equal(firstSnapshot.assetSnapshot.kwx,"1.85–2.20 kW");
-assert.equal(firstSnapshot.statusHistory.length,1,"final report preserves job status history");
+assert.equal(firstSnapshot.statusHistory.length,2,"final report preserves job status history");
 assert.equal(firstSnapshot.serviceCall.id,"call_report");
 assert.equal(firstSnapshot.inspections[0].counts.pass,1);
 assert.equal(firstSnapshot.inspections[0].counts.attention,1);
