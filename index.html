@@ -37,12 +37,14 @@ input.warn{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac)}</sty
 <main id="v"></main>
 <script src="ocr/universal-nameplate.js"></script>
 <script src="ocr/heic-image.js"></script>
+<script src="job-schema.js"></script>
 <script src="hvac-audit.js"></script>
 <script src="equipment-audit.js"></script>
 <script>
 var KEY="fkp1",DB={units:[],calls:[],hvacAudits:[],equipmentAudits:[]},tab="home",$=function(i){return document.getElementById(i)};
 try{var s=localStorage.getItem(KEY);if(s)DB=JSON.parse(s);DB.units=(DB.units||[]).map(function(u){if(!u.site)u.site=u.name||"";if(!u.name)u.name=u.site||"";return u})}catch(e){}
 if(!DB||typeof DB!=="object"||Array.isArray(DB))DB={};DB.units=Array.isArray(DB.units)?DB.units:[];DB.calls=Array.isArray(DB.calls)?DB.calls:[];DB.hvacAudits=Array.isArray(DB.hvacAudits)?DB.hvacAudits:[];DB.equipmentAudits=Array.isArray(DB.equipmentAudits)?DB.equipmentAudits:[];
+if(window.FieldKitJobSchema)DB=FieldKitJobSchema.migrateDatabase(DB);
 function save(){
  var payload=JSON.stringify(DB);
  try{localStorage.setItem(KEY,payload);if(localStorage.getItem(KEY)!==payload)throw new Error("Saved data could not be verified");return true}
