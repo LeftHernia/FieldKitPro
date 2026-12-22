@@ -1,6 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 const Schema=require("../job-schema.js");
+assert.equal(Schema.VERSION,2,"job schema version is 2");
 
 const legacy={
  units:[{id:"u1",site:"Kitchen"}],
