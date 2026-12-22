@@ -46,7 +46,9 @@ function validateAttachments(database,photos){
  }
  (database.jobs||[]).forEach(function(j){
   validateList(j.attachmentRefs,j.id);
+  if(j.report!==undefined&&j.report!==null&&!isRecord(j.report))throw new Error("Job report data is invalid: "+j.id);
   var report=j.report||{};
+  if(report.snapshot!==undefined&&report.snapshot!==null&&!isRecord(report.snapshot))throw new Error("Job report snapshot is invalid: "+j.id);
   if(report.snapshot)validateList(report.snapshot.attachmentRefs,j.id);
   if(report.history!==undefined&&!Array.isArray(report.history))throw new Error("Job report history is invalid: "+j.id);
   (report.history||[]).forEach(function(h){if(!isRecord(h)||!isRecord(h.snapshot))throw new Error("Job report history snapshot is invalid: "+j.id);validateList(h.snapshot.attachmentRefs,j.id)});
