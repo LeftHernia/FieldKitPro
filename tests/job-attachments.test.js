@@ -6,13 +6,14 @@ global.iput=async(k,v)=>store.set(k,v);
 global.iget=async k=>store.get(k);
 global.idel=async k=>{deleted.push(k);store.delete(k)};
 const A=require("../job-attachments.js");
-const db={jobs:[{id:"job_1",status:"in_progress",revision:1,attachmentRefs:[],report:{snapshot:null}}]};
+const db={jobs:[{id:"job_1",status:"in_progress",revision:1,attachmentRefs:[],report:{snapshot:{jobId:"job_1"},current:true}}]};
 const file={type:"image/jpeg",size:100};
 const reader=async()=> "data:image/jpeg;base64,QUJD";
 (async()=>{
  const ref=await A.add(db,"job_1",file,"nameplate","att_1","2026-12-22T12:00:00.000Z",()=>true,reader);
  assert.equal(ref.key,"jobimg_job_1_att_1");assert.equal(await A.get(ref.key),"data:image/jpeg;base64,QUJD");
  assert.equal(db.jobs[0].attachmentRefs.length,1);assert.equal(db.jobs[0].revision,2);
+ assert.equal(db.jobs[0].report.current,false,"adding evidence marks a finalized report stale");
  const existingValue=store.get(ref.key);
  await assert.rejects(()=>A.add(db,"job_1",file,"other","att_1","2026-12-22T12:00:30.000Z",()=>true,reader),/identity is already in use/);
  assert.equal(store.get(ref.key),existingValue,"duplicate attachment IDs cannot overwrite or delete existing photos");
