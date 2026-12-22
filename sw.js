@@ -31,7 +31,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v49-job-attachments",
+    appBuild: "v50-job-report-snapshots",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
