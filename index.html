@@ -518,7 +518,7 @@ if(r.chg){v=String(r.chg).trim();if(/\d/.test(v)&&/(ozs?|lbs?|kg|g|gr)\b/i.test(
 if(r.ph){v=String(r.ph).trim();m=v.match(/^([13])\s*(?:N|PH|PHASE)?\b/i);if(m)r.ph=m[1];else{bad("Phase",v);r.ph=""}}
 if(r.hz){v=String(r.hz).match(/\d{2,3}(?:\s*[\/\-]\s*\d{2})?/);v=v?v[0].replace(/\s/g,""):"";if(/^(50|60|80|400)$|^50[\/\-]60$/.test(v))r.hz=v.replace("-","/");else{bad("Hz",r.hz);r.hz=""}}
 if(r.v){v=String(r.v).replace(/\s*V(AC|OLTS?)?\s*$/i,"").trim();if(/^\d{2,3}([\-\/~]\d{2,3})*$/.test(v))r.v=v;else{bad("Voltage",r.v);r.v=""}}
-["kwm","kwh","kwx"].forEach(function(k){if(r[k]){v=String(r[k]).replace(",",".").trim();if(/^\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?$/.test(v))r[k]=v;else{bad(k,r[k]);r[k]=""}}});
+["kwm","kwh","kwx"].forEach(function(k){if(r[k]){v=String(r[k]).replace(",",".").trim().replace(/\s*kW$/i,"");if(/^\d+(?:\.\d+)?(?:\s*[–-]\s*\d+(?:\.\d+)?)?$/.test(v))r[k]=v;else{bad(k,r[k]);r[k]=""}}});
 if(r.a){var _am=String(r.a).match(/^\s*(MCA|RLA|FLA|LRA)\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*A?\s*$/i);if(_am){r[_am[1].toLowerCase()]=_am[2].replace(",",".")+" A";r.a=""}else r.a=String(r.a).replace(/\s*\(A\)\s*$/," A")}["mca","rla","fla","lra"].forEach(function(k){if(r[k]){v=String(r[k]).replace(/\s*A$/i,"").replace(",",".").trim();if(/^\d+(\.\d+)?$/.test(v))r[k]=v+" A";else{bad(k.toUpperCase(),r[k]);r[k]=""}}});if(nt.length)r.notes=(r.notes?r.notes+"; ":"")+nt.join("; ");return r}
 function formatPlateNotes(raw){
  var ls=String(raw==null?"":raw).replace(/\r/g,"").split("\n"),rawLines=[],items=[],rawMode=false,extractMode=false,seen=Object.create(null);
