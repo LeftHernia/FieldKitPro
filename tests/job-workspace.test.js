@@ -13,9 +13,9 @@ const started=W.setStatus(db,j.id,"in_progress","Technician started","2026-12-22
 assert.equal(started.statusHistory.length,2);assert.equal(started.revision,3);
 assert.throws(()=>W.setStatus(db,j.id,"completed","No report","2026-12-22T12:11:00.000Z"),/Finalize or refresh/);
 const held=W.setStatus(db,j.id,"on_hold","Awaiting parts","2026-12-22T12:15:00.000Z");
-db.calls.push({id:"call_1",date:"2026-12-22",unit:"u1",complaint:"Warm room",findings:"Box at 9 C",work:"Checked controller",parts:"None"});
-db.hvacAudits.push({id:"audit_1",date:"2026-12-22",equipmentType:"split",equipmentLabel:"Split system",site:"Kitchen 1",technician:"Tech",summary:{pass:5,attention:1,na:0,not_checked:2},readings:"Return 9 C",defects:"Filter blocked",items:[{title:"Filter",status:"attention",evidence:"Blocked"}]});
-db.equipmentAudits.push({id:"audit_2",date:"2026-12-22",equipmentType:"fryer",equipmentLabel:"Electric fryer",site:"Kitchen 1",technician:"Tech",summary:{pass:8,attention:0,na:1,not_checked:0},nameplate:{voltage:"400 V"},readings:"Oil temperature 175 C",defects:"None",items:[{title:"Thermostat",status:"pass",evidence:"Tested"}]});
+db.calls.push({id:"call_1",date:"2026-12-22",unit:"u1",jobId:j.id,complaint:"Warm room",findings:"Box at 9 C",work:"Checked controller",parts:"None"});
+db.hvacAudits.push({id:"audit_1",date:"2026-12-22",unitId:"u1",jobId:j.id,equipmentType:"split",equipmentLabel:"Split system",site:"Kitchen 1",technician:"Tech",summary:{pass:5,attention:1,na:0,not_checked:2},readings:"Return 9 C",defects:"Filter blocked",items:[{title:"Filter",status:"attention",evidence:"Blocked"}]});
+db.equipmentAudits.push({id:"audit_2",date:"2026-12-22",unitId:"u1",jobId:j.id,equipmentType:"fryer",equipmentLabel:"Electric fryer",site:"Kitchen 1",technician:"Tech",summary:{pass:8,attention:0,na:1,not_checked:0},nameplate:{voltage:"400 V"},readings:"Oil temperature 175 C",defects:"None",items:[{title:"Thermostat",status:"pass",evidence:"Tested"}]});
 db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
 db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"},{kind:"equipment",id:"audit_2"}];
 db.jobs[db.jobs.indexOf(held)].serviceCallId="missing";
