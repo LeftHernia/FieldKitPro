@@ -1,0 +1,41 @@
+"use strict";
+const assert=require("node:assert/strict");
+const Schema=require("../job-schema.js");
+
+const legacy={
+ units:[{id:"u1",site:"Kitchen"}],
+ calls:[{id:"c1",unit:"u1"}],
+ hvacAudits:[{id:"h1",unitId:"u1"}],
+ equipmentAudits:[{id:"e1",unitId:"u1"}],
+ futureCollection:[{id:"future-1",payload:{keep:true}}],
+ version:46,
+ customMetadata:{owner:"technician"}
+};
+const before=JSON.parse(JSON.stringify(legacy));
+const migrated=Schema.migrateDatabase(legacy);
+assert.deepEqual(migrated,before.jobs===undefined?Object.assign({},before,{jobs:[],dataSchemaVersion:1}):before);
+assert.equal(migrated.jobs.length,0,"legacy records are not fabricated into jobs");
+assert.equal(migrated.dataSchemaVersion,1,"new schema marker is additive");
+assert.equal(migrated.version,46,"backup format version remains unchanged");
+assert.deepEqual(migrated.units,before.units);
+assert.deepEqual(migrated.calls,before.calls);
+assert.deepEqual(migrated.hvacAudits,before.hvacAudits);
+assert.deepEqual(migrated.equipmentAudits,before.equipmentAudits);
+assert.deepEqual(migrated.futureCollection,before.futureCollection);
+assert.deepEqual(migrated.customMetadata,before.customMetadata);
+
+const first=JSON.stringify(migrated);
+Schema.migrateDatabase(migrated);
+assert.equal(JSON.stringify(migrated),first,"migration is idempotent and does not rewrite existing data");
+
+const alreadyMigrated={dataSchemaVersion:1,jobs:[{id:"job-existing",status:"in_progress"}],units:[],calls:[],hvacAudits:[],equipmentAudits:[]};
+const existingSnapshot=JSON.stringify(alreadyMigrated);
+assert.equal(Schema.migrateDatabase(alreadyMigrated),alreadyMigrated);
+assert.equal(JSON.stringify(alreadyMigrated),existingSnapshot,"existing jobs are preserved byte-for-value");
+
+assert.throws(()=>Schema.migrateDatabase(null),/must be an object/);
+assert.throws(()=>Schema.migrateDatabase([]),/must be an object/);
+assert.throws(()=>Schema.migrateDatabase({units:{}}),/units must be an array/);
+assert.throws(()=>Schema.migrateDatabase({jobs:{}}),/jobs must be an array/);
+assert.throws(()=>Schema.migrateDatabase({dataSchemaVersion:2}),/Unsupported FieldKit data schema version/);
+console.log("Job schema migration tests passed: additive legacy upgrade, idempotence, existing job preservation and invalid-shape rejection.");
