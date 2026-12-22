@@ -2,6 +2,7 @@
 "use strict";
 var ORPHAN_KEY="fkp_job_attachment_orphans",MAX_BYTES=8*1024*1024;
 function findJob(db,id){return (db.jobs||[]).filter(function(j){return j&&j.id===id})[0]||null}
+function safeFileName(value){return String(value||"evidence").replace(/[\u0000-\u001f\u007f/\\]/g,"_").slice(0,160)||"evidence"}
 function isReferenced(db,key){
  return (db.jobs||[]).some(function(j){
   if((Array.isArray(j.attachmentRefs)?j.attachmentRefs:[]).some(function(r){return r&&r.key===key}))return true;
@@ -38,7 +39,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
   if(verified!==data)throw new Error("The staged photo could not be verified after writing.");
   var old=j,index=db.jobs.indexOf(j);if(index<0||findJob(db,jobId)!==j)throw new Error("The job changed while the photo was being prepared. Retry the attachment.");var next=JSON.parse(JSON.stringify(j));
   next.attachmentRefs=Array.isArray(next.attachmentRefs)?next.attachmentRefs:[];
-  var ref={id:attachmentId,store:"i",key:key,mediaType:file.type,capturedAt:now,purpose:purpose,fileName:String(file.name||"evidence"),sizeBytes:file.size};
+  var ref={id:attachmentId,store:"i",key:key,mediaType:file.type,capturedAt:now,purpose:purpose,fileName:safeFileName(file.name),sizeBytes:file.size};
   next.attachmentRefs.push(ref);next.updatedAt=now;next.revision=(Number(j.revision)||0)+1;
   if(next.report&&next.report.snapshot)next.report.current=false;
   db.jobs[index]=next;
