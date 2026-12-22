@@ -47,6 +47,8 @@ jobs:
         run: node tests/job-records.test.js
       - name: Job workspace model tests
         run: node tests/job-workspace.test.js
+      - name: Job attachment tests
+        run: node tests/job-attachments.test.js
       - name: Job workspace integration tests
         run: node tests/job-workspace-integration.test.js
       - name: Compile inline app scripts
