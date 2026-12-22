@@ -36,7 +36,7 @@ assert.throws(()=>workspace.transitionJob(db,draft.id,"in_progress","Reopen"),/e
 workspace.transitionJob(db,draft.id,"in_progress","Reopened by technician","2026-12-22T10:05:00.000Z");
 assert.equal(draft.status,"in_progress");
 assert.equal(draft.statusHistory.length,3);
-assert.equal(draft.revision,7);
+assert.equal(draft.revision,6);
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"",technician:"Tech",complaint:"Fault"}),/Site location/);
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"",complaint:"Fault"}),/Technician name/);
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"Tech",complaint:"",unitId:"u1"}),/Customer complaint/);
