@@ -67,4 +67,8 @@ assert.equal(note.followUp[0].text,"Return with replacement part");
 assert.throws(()=>W.addReading(db,draft.id,{point:"Pressure",value:"",unit:"kPa"},"reading_bad","2026-12-22T12:38:00.000Z"),/value and unit/);
 assert.throws(()=>W.addLabor(db,draft.id,{task:"Work",hours:"-1"},"labor_bad","2026-12-22T12:38:00.000Z"),/non-negative/);
 assert.match(W.render(db,draft.id,null),/Customer-reported complaint/);
+const jobView=W.render(db,j.id,null);
+assert.match(jobView,/View saved call/);
+assert.match(jobView,/View saved inspection/);
+assert.match(jobView,/Customer report/);
 console.log("Job workspace model tests passed: draft creation, asset snapshots, revisioning, status history, close/reopen and asset linking.");
