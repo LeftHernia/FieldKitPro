@@ -2,6 +2,13 @@
 "use strict";
 var ORPHAN_KEY="fkp_job_attachment_orphans",MAX_BYTES=8*1024*1024;
 function findJob(db,id){return (db.jobs||[]).filter(function(j){return j&&j.id===id})[0]||null}
+function isReferenced(db,key){
+ return (db.jobs||[]).some(function(j){
+  if((j.attachmentRefs||[]).some(function(r){return r&&r.key===key}))return true;
+  var report=j.report||{};if((report.snapshot&&report.snapshot.attachmentRefs||[]).some(function(r){return r&&r.key===key}))return true;
+  return (report.history||[]).some(function(h){return h&&h.snapshot&&(h.snapshot.attachmentRefs||[]).some(function(r){return r&&r.key===key})});
+ });
+}
 function readDataUrl(file){
  return new Promise(function(resolve,reject){
   if(!root.FileReader){reject(new Error("Photo reader is unavailable in this browser."));return}
@@ -20,7 +27,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  if(!/^[A-Za-z0-9_-]{1,80}$/.test(jobId)||!/^[A-Za-z0-9_-]{1,80}$/.test(attachmentId))throw new Error("Attachment identity is invalid.");
  if(["nameplate","condition","reading","repair","other"].indexOf(purpose)<0)throw new Error("Select a valid attachment purpose.");
  if(typeof root.iput!=="function"||typeof root.iget!=="function"||typeof saveFn!=="function")throw new Error("Local attachment storage is unavailable.");
- var key="jobimg_"+jobId+"_"+attachmentId;if((j.attachmentRefs||[]).some(function(x){return x&&x.key===key}))throw new Error("This attachment identity is already in use.");
+ var key="jobimg_"+jobId+"_"+attachmentId;if(isReferenced(db,key))throw new Error("This attachment identity is already in use.");
  var data=await (readFn?readFn(file):readDataUrl(file)),prefix="data:"+file.type+";base64,";
  if(typeof data!=="string"||data.length>12*1024*1024||data.indexOf(prefix)!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.slice(prefix.length)))throw new Error("The selected photo could not be prepared safely.");
  var staged=false;
@@ -45,7 +52,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
 async function cleanupOrphans(db){
  var pending=listOrphans(),remaining=[],removed=0,retained=0;
  for(var i=0;i<pending.length;i++){
-  var key=pending[i],referenced=(db.jobs||[]).some(function(j){return (j.attachmentRefs||[]).some(function(r){return r&&r.key===key})});
+  var key=pending[i],referenced=isReferenced(db,key);
   if(referenced){retained++;continue}
   try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(key);removed++}catch(e){remaining.push(key)}
  }
