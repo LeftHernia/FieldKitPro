@@ -20,8 +20,9 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  if(!/^[A-Za-z0-9_-]{1,80}$/.test(jobId)||!/^[A-Za-z0-9_-]{1,80}$/.test(attachmentId))throw new Error("Attachment identity is invalid.");
  if(["nameplate","condition","reading","repair","other"].indexOf(purpose)<0)throw new Error("Select a valid attachment purpose.");
  if(typeof root.iput!=="function"||typeof root.iget!=="function"||typeof saveFn!=="function")throw new Error("Local attachment storage is unavailable.");
- var key="jobimg_"+jobId+"_"+attachmentId,data=await (readFn?readFn(file):readDataUrl(file));
- if(typeof data!=="string"||data.length>12*1024*1024||data.indexOf("data:"+file.type+";base64,")!==0)throw new Error("The selected photo could not be prepared safely.");
+ var key="jobimg_"+jobId+"_"+attachmentId;if((j.attachmentRefs||[]).some(function(x){return x&&x.key===key}))throw new Error("This attachment identity is already in use.");
+ var data=await (readFn?readFn(file):readDataUrl(file)),prefix="data:"+file.type+";base64,";
+ if(typeof data!=="string"||data.length>12*1024*1024||data.indexOf(prefix)!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.slice(prefix.length)))throw new Error("The selected photo could not be prepared safely.");
  var staged=false;
  try{
   await root.iput(key,data);staged=true;
@@ -29,7 +30,6 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
   if(verified!==data)throw new Error("The staged photo could not be verified after writing.");
   var old=j,index=db.jobs.indexOf(j);if(index<0||findJob(db,jobId)!==j)throw new Error("The job changed while the photo was being prepared. Retry the attachment.");var next=JSON.parse(JSON.stringify(j));
   next.attachmentRefs=Array.isArray(next.attachmentRefs)?next.attachmentRefs:[];
-  if(next.attachmentRefs.some(function(x){return x&&x.key===key}))throw new Error("This attachment already exists on the job.");
   var ref={id:attachmentId,store:"i",key:key,mediaType:file.type,capturedAt:now,purpose:purpose};
   next.attachmentRefs.push(ref);next.updatedAt=now;next.revision=(Number(j.revision)||0)+1;
   if(next.report&&next.report.snapshot)next.report.current=false;
