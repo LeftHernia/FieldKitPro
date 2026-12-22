@@ -47,7 +47,7 @@ assert.throws(()=>workspace.createJob(db,{siteSnapshot:"",technician:"Tech",comp
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"",complaint:"Fault"}),/Technician name/);
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"Tech",complaint:"",unitId:"u1"}),/Customer complaint/);
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"Tech",complaint:"Fault",unitId:"missing"}),/Selected asset/);
-const reportDb={units:[{id:"u1",site:"Kitchen",type:"Walk-in cooler",brand:"Copeland",model:"ZB45",serial:"S-1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
+const reportDb={units:[{id:"u1",site:"Kitchen",type:"Walk-in cooler",brand:"Copeland",model:"ZB45",serial:"S-1",v:"208–240",ph:"3",hz:"60",kwx:"1.85–2.20 kW"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
 const reportJob=workspace.createJob(reportDb,{siteSnapshot:"Kitchen",unitId:"u1",technician:"Tech R",complaint:"Cooling failure"});
 workspace.updateJob(reportDb,reportJob.id,{diagnosis:"<script>alert(1)</script>",workPerformed:"Replaced contactor",operatingRestrictions:"Monitor discharge temperature\\nKeep spare unit available",followUp:"Recheck in 24 hours\\nConfirm stable box temperature"});
 assert.deepEqual(reportJob.operatingRestrictions,["Monitor discharge temperature","Keep spare unit available"]);
