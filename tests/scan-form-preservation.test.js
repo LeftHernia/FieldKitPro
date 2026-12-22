@@ -21,7 +21,7 @@ const clearForm = html.match(/function clearForm\(preserveScanData\)\{[\s\S]*?\n
 assert(clearForm, "clearForm() must support preserving prepared scan data");
 assert(clearForm[0].includes("if(!preserveScanData){FULL=\"\";IMG=\"\";PEND=false}"), "ordinary clearForm() must still reset scan metadata");
 
-const liveCapture = html.match(/function captureLiveScan\(\)[\s\S]*?function padTextFromCanvas/);
+const liveCapture = html.match(/function captureLiveScan\\(\\)[\\s\\S]*?function padTextFromCanvas/);
 assert(liveCapture, "live camera capture path must remain present");
 assert(!liveCapture[0].includes("clearForm()"), "live camera capture must not clear the form before scan image preparation succeeds");
 
