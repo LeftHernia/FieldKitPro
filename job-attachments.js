@@ -35,7 +35,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
   if(next.report&&next.report.snapshot)next.report.current=false;
   db.jobs[index]=next;
   var saved=false;try{saved=saveFn()===true}catch(e){saved=false}
-  if(!saved){db.jobs[index]=old;var cleaned=await removeStaged(key);throw new Error(cleaned?"Job save failed; the staged photo was safely removed.":"Job save failed; photo cleanup is pending for key "+key+".")}
+  if(!saved){db.jobs[index]=old;var cleaned=await removeStaged(key);staged=false;throw new Error(cleaned?"Job save failed; the staged photo was safely removed.":"Job save failed; photo cleanup is pending for key "+key+".")}
   return ref;
  }catch(error){
   if(staged&&db.jobs.indexOf(j)>=0)await removeStaged(key);
