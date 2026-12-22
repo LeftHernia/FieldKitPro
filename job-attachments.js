@@ -52,11 +52,23 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  }
 }
 async function cleanupOrphans(db){
- var pending=listOrphans(),remaining=[],removed=0,retained=0;
+ var pending=listOrphans(),remaining=[],removed=0,retained=0,seen=Object.create(null);
  for(var i=0;i<pending.length;i++){
-  var key=pending[i],referenced=isReferenced(db,key);
-  if(referenced){retained++;continue}
+  var key=pending[i];seen[key]=1;
+  if(isReferenced(db,key)){retained++;continue}
   try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(key);removed++}catch(e){remaining.push(key)}
+ }
+ if(typeof root.iall==="function"){
+  try{
+   var photos=await root.iall();
+   for(var n=0;n<photos.length;n++){
+    var photoKey=photos[n]&&String(photos[n].key||"");
+    if(!/^jobimg_[A-Za-z0-9_-]{1,160}$/.test(photoKey)||seen[photoKey])continue;
+    seen[photoKey]=1;
+    if(isReferenced(db,photoKey)){retained++;continue}
+    try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(photoKey);removed++}catch(e){remaining.push(photoKey)}
+   }
+  }catch(e){}
  }
  saveOrphans(remaining);return{removed:removed,retained:retained,pending:remaining.length};
 }
