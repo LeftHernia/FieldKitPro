@@ -55,7 +55,7 @@ function makeDeps(options){
  assert.equal(d.sent[0].init.headers["Idempotency-Key"],saved.id,"client idempotency key is sent to the endpoint");
  await d.queue.export();
  assert.ok(d.downloads[0].text.includes("data:image/jpeg;base64,QUJD"),"explicit report export includes hydrated image data");
- assert.equal(d.downloads[0].name,"fieldkit-audit-reports-v46.json");
+ assert.equal(d.downloads[0].name,"fieldkit-audit-reports-v47.json");
 
  const legacy=makeDeps({online:false,reports:[{id:"rep_legacy",status:"queued",createdAt:new Date().toISOString(),unit:{site:"Kitchen"},nameplateImageDataUrl:"data:image/jpeg;base64,QUJD",thumbnailDataUrl:"data:image/jpeg;base64,REVG"}]});
  await legacy.queue.migrateLegacy();
