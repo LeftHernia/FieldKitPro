@@ -14,6 +14,8 @@ on:
       - "ocr/**"
       - "hvac-audit.js"
       - "equipment-audit.js"
+      - "ai-review.js"
+      - "db-recovery.js"
       - "report-queue.js"
       - "tests/**"
       - "docs/**"
@@ -29,6 +31,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Local database recovery tests
+        run: node tests/db-recovery.test.js
+      - name: Compile database recovery helper
+        run: node --check db-recovery.js
+      - name: AI review safety tests
+        run: node tests/ai-review-safety.test.js
+      - name: Compile AI review helper
+        run: node --check ai-review.js
       - name: Universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
       - name: v43 parser safety and raw OCR provenance tests
