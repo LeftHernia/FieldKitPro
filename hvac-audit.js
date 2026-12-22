@@ -270,8 +270,11 @@
       return '<option value="' + f.id + '">' + escapeHtml(f.label) + '</option>';
     }).join("");
     var units = Array.isArray(db.units) ? db.units : [];
+    var activeJobId = root.FieldKitJobSchema && root.FieldKitJobSchema.getActiveJobId ? root.FieldKitJobSchema.getActiveJobId(db) : "";
+    var activeJob = activeJobId ? (Array.isArray(db.jobs) ? db.jobs.filter(function (j) { return String(j.id) === String(activeJobId); })[0] : null) : null;
+    var selectedUnitId = activeJob && activeJob.unitId ? String(activeJob.unitId) : "";
     var unitOptions = '<option value="">Manual asset entry</option>' + units.map(function (u) {
-      return '<option value="' + escapeHtml(u.id) + '">' + escapeHtml(u.site || u.name || u.id) + '</option>';
+      return '<option value="' + escapeHtml(u.id) + '"' + (String(u.id) === selectedUnitId ? " selected" : "") + '>' + escapeHtml(u.site || u.name || u.id) + '</option>';
     }).join("");
     var history = Array.isArray(db.hvacAudits) ? db.hvacAudits.slice().sort(function (a,b) {
       return String(b.date || "").localeCompare(String(a.date || ""));
