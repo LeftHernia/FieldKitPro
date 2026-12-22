@@ -7,7 +7,7 @@ FieldKit Pro is an offline-first Progressive Web App for HVACR, refrigeration, c
 - Equipment register with manual asset identity, nameplate photo capture/upload and technician-reviewed values.
 - PaddleOCR-based local nameplate recognition; parser safety rules prevent arbitrary tokens, capacity values and component-current values from being guessed into unrelated fields.
 - Verbatim raw OCR transcript retained separately from normalized/extracted notes.
-- PNG/JPEG support plus HEIC/HEIF decoding through native browser support or the optional libheif-js decoder.
+- PNG/JPEG support plus HEIC/HEIF decoding through native browser support or the pinned libheif-js 1.23.7 decoder. The app verifies the decoder API and exact version before reporting runtime readiness.
 - Offline HEIC support requires the decoder to be cached. JPEG/PNG offline OCR does not depend on that optional codec.
 - HVAC Audit: 20 equipment families with generic equipment-specific PM tasks, evidence and local audit records.
 - Refrigeration, kitchen and laundry Equipment Audit: 29 equipment families across eight groups, including industrial food-production lines.
@@ -45,11 +45,12 @@ The current optional manual Gemini BYOK flow is still browser-side and stores th
 
 ## Validation
 
-GitHub Actions runs the universal nameplate, parser provenance, HEIC conversion, HVAC Audit, Equipment Audit, backup migration/import-safety, service-worker lifecycle, parser refresh and cache-preservation tests. You can run the tests locally with Node.js 20:
+GitHub Actions runs the universal nameplate, parser provenance, HEIC conversion and decoder runtime API validation, HVAC Audit, Equipment Audit, backup migration/import-safety, service-worker lifecycle, parser refresh and cache-preservation tests. You can run the tests locally with Node.js 20:
 
     node tests/universal-nameplate.test.js
     node tests/fieldkit-v43-parser.test.js
     node tests/heic-image.test.js
+    node tests/heic-runtime.test.js
     node tests/hvac-audit.test.js
     node tests/equipment-audit.test.js
     node tests/backup-migration.test.js
