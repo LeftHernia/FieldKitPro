@@ -102,7 +102,7 @@ console.log("Technician workspace tests passed: draft/start lifecycle, asset sna
  assert.equal(input.value,"","file input resets after attachment");
  assert.equal(global.DB.jobs[0].attachmentRefs.length,1);
  const storedKey=global.DB.jobs[0].attachmentRefs[0].key;
- assert.equal(photoStore.get(storedKey),"data:image/jpeg;base64,QUJD");
+ assert.equal(await photoStore.get(storedKey),"data:image/jpeg;base64,QUJD");
  let opened="";
  global.open=url=>{opened=url;return{}};
  global.fkJobViewAttachment(storedKey);
