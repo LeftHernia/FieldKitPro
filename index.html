@@ -787,6 +787,7 @@ function inferElecSymbols(its,c){
    var UN=window.FKUniversalNameplate.extract(text,items||[]),uv=function(k){return UN[k]&&UN[k].value||""};
    ["model","serial","volts","phase","hz","mca","rla","fla","lra","amps"].forEach(function(k){if(uv(k)&&!G[k])G[k]=uv(k)});
    var extra=[];
+   if(UN.readableLines&&UN.readableLines.length)extra.push("Reconstructed plate text:\n"+UN.readableLines.join("\n"));
    if(uv("country"))extra.push("Country of manufacture: "+uv("country"));
    if(uv("batch"))extra.push("Batch number: "+uv("batch"));
    if(uv("maxAmp"))extra.push("Maximum current (nameplate): "+uv("maxAmp"));
