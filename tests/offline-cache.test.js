@@ -72,6 +72,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/index.html"), "core shell cached");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/hvac-audit.js"), "HVAC Audit module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/equipment-audit.js"), "Equipment Audit module is cached in the offline core shell");
+  assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ai-review.js"), "AI review module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/report-queue.js"), "report queue module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/heic-image.js"), "HEIC helper is cached in the offline core shell");
 
