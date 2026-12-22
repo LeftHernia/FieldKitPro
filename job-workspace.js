@@ -21,7 +21,7 @@
   var unit=unitId?findUnit(db,unitId):null;
   if(unitId&&!unit)throw new Error("Selected asset does not exist");
   var at=now||new Date().toISOString(),id="job_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),status=unit?"in_progress":"draft";
-  var job={id:id,schemaVersion:1,status:status,createdAt:at,updatedAt:at,revision:1,unitId:unit?String(unit.id):null,siteSnapshot:site,assetSnapshot:snapshotUnit(unit),technician:technician,complaint:{reported:complaint,reportedAt:at,source:"customer"},initialCondition:String(input.initialCondition||"").trim(),readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:status==="in_progress"?[{from:"draft",to:"in_progress",at:at,reason:"Job created with a registered asset"}]:[],report:{generatedAt:null,snapshot:null,revision:0,history:[],correctionReason:null},sync:{state:"local_only",idempotencyKey:id}};
+  var job={id:id,schemaVersion:2,status:status,createdAt:at,updatedAt:at,revision:1,unitId:unit?String(unit.id):null,siteSnapshot:site,assetSnapshot:snapshotUnit(unit),technician:technician,complaint:{reported:complaint,reportedAt:at,source:"customer"},initialCondition:String(input.initialCondition||"").trim(),readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:status==="in_progress"?[{from:"draft",to:"in_progress",at:at,reason:"Job created with a registered asset"}]:[],report:{generatedAt:null,snapshot:null,revision:0,history:[],correctionReason:null},sync:{state:"local_only",idempotencyKey:id}};
   db.jobs.unshift(job);return job;
  }
  function updateJob(db,id,input,now){
