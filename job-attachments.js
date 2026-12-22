@@ -27,7 +27,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
   await root.iput(key,data);staged=true;
   var verified=await root.iget(key);
   if(verified!==data)throw new Error("The staged photo could not be verified after writing.");
-  var old=j,index=db.jobs.indexOf(j),next=JSON.parse(JSON.stringify(j));
+  var old=j,index=db.jobs.indexOf(j);if(index<0||findJob(db,jobId)!==j)throw new Error("The job changed while the photo was being prepared. Retry the attachment.");var next=JSON.parse(JSON.stringify(j));
   next.attachmentRefs=Array.isArray(next.attachmentRefs)?next.attachmentRefs:[];
   if(next.attachmentRefs.some(function(x){return x&&x.key===key}))throw new Error("This attachment already exists on the job.");
   var ref={id:attachmentId,store:"i",key:key,mediaType:file.type,capturedAt:now,purpose:purpose};
