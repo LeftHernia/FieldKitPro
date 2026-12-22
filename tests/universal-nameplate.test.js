@@ -30,6 +30,11 @@ const tests=[
     expected:{brand:"ACME KITCHEN EQUIPMENT",model:"RC-001",volts:"208-240",powerKWRange:"1.85–2.20 kW"}
   },
   {
+    name:"Kilowatt input range preserves decimal precision",
+    raw:"INPUT POWER: 1.875 kW – 2.125 kW",
+    expected:{powerKWRange:"1.875–2.125 kW"}
+  },
+  {
     name:"Explicit manufacturer label",
     raw:"MANUFACTURER: NORTHSTAR COMMERCIAL SYSTEMS\nMODEL: NS-400",
     expected:{brand:"NORTHSTAR COMMERCIAL SYSTEMS",model:"NS-400"}
