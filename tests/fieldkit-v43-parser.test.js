@@ -38,6 +38,8 @@ assert.strictEqual(manufacturerFallback.brand, "Northstar Commercial", "explicit
 assert(manufacturerFallback.notes.includes("Manufacturer printed: Northstar Commercial"), "manufacturer provenance remains in notes");
 const powerRange = sandbox.__fix({kwx:"1.85–2.20"});
 assert.strictEqual(powerRange.kwx, "1.85–2.20", "maximum input power range must remain intact");
+const powerRangeWithUnit = sandbox.__fix({kwx:"1.85–2.20 kW"});
+assert.strictEqual(powerRangeWithUnit.kwx, "1.85–2.20", "explicit kW suffix should normalize without losing the range");
 
 const noteStart = html.indexOf("function formatPlateNotes(raw){");
 const noteEnd = html.indexOf("\nfunction organisePlateNotes", noteStart);
