@@ -49,7 +49,7 @@ assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"Tech",
 assert.throws(()=>workspace.createJob(db,{siteSnapshot:"Site",technician:"Tech",complaint:"Fault",unitId:"missing"}),/Selected asset/);
 const reportDb={units:[{id:"u1",site:"Kitchen",type:"Walk-in cooler",brand:"Copeland",model:"ZB45",serial:"S-1",v:"208–240",ph:"3",hz:"60",kwx:"1.85–2.20 kW"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
 const reportJob=workspace.createJob(reportDb,{siteSnapshot:"Kitchen",unitId:"u1",technician:"Tech R",complaint:"Cooling failure"});
-workspace.updateJob(reportDb,reportJob.id,{diagnosis:"<script>alert(1)</script>",workPerformed:"Replaced contactor",operatingRestrictions:"Monitor discharge temperature\\nKeep spare unit available",followUp:"Recheck in 24 hours\\nConfirm stable box temperature"});
+workspace.updateJob(reportDb,reportJob.id,{diagnosis:"<script>alert(1)</script>",workPerformed:"Replaced contactor",operatingRestrictions:"Monitor discharge temperature\nKeep spare unit available",followUp:"Recheck in 24 hours\nConfirm stable box temperature"});
 assert.deepEqual(reportJob.operatingRestrictions,["Monitor discharge temperature","Keep spare unit available"]);
 assert.deepEqual(reportJob.followUp,["Recheck in 24 hours","Confirm stable box temperature"]);
 const reading=workspace.addReading(reportDb,reportJob.id,{point:"Supply voltage",value:"208–240",unit:"V"},"2026-12-22T11:00:00.000Z");
