@@ -58,6 +58,6 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  for(const path of oldAssets)assert.equal(calls.filter(x=>x===scope+path).length,0,path+" must not be downloaded again");
  assert.ok(calls.includes("https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js"),"only new HEIC codec is downloaded from CDN");
  const status=await cache.match(scope+"__offline-assets-status.json");
- assert.equal((await status.json()).appBuild,"v46-report-queue-idb");
+ assert.equal((await status.json()).appBuild,"v47-job-record-links");
  console.log("Offline cache upgrade preservation tests passed: v41 OCR model reuse, v47 core-shell install, optional HEIC codec download and unrelated-cache preservation.");
 })().catch(e=>{console.error(e);process.exitCode=1});
