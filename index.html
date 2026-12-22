@@ -849,8 +849,8 @@ function scan(inp){
  inp.value="";
  var sc=$("sc");sc.textContent="Loading image…";
  loadPhotoForScan(f).then(function(img){
-  var c,priorScanState={full:FULL,img:IMG,pend:PEND};
-  try{c=prep(img)}catch(e){FULL=priorScanState.full;IMG=priorScanState.img;PEND=priorScanState.pend;throw e}
+  var c,priorScanState={full:FULL,img:IMG,pend:PEND,hi:HI};
+  try{c=prep(img)}catch(e){FULL=priorScanState.full;IMG=priorScanState.img;PEND=priorScanState.pend;HI=priorScanState.hi;throw e}
   finally{if(img&&typeof img.close==="function")try{img.close()}catch(e){}}
   clearForm(true);
   var bp=bcDecode().then(function(a){showBC(a);return a});
