@@ -49,6 +49,18 @@
   if(!why)throw new Error("A reason is required for the status change");
   var at=now||new Date().toISOString();job.statusHistory=Array.isArray(job.statusHistory)?job.statusHistory:[];job.statusHistory.push({from:job.status,to:target,at:at,reason:why});job.status=target;job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return job;
  }
+ function addAttachment(db,id,ref,now){
+  var job=findJob(db,id),allowed=["nameplate","condition","reading","repair","other"];
+  if(job.status==="completed"||job.status==="cancelled")throw new Error("Closed jobs cannot accept new attachments");
+  if(!isRecord(ref)||!/^[A-Za-z0-9_-]{1,80}$/.test(String(ref.id||""))||!/^[A-Za-z0-9_-]{1,80}$/.test(String(ref.key||"")))throw new Error("Attachment identity is invalid");
+  if(ref.store!=="i"||String(ref.key).indexOf("jobimg_"+job.id+"_")!==0)throw new Error("Attachment must use a unique job-scoped IndexedDB key");
+  if(!/^image\/(jpeg|png|webp)$/.test(String(ref.mediaType||"")))throw new Error("Attachment media type is not supported");
+  if(allowed.indexOf(ref.purpose)<0)throw new Error("Select a valid attachment purpose");
+  job.attachmentRefs=Array.isArray(job.attachmentRefs)?job.attachmentRefs:[];
+  if(job.attachmentRefs.some(function(x){return x&&String(x.id)===String(ref.id)||x&&String(x.key)===String(ref.key)}))throw new Error("Attachment is already linked to this job");
+  var saved={id:String(ref.id),store:"i",key:String(ref.key),mediaType:String(ref.mediaType),capturedAt:String(ref.capturedAt||now||new Date().toISOString()),purpose:ref.purpose};
+  job.attachmentRefs.push(saved);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return saved;
+ }
  function render(db){
   db=db||{};var list=jobs(db),selectedId=root.FK_SELECTED_JOB_ID||"",selected=null;
   if(selectedId)selected=list.filter(function(j){return j&&String(j.id)===String(selectedId)})[0]||null;
@@ -64,6 +76,7 @@
    if(closed)html+='<button class="g" data-job-id="'+esc(selected.id)+'" onclick="fkJobSetStatus(this.dataset.jobId,\'in_progress\')">Reopen job</button>';
    else html+='<button class="g" onclick="fkJobGo(\'log\')">Open service log</button><button class="g" onclick="fkJobGo(\'hvacAudit\')">HVAC inspection</button><button class="g" onclick="fkJobGo(\'equipmentAudit\')">Equipment inspection</button>';
    if(!closed)html+='<div class="fg2"><label class="m">Job status<select id="fkJobStatus">'+STATUSES.filter(function(s){return s!=="draft"||selected.status==="draft"}).map(function(s){return'<option value="'+s+'"'+(s===selected.status?" selected":"")+'>'+s.replace(/_/g," ")+'</option>'}).join("")+'</select></label><label class="m">Status reason<input id="fkJobReason" placeholder="Reason for status change"></label></div><button class="g" data-job-id="'+esc(selected.id)+'" onclick="fkJobSetStatus(this.dataset.jobId,document.getElementById(\'fkJobStatus\').value)">Update status</button>';
+   html+='<h3>Evidence photos</h3>'+(Array.isArray(selected.attachmentRefs)&&selected.attachmentRefs.length?selected.attachmentRefs.map(function(r){return'<p class="m">'+esc(r.purpose)+' · '+esc(r.mediaType)+' · '+esc(r.capturedAt)+' <button class="g" data-photo-key="'+esc(r.key)+'" onclick="fkJobViewAttachment(this.dataset.photoKey)">View photo</button></p>'}).join(""):'<p class="m">No evidence photos attached.</p>')+'<div class="fg2"><label class="m">Photo purpose<select id="fkJobPhotoPurpose"><option value="nameplate">Nameplate</option><option value="condition">Condition</option><option value="reading">Reading</option><option value="repair">Repair</option><option value="other">Other</option></select></label><label class="m">Add evidence photo<input id="fkJobPhoto" type="file" accept="image/*" capture="environment" onchange="fkJobAttach(this)" '+(closed?"disabled":"")+'></label></div><p class="m" id="fkJobPhotoStatus">Photos are stored in IndexedDB; the job keeps only a reference.</p>';
    html+='<p class="m">Service call: '+esc(selected.serviceCallId||"not linked")+' · Inspections: '+esc((selected.inspectionRefs||[]).length)+'</p><h3>Status history</h3>'+(Array.isArray(selected.statusHistory)&&selected.statusHistory.length?selected.statusHistory.map(function(x){return'<p class="m">'+esc(x.at)+' · '+esc(x.from)+' → '+esc(x.to)+' · '+esc(x.reason)+'</p>'}).join(""):'<p class="m">No status changes recorded.</p>')+'</div>';
   }
   html+='<h3>Saved jobs</h3>';
@@ -89,8 +102,35 @@
   try{transitionJob(root.DB,id,next,reason);if(!persist(before))return false;if(next==="completed"||next==="cancelled"){if(root.FieldKitJobSchema)root.FieldKitJobSchema.clearActiveJob()}else if(root.FieldKitJobSchema)root.FieldKitJobSchema.setActiveJob(root.DB,id);root.view();return true}
   catch(e){root.DB.jobs=before;if(typeof root.alert==="function")root.alert(e.message);return false}
  }
+ function setPhotoStatus(message){var el=root.document&&root.document.getElementById("fkJobPhotoStatus");if(el)el.textContent=message}
+ async function attachFromInput(input){
+  var file=input&&input.files&&input.files[0];if(!file)return false;
+  var store=root.FKJobPhotoStore,key="",staged=false,before=null;
+  try{
+   var job=findJob(root.DB,root.FK_SELECTED_JOB_ID);if(job.status==="completed"||job.status==="cancelled")throw new Error("Reopen the job before attaching evidence.");
+   if(!store||typeof store.prepare!=="function"||typeof store.put!=="function"||typeof store.get!=="function"||typeof store.delete!=="function")throw new Error("Local photo storage is not ready. Reopen the Work tab and retry.");
+   setPhotoStatus("Preparing and compressing photo…");
+   var prepared=await store.prepare(file),attachmentId="att_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   key="jobimg_"+job.id+"_"+attachmentId;before=JSON.parse(JSON.stringify(root.DB.jobs||[]));
+   await store.put(key,prepared.dataUrl);staged=true;
+   var verified=await store.get(key);if(verified!==prepared.dataUrl)throw new Error("Staged photo could not be verified after writing to IndexedDB.");
+   addAttachment(root.DB,job.id,{id:attachmentId,store:"i",key:key,mediaType:prepared.mediaType,capturedAt:new Date().toISOString(),purpose:formValue("fkJobPhotoPurpose")||"other"});
+   if(!root.save()){root.DB.jobs=before;throw new Error("Job record save failed. The new photo was removed if cleanup succeeded.");}
+   setPhotoStatus("Evidence photo attached and verified.");root.view();return true;
+  }catch(e){
+   if(before)root.DB.jobs=before;
+   var message=(e&&e.message)||String(e);
+   if(staged&&store){try{await store.delete(key)}catch(cleanupError){message+=" Cleanup failed; the unlinked staged photo is retained for safe later cleanup. Reference key: "+key}}
+   setPhotoStatus(message);if(typeof root.alert==="function")root.alert(message);return false;
+  }finally{if(input)input.value=""}
+ }
+ function viewAttachment(key){
+  try{var job=findJob(root.DB,root.FK_SELECTED_JOB_ID),ref=(job.attachmentRefs||[]).filter(function(x){return x&&x.key===key})[0];if(!ref)throw new Error("Photo reference not found on this job.");if(!root.FKJobPhotoStore)throw new Error("Local photo storage is unavailable.");root.FKJobPhotoStore.get(ref.key).then(function(data){if(!data){if(root.alert)root.alert("The stored photo is missing. Restore it from a verified backup.");return}var win=root.open(data,"_blank","noopener");if(!win&&root.alert)root.alert("The browser blocked the photo window. Allow pop-ups and retry.")}).catch(function(e){if(root.alert)root.alert("Could not open photo: "+e.message)})}
+  catch(e){if(root.alert)root.alert(e.message)}
+ }
+ root.fkJobAttach=attachFromInput;root.fkJobViewAttachment=viewAttachment;
  function openJob(id){var job=findJob(root.DB,id);root.FK_SELECTED_JOB_ID=job.id;if(root.FieldKitJobSchema){if(job.status==="completed"||job.status==="cancelled")root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(root.DB,job.id)}root.tab="work";root.view()}
  function go(tabName){var job=findJob(root.DB,root.FK_SELECTED_JOB_ID);if(job.status==="completed"||job.status==="cancelled"){if(typeof root.alert==="function")root.alert("Reopen this job before adding service records.");return false}if(!job.unitId){if(typeof root.alert==="function")root.alert("Select a registered asset before opening a service record or inspection.");return false}if(root.FieldKitJobSchema)root.FieldKitJobSchema.setActiveJob(root.DB,job.id);root.tab=tabName;root.view();return true}
  root.fkJobCreate=createFromForm;root.fkJobSave=saveFromForm;root.fkJobOpen=openJob;root.fkJobSetStatus=setStatusFromForm;root.fkJobGo=go;
- return{statuses:STATUSES,createJob:createJob,updateJob:updateJob,transitionJob:transitionJob,render:render};
+ return{statuses:STATUSES,createJob:createJob,updateJob:updateJob,transitionJob:transitionJob,addAttachment:addAttachment,render:render};
 });
