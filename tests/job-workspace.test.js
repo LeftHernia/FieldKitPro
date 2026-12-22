@@ -21,5 +21,15 @@ assert.equal(W.linkAsset(db,draft.id,"u1","2026-12-22T12:31:00.000Z").unitId,"u1
 assert.throws(()=>W.create(db,{},"job_empty1","2026-12-22T12:32:00.000Z"),/asset or enter/);
 assert.throws(()=>W.create(db,{unitId:"missing"},"job_missing","2026-12-22T12:32:00.000Z"),/exists/);
 assert.throws(()=>W.linkAsset(db,draft.id,"missing","2026-12-22T12:33:00.000Z"),/exists/);
+const r=W.addReading(db,draft.id,{point:"Box temperature",value:"4.8",unit:"°C",verified:true},"reading_1","2026-12-22T12:34:00.000Z");
+assert.equal(r.readings[0].value,"4.8");assert.equal(r.readings[0].verified,true);assert.equal(r.readings[0].source,"manual");
+const p=W.addPart(db,draft.id,{description:"Door gasket",partNumber:"OEM-1",quantity:"1",unit:"pc"},"part_1","2026-12-22T12:35:00.000Z");
+assert.equal(p.parts[0].partNumber,"OEM-1");
+const l=W.addLabor(db,draft.id,{task:"Leak inspection",technician:"Tech",hours:"1.5"},"labor_1","2026-12-22T12:36:00.000Z");
+assert.equal(l.labor[0].hours,1.5);
+const note=W.addTextItem(db,draft.id,"followUp","Return with replacement part","follow_1","2026-12-22T12:37:00.000Z");
+assert.equal(note.followUp[0].text,"Return with replacement part");
+assert.throws(()=>W.addReading(db,draft.id,{point:"Pressure",value:"",unit:"kPa"},"reading_bad","2026-12-22T12:38:00.000Z"),/value and unit/);
+assert.throws(()=>W.addLabor(db,draft.id,{task:"Work",hours:"-1"},"labor_bad","2026-12-22T12:38:00.000Z"),/non-negative/);
 assert.match(W.render(db,draft.id,null),/Customer-reported complaint/);
 console.log("Job workspace model tests passed: draft creation, asset snapshots, revisioning, status history, close/reopen and asset linking.");
