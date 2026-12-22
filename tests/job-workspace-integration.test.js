@@ -15,6 +15,8 @@ assert.match(html,/jobViewId=window\.FieldKitJobContext\.getActiveJobId\(\)/,"re
 assert.match(html,/uopts\(activeJob&&activeJob\.unitId\)/,"service log selects the active job asset");
 assert.match(html,/activeJob\.complaint\.reported/,"service log pre-fills the job complaint");
 assert.match(html,/assetSelect\.value=aj\.unitId/,"HVAC and equipment audits preselect the active job asset");
+assert.match(html,/applyJobAssetSnapshot\(aj,"hva-"\)/,"HVAC audit uses the job-time asset snapshot");
+assert.match(html,/applyJobAssetSnapshot\(aj,"eka-"\)/,"equipment audit uses the job-time asset snapshot");
 assert.match(records,/localStorage\.setItem\(ACTIVE_KEY,id\)/,"active job selection persists");
 assert.match(workspace,/statusHistory/);
 assert.match(workspace,/Reading point/);
