@@ -19,6 +19,7 @@ assert.equal(draft.assetSnapshot.brand,"Copeland");assert.equal(draft.assetSnaps
 assert.equal(draft.revision,2);
 workspace.transitionJob(db,draft.id,"in_progress","Asset confirmed","2026-12-22T10:02:00.000Z");
 assert.equal(draft.status,"in_progress");
+assert.equal(draft.schemaVersion,2,"new jobs use the report-capable schema version");
 assert.equal(draft.statusHistory.length,1);
 assert.equal(draft.revision,3);
 workspace.updateJob(db,draft.id,{complaint:"Temperature still rising",initialCondition:"Evaporator iced"},"2026-12-22T10:03:00.000Z");
