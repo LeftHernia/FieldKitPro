@@ -1,0 +1,45 @@
+(function(root){
+"use strict";
+var activeJobId=null;
+function isRecord(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
+function findJob(db,id){return (db.jobs||[]).filter(function(j){return j&&j.id===id})[0]||null}
+function linkRecord(db,record,kind,jobId){
+ if(!jobId)return function(){};
+ if(!isRecord(db)||!Array.isArray(db.jobs)||!isRecord(record))throw new Error("Job record context is unavailable.");
+ var job=findJob(db,jobId);
+ if(!job)throw new Error("The active job no longer exists. Select the job again.");
+ if(["completed","cancelled"].indexOf(job.status)>=0)throw new Error("This job is closed and cannot accept new records.");
+ var unitId=record.unitId!=null?record.unitId:record.unit;
+ if(job.unitId&&unitId&&String(job.unitId)!==String(unitId))throw new Error("The selected asset does not match the active job.");
+ if(!job.unitId&&unitId)throw new Error("Link the draft job to its asset before saving service records.");
+ var oldJobId=record.jobId,hadJobId=Object.prototype.hasOwnProperty.call(record,"jobId");
+ var oldServiceCallId=job.serviceCallId,hadServiceCallId=Object.prototype.hasOwnProperty.call(job,"serviceCallId");
+ var oldRefs=job.inspectionRefs,hadRefs=Object.prototype.hasOwnProperty.call(job,"inspectionRefs");
+ if(oldJobId&&oldJobId!==jobId)throw new Error("This record is already linked to another job.");
+ if(kind==="serviceCall"){
+  if(job.serviceCallId&&job.serviceCallId!==record.id)throw new Error("This job already has a linked service call.");
+  record.jobId=jobId;job.serviceCallId=record.id;
+ }else{
+  if(kind!=="hvac"&&kind!=="equipment")throw new Error("Unsupported job record type.");
+  job.inspectionRefs=Array.isArray(job.inspectionRefs)?job.inspectionRefs:[];
+  if(job.inspectionRefs.some(function(x){return x&&x.kind===kind&&x.id===record.id;}))throw new Error("This inspection is already linked to the job.");
+  record.jobId=jobId;
+  job.inspectionRefs.push({kind:kind,id:record.id,checklistVersion:record.checklistVersion||record.version||"1.0.0"});
+ }
+ return function(){
+  if(hadJobId)record.jobId=oldJobId;else delete record.jobId;
+  if(hadServiceCallId)job.serviceCallId=oldServiceCallId;else delete job.serviceCallId;
+  if(hadRefs)job.inspectionRefs=oldRefs;else delete job.inspectionRefs;
+ };
+}
+function getActiveJobId(){return activeJobId}
+function setActiveJob(id,db){
+ if(id==null||id===""){activeJobId=null;return null}
+ if(!findJob(db,id))throw new Error("Cannot activate a job that does not exist.");
+ activeJobId=id;return id;
+}
+function clearActiveJob(){activeJobId=null}
+root.FieldKitJobContext={getActiveJobId:getActiveJobId,setActiveJob:setActiveJob,clearActiveJob:clearActiveJob};
+root.FieldKitJobRecords={linkRecord:linkRecord};
+if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobRecords;
+})(typeof globalThis!=="undefined"?globalThis:this);
