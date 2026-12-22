@@ -98,6 +98,7 @@ assert.match(reportHtml,/Electrical inspection/,"frozen report includes individu
 assert.match(reportHtml,/No overheating/,"frozen report includes technician inspection evidence");
 assert.match(reportHtml,/Suction 118 psig/);
 assert.match(reportHtml,/OEM service manual/);
+assert.match(reportHtml,/208–240 V/,"report prints inspection nameplate values");
 assert.match(reportHtml,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/,"report text is escaped before printing");
 assert.doesNotMatch(reportHtml,/<script>alert/);
 workspace.startReportCorrection(reportDb,reportJob.id,"Correct diagnosis after review","2026-12-22T12:10:00.000Z");
