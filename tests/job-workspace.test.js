@@ -97,12 +97,16 @@ assert.equal(reportDb.calls[0].complaint,"Corrected customer complaint","correct
 workspace.addReading(reportDb,reportJob.id,{point:"Return air temperature",value:"8.2",unit:"°C"});
 const secondSnapshot=workspace.finalizeReport(reportDb,reportJob.id,"2026-12-22T12:15:00.000Z");
 assert.equal(secondSnapshot.reportRevision,2);
+assert.match(workspace.reportHtml(secondSnapshot),/Correction reason: Correct diagnosis after review/);
 assert.equal(secondSnapshot.correctionReason,"Correct diagnosis after review");
 assert.equal(reportJob.report.history[0].snapshot.diagnosis,"<script>alert(1)</script>","prior report snapshot remains unchanged");
 assert.equal(reportJob.report.history[0].snapshot.complaint.reported,"Cooling failure","prior report complaint remains immutable");
 assert.equal(secondSnapshot.diagnosis,"Corrected diagnosis");
 assert.equal(reportJob.report.history.length,1);
 Schema.clearActiveJob();
+const emptyReportJob=workspace.createJob(reportDb,{siteSnapshot:"Freezer",unitId:"u1",technician:"Tech",complaint:"No cooling"});
+workspace.transitionJob(reportDb,emptyReportJob.id,"completed","No repair recorded");
+assert.throws(()=>workspace.finalizeReport(reportDb,emptyReportJob.id),/Add a service call, inspection, reading, diagnosis or work record/,"empty job cannot produce a misleading final report");
 const rendered=workspace.render(db);
 assert.match(rendered,/Technician Work/);
 assert.match(rendered,/&lt;script&gt;/,"user-entered site text is escaped in the job list");
