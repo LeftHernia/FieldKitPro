@@ -427,7 +427,7 @@
     root.DB.hvacAudits = Array.isArray(root.DB.hvacAudits) ? root.DB.hvacAudits : [];
     var jobUndo = null;
     try {
-      if (root.FieldKitJobRecords && root.FieldKitJobContext) jobUndo = root.FieldKitJobRecords.linkRecord(root.DB, audit, "hvac", root.FieldKitJobContext.getActiveJobId());
+      if (root.FieldKitJobRecords && root.FieldKitJobContext) jobUndo = root.FieldKitJobRecords.linkRecord(root.DB, audit, "hvac", root.FieldKitJobContext.getActiveJobId(), new Date().toISOString());
     } catch (linkError) {
       if (typeof alert === "function") alert("Could not link this HVAC audit to the active job: " + linkError.message);
       return false;
