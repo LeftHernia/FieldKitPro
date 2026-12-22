@@ -1,8 +1,30 @@
 (function(root){
 "use strict";
-var VERSION=1;
+var VERSION=2;
 var activeJobId="";
 function isRecord(value){return value!==null&&typeof value==="object"&&!Array.isArray(value)}
+function migrateJob(job){
+ if(!isRecord(job))throw new TypeError("FieldKit job record must be an object");
+ var version=job.schemaVersion===undefined?1:job.schemaVersion;
+ if(!Number.isInteger(version)||version<1||version>VERSION)throw new Error("Unsupported FieldKit job schema version: "+version);
+ ["readings","attachmentRefs","inspectionRefs","parts","labor","operatingRestrictions","followUp","statusHistory"].forEach(function(key){
+  if(job[key]!==undefined&&!Array.isArray(job[key]))throw new TypeError("FieldKit job collection "+key+" must be an array");
+  if(!Array.isArray(job[key]))job[key]=[];
+ });
+ if(job.report!==undefined&&!isRecord(job.report))throw new TypeError("FieldKit job report must be an object");
+ if(!isRecord(job.report))job.report={generatedAt:null,snapshot:null};
+ if(job.report.snapshot!==undefined&&job.report.snapshot!==null&&!isRecord(job.report.snapshot))throw new TypeError("FieldKit job report snapshot must be an object");
+ if(job.report.generatedAt===undefined)job.report.generatedAt=null;
+ if(job.report.snapshot===undefined)job.report.snapshot=null;
+ if(job.report.revision===undefined)job.report.revision=job.report.snapshot?1:0;
+ if(!Number.isInteger(job.report.revision)||job.report.revision<0)throw new TypeError("FieldKit job report revision is invalid");
+ if(job.report.history!==undefined&&!Array.isArray(job.report.history))throw new TypeError("FieldKit job report history must be an array");
+ if(!Array.isArray(job.report.history))job.report.history=[];
+ if(job.report.correctionReason===undefined)job.report.correctionReason=null;
+ if(job.report.status===undefined)job.report.status=job.report.snapshot?"finalized":"draft";
+ job.schemaVersion=VERSION;
+ return job;
+}
 function migrateDatabase(database){
  if(!isRecord(database))throw new TypeError("FieldKit database must be an object");
  ["units","calls","hvacAudits","equipmentAudits"].forEach(function(key){
@@ -13,7 +35,8 @@ function migrateDatabase(database){
   throw new Error("Unsupported FieldKit data schema version: "+database.dataSchemaVersion);
  }
  if(!Array.isArray(database.jobs))database.jobs=[];
- if(database.dataSchemaVersion===undefined)database.dataSchemaVersion=VERSION;
+ database.jobs.forEach(migrateJob);
+ database.dataSchemaVersion=VERSION;
  return database;
 }
 function findJob(database,jobId){if(!isRecord(database)||!Array.isArray(database.jobs))throw new TypeError("FieldKit jobs collection is unavailable");var id=String(jobId||"");if(!id)throw new Error("A job ID is required");var job=database.jobs.filter(function(item){return isRecord(item)&&String(item.id)===id})[0];if(!job)throw new Error("The active job no longer exists");return job}
