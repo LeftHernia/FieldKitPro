@@ -1,4 +1,4 @@
-/* FieldKit Pro v46 report queue release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
+/* FieldKit Pro v47 technician job workspace release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
 "use strict";
 const CACHE = "fieldkit-pro-v41-offline-ocr";
 const CACHE_PREFIX = "fieldkit-pro-";
@@ -31,7 +31,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v46-report-queue-idb",
+    appBuild: "v47-technician-job-workspace",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
