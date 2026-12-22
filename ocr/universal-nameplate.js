@@ -58,7 +58,7 @@
     // Preserve printed wattage ranges; never reduce a range to one endpoint.
     m=all.match(/\b(\d+(?:[.,]\d+)?)\s*(KW|W)(?:ATTS?)?\s*[-–—/]\s*(\d+(?:[.,]\d+)?)\s*(KW|W)(?:ATTS?)?\b/);
     if(m){
-      var powerToKW=function(value,unit){var n=Number(String(value).replace(",","."));if(unit==="W")n/=1000;return isFinite(n)?n.toFixed(6).replace(/0+$/,"").replace(/\.$/,""):"";};
+      var powerToKW=function(value,unit){var n=Number(String(value).replace(",","."));if(unit==="W")n/=1000;if(!isFinite(n))return "";var text=n.toFixed(6).replace(/0+$/,"").replace(/\.$/,"");if(text.indexOf(".")<0)text+=".00";else if(text.split(".")[1].length<2)text+="0";return text;};
       var p1=powerToKW(m[1],m[2]),p2=powerToKW(m[3],m[4]);
       if(p1&&p2&&Number(p1)>0&&Number(p2)>=Number(p1))add(out,"powerKWRange",p1+"–"+p2+" kW","power-range");
     }
