@@ -94,8 +94,8 @@ function finalizeReport(db,id,now,reason){
  if(!old.unitId)throw new Error("Link the job to its asset before finalizing the report.");
  if(!(old.complaint&&String(old.complaint.reported||"").trim()))throw new Error("Record the customer-reported complaint before finalizing the report.");
  if(!(String(old.diagnosis||"").trim()||String(old.workPerformed||"").trim()))throw new Error("Record the diagnosis or work performed before finalizing the report.");
- if(old.serviceCallId&&!getServiceCall(db,old.serviceCallId))throw new Error("The linked service call is missing; repair the job link before finalizing.");
- if((old.inspectionRefs||[]).some(function(ref){return !getInspection(db,ref.kind,ref.id)}))throw new Error("A linked inspection is missing; repair the job link before finalizing.");
+ if(old.serviceCallId){var linkedCall=getServiceCall(db,old.serviceCallId);if(!linkedCall||linkedCall.jobId!==old.id||String(linkedCall.unit)!==String(old.unitId))throw new Error("The linked service call is missing or inconsistent; repair the job link before finalizing.")}
+ if((old.inspectionRefs||[]).some(function(ref){var a=getInspection(db,ref.kind,ref.id);return !a||a.jobId!==old.id||String(a.unitId)!==String(old.unitId)}))throw new Error("A linked inspection is missing or inconsistent; repair the job link before finalizing.");
  var next=JSON.parse(JSON.stringify(old)),report=next.report||{generatedAt:null,snapshot:null,history:[],current:false};
  report.history=Array.isArray(report.history)?report.history:[];
  if(report.snapshot){if(!String(reason||"").trim())throw new Error("Enter a correction reason before replacing an issued report.");report.history.push({snapshot:report.snapshot,supersededAt:now,reason:String(reason).trim()})}
