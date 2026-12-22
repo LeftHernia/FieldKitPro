@@ -15,7 +15,7 @@ const legacy=sandbox.normalizeBackupDatabase({units:[{id:"u1"}],calls:[]},ok);
 assert.deepEqual(JSON.parse(JSON.stringify(legacy.hvacAudits)),[]);
 assert.deepEqual(JSON.parse(JSON.stringify(legacy.equipmentAudits)),[]);
 assert.deepEqual(JSON.parse(JSON.stringify(legacy.jobs)),[]);
-assert.equal(legacy.dataSchemaVersion,1);
+assert.equal(legacy.dataSchemaVersion,2);
 const current=sandbox.normalizeBackupDatabase({units:[{id:"u2"}],calls:[{id:"c1",unit:"u2",jobId:"job1"}],hvacAudits:[{id:"h1",jobId:"job1"}],equipmentAudits:[{id:"e1",jobId:"job1"}],jobs:[{id:"job1",unitId:"u2",serviceCallId:"c1",inspectionRefs:[{kind:"hvac",id:"h1"},{kind:"equipment",id:"e1"}],attachmentRefs:[{id:"att1",key:"jobimg_1_att1",store:"i"}],readings:[{id:"r1",point:"Voltage",value:"230",unit:"V"}],parts:[{id:"p1",description:"Contactor",quantity:1,unit:"pcs"}],labor:[{id:"l1",technician:"Tech",hours:1,description:"Repair"}],report:{revision:1,generatedAt:"2026-12-22T12:00:00Z",snapshot:{jobId:"job1",reportRevision:1},history:[]}}],futureCollection:[{id:"future"}]},ok);
 assert.equal(current.hvacAudits[0].id,"h1");
 assert.equal(current.equipmentAudits[0].id,"e1");
