@@ -14,7 +14,7 @@ const HEIC = require("../ocr/heic-image.js");
   ])),true,"HEIF ftyp signature detection");
   assert.strictEqual(await HEIC.isHeif(file("photo.jpg","image/jpeg",[])),false,"JPEG must not be treated as HEIF");
 
-  let written=false;
+  let written=false,freed=0;
   const fakeEnv={
     document:{createElement:()=>({
       width:0,height:0,
@@ -28,12 +28,31 @@ const HEIC = require("../ocr/heic-image.js");
   };
   const fakeLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
     get_width:()=>2,get_height:()=>1,
-    display:(pixels,done)=>{pixels.data.set([255,0,0,255,0,255,0,255]);done(pixels)}
+    display:(pixels,done)=>{pixels.data.set([255,0,0,255,0,255,0,255]);done(pixels)},
+    free:()=>{freed++}
+  },{
+    get_width:()=>1,get_height:()=>1,free:()=>{freed++}
   }] }};
   const canvas=await HEIC.decode(file("test.heic","image/heic",[1,2,3]),fakeLib,fakeEnv);
   assert.strictEqual(canvas.width,2,"decoded canvas width");
   assert.strictEqual(canvas.height,1,"decoded canvas height");
   assert.strictEqual(written,true,"decoded pixels copied into canvas");
+  assert.strictEqual(freed,2,"all decoded image handles, including unused sequence frames, are released");
+  let invalidFreed=0;
+  const invalidLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
+    get_width:()=>0,get_height:()=>1,free:()=>{invalidFreed++}
+  },{
+    get_width:()=>1,get_height:()=>1,free:()=>{invalidFreed++}
+  }] }};
+  await assert.rejects(()=>HEIC.decode(file("bad.heic","image/heic",[1]),invalidLib,fakeEnv),/dimensions are invalid/);
+  assert.strictEqual(invalidFreed,2,"all decoded image handles are released when validation fails before rendering");
+  let canvasFailureFreed=0;
+  const noCanvasEnv={document:{createElement:()=>({getContext:()=>null})},setTimeout,clearTimeout};
+  const noCanvasLib={heif_get_version:()=>"1.23.7",HeifDecoder:function(){this.decode=()=>[{
+    get_width:()=>2,get_height:()=>2,free:()=>{canvasFailureFreed++}
+  }] }};
+  await assert.rejects(()=>HEIC.decode(file("bad-canvas.heic","image/heic",[1]),noCanvasLib,noCanvasEnv),/Canvas is unavailable/);
+  assert.strictEqual(canvasFailureFreed,1,"decoded image handle is released when canvas setup fails");
   await assert.rejects(()=>HEIC.decode({size:HEIC.maxFileBytes+1,arrayBuffer:async()=>new ArrayBuffer(0)},fakeLib,fakeEnv),/50 MiB/);
   console.log("HEIC/HEIF detection and conversion safety tests passed.");
 })().catch(error=>{console.error(error);process.exitCode=1});
