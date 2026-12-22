@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const Schema=require("../job-schema.js");
 
 function freshJob(id,status){
- return {id:id,status:status||"in_progress",unitId:"u1",inspectionRefs:[],serviceCallId:null};
+ return {id:id,status:status||"in_progress",unitId:"u1",complaint:{reported:"No cooling"},diagnosis:"",workPerformed:"",revision:1,inspectionRefs:[],serviceCallId:null};
 }
 const db={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_1")]};
 assert.equal(Schema.setActiveJob(db,"job_1"),"job_1");
@@ -88,9 +88,14 @@ function runServiceCallSave(saveResult){
   assert.equal(callDb.calls.length,1,"service call saves");
   assert.equal(callDb.calls[0].jobId,"job_call");
   assert.equal(callDb.jobs[0].serviceCallId,"call_ui");
+  assert.equal(callDb.jobs[0].diagnosis,"Box temperature high");
+  assert.equal(callDb.jobs[0].workPerformed,"Inspected unit");
+  assert.equal(callDb.jobs[0].complaint.reported,"No cooling");
  }else{
   assert.equal(callDb.calls.length,0,"failed service-call save is rolled back");
   assert.equal(callDb.jobs[0].serviceCallId,null,"failed service-call save rolls back the job link");
+  assert.equal(callDb.jobs[0].diagnosis,"","failed service-call save rolls back diagnosis changes");
+  assert.equal(callDb.jobs[0].workPerformed,"","failed service-call save rolls back work changes");
  }
  Schema.clearActiveJob();
 }
