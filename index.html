@@ -256,7 +256,7 @@ async function addJobAttachment(){
  try{
   if(window.FieldKitHEIC&&await window.FieldKitHEIC.isHeif(file)){
    var lib=await loadHeicLibrary(),canvas=await window.FieldKitHEIC.decode(file,lib,window);
-   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",0.88)});
+   var blob=await new Promise(function(resolve){canvas.toBlob(resolve,"image/jpeg",0.88)});canvas.width=0;canvas.height=0;
    if(!blob)throw new Error("HEIC/HEIF photo could not be converted to JPEG.");
    file=new File([blob],String(file.name||"evidence").replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
   }
