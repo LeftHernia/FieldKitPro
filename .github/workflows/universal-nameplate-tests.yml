@@ -38,6 +38,8 @@ jobs:
         run: node tests/heic-image.test.js
       - name: HEIC decoder runtime API and version tests
         run: node tests/heic-runtime.test.js
+      - name: Scan failure equipment form preservation tests
+        run: node tests/scan-form-preservation.test.js
       - name: HVAC Audit tests
         run: node tests/hvac-audit.test.js
       - name: Refrigeration, kitchen and laundry Audit tests
