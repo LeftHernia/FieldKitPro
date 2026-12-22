@@ -37,6 +37,9 @@ function setStatus(db,id,status,reason,now,reopen){
  var old=job(db,id);if(!old)throw new Error("Job not found.");if(STATUSES.indexOf(status)<0)throw new Error("Unsupported job status.");
  if(["completed","cancelled"].indexOf(old.status)>=0&&status!==old.status&&!reopen)throw new Error("Reopening a closed job requires an explicit action.");
  if(status===old.status)return old;
+ var allowed={draft:["in_progress","cancelled"],in_progress:["on_hold","completed","cancelled"],on_hold:["in_progress","completed","cancelled"],completed:["in_progress"],cancelled:["in_progress"]};
+ if((reopen&&["completed","cancelled"].indexOf(old.status)>=0&&status!=="in_progress")||(!reopen&&(allowed[old.status]||[]).indexOf(status)<0))throw new Error("This job status transition is not allowed.");
+ if(status==="completed"&&!old.unitId)throw new Error("Link the job to its asset before completing it.");
  var next=JSON.parse(JSON.stringify(old));next.status=status;next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
  next.statusHistory=Array.isArray(next.statusHistory)?next.statusHistory:[];
  next.statusHistory.push({from:old.status,to:status,at:now,reason:String(reason||"Status changed").trim()});
