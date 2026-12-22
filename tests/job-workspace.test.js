@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const workspace=require("../job-workspace.js");
 const Schema=require("../job-schema.js");
-const db={units:[{id:"u1",site:"Kitchen",type:"Walk-in cooler",brand:"Copeland",model:"ZB45",serial:"S-1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
+const db={units:[{id:"u1",site:"Kitchen",type:"Walk-in cooler",brand:"Copeland",model:"ZB45",serial:"S-1",v:"208–240",ph:"3",hz:"60",kwx:"1.85–2.20 kW"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
 const draft=workspace.createJob(db,{siteSnapshot:"Kitchen <script>",technician:"Tech A",complaint:"Cooler temperature rising",initialCondition:"Door closed; alarm active"},"2026-12-22T10:00:00.000Z");
 assert.equal(draft.status,"draft","a job without an asset starts as a draft");
 assert.equal(draft.unitId,null);
@@ -69,6 +69,9 @@ reportJob.attachmentRefs.push({id:"att_report",store:"i",key:"jobimg_"+reportJob
 workspace.transitionJob(reportDb,reportJob.id,"completed","Work verified","2026-12-22T12:00:00.000Z");
 const firstSnapshot=workspace.finalizeReport(reportDb,reportJob.id,"2026-12-22T12:05:00.000Z");
 assert.equal(firstSnapshot.reportRevision,1);
+assert.equal(firstSnapshot.assetSnapshot.v,"208–240","job report preserves voltage from the asset snapshot");
+assert.equal(firstSnapshot.assetSnapshot.ph,"3");
+assert.equal(firstSnapshot.assetSnapshot.kwx,"1.85–2.20 kW");
 assert.equal(firstSnapshot.statusHistory.length,1,"final report preserves job status history");
 assert.equal(firstSnapshot.serviceCall.id,"call_report");
 assert.equal(firstSnapshot.inspections[0].counts.pass,1);
@@ -85,6 +88,7 @@ assert.throws(()=>workspace.transitionJob(reportDb,reportJob.id,"in_progress","R
 assert.throws(()=>workspace.startReportCorrection(reportDb,reportJob.id,""),/correction reason/);
 const reportHtml=workspace.reportHtml(firstSnapshot);
 assert.match(reportHtml,/FieldKit Pro — Service Report/);
+assert.match(reportHtml,/208–240/,"printable report includes electrical nameplate details");
 assert.match(reportHtml,/Job status history/);
 assert.match(reportHtml,/Inspection item 1/,"frozen report includes individual inspection checks");
 assert.match(reportHtml,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/,"report text is escaped before printing");
