@@ -15,6 +15,8 @@ assert(nav[1].includes('["inspect","Inspect"]'), "single Inspect destination is 
 assert(!nav[1].includes('["hvacAudit","HVAC Audit"]'), "separate HVAC Audit navigation is removed");
 assert(!nav[1].includes('["equipmentAudit","Equipment Audit"]'), "separate Equipment Audit navigation is removed");
 assert(nav[1].includes('["work","Work"]'), "technician work entry point is present");
+assert(nav[1].includes('["more","More"]'), "secondary utilities are grouped under More");
+assert.strictEqual((nav[1].match(/\],\[/g) || []).length + 1, 5, "primary navigation is reduced to five destinations");
 
 const hvac = require("../hvac-audit.js");
 const equipment = require("../equipment-audit.js");
@@ -27,4 +29,5 @@ assert(inline.includes("function openUnifiedAudit(value)"), "selected equipment 
 assert(inline.includes("hvacAuditBuild()"), "HVAC checklist is auto-loaded after selection");
 assert(inline.includes("fkEquipmentAuditBuild()"), "equipment checklist is auto-loaded after selection");
 assert(inline.includes("function vWork()"), "field-work launchpad exists");
+assert(inline.includes("function vMore()"), "secondary utilities are grouped outside primary navigation");
 console.log("Unified technician workflow tests passed: one inspection entry point, all HVAC/equipment families retained, automatic checklist routing, and separate work launchpad.");
