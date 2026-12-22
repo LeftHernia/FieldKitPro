@@ -16,12 +16,19 @@ function isHeif(file){
   return brands.some(function(x){return BRANDS.indexOf(x)>=0});
  }).catch(function(){return false});
 }
+function validateLibrary(lib,expectedVersion){
+ if(!lib||typeof lib.HeifDecoder!=="function")throw new Error("HEIC decoder API is missing HeifDecoder.");
+ if(typeof lib.heif_get_version!=="function")throw new Error("HEIC decoder version API is missing.");
+ var version=String(lib.heif_get_version());
+ if(expectedVersion&&version!==expectedVersion)throw new Error("HEIC decoder version mismatch: expected "+expectedVersion+", received "+version+".");
+ return version;
+}
 function decode(file,lib,env){
  env=env||root;
  if(!file||typeof file.arrayBuffer!=="function")return Promise.reject(new Error("Invalid HEIC/HEIF file."));
  if(file.size>MAX_FILE_BYTES)return Promise.reject(new Error("HEIC/HEIF photo exceeds the 50 MiB safety limit."));
  lib=lib||env.libheif;
- if(!lib||typeof lib.HeifDecoder!=="function")return Promise.reject(new Error("HEIC decoder is not loaded."));
+ try{validateLibrary(lib)}catch(e){return Promise.reject(e)}
  return file.arrayBuffer().then(function(buffer){
   var images;
   try{images=new lib.HeifDecoder().decode(new Uint8Array(buffer))}catch(e){throw new Error("HEIC/HEIF decoding failed: "+((e&&e.message)||String(e)))}
@@ -50,7 +57,7 @@ function decode(file,lib,env){
   });
  });
 }
-var api={isHeif:isHeif,decode:decode,maxFileBytes:MAX_FILE_BYTES,maxPixels:MAX_PIXELS};
+var api={isHeif:isHeif,decode:decode,validateLibrary:validateLibrary,maxFileBytes:MAX_FILE_BYTES,maxPixels:MAX_PIXELS};
 root.FieldKitHEIC=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
