@@ -1,0 +1,77 @@
+(function(root){
+"use strict";
+var STATUSES=["draft","in_progress","on_hold","completed","cancelled"];
+function record(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
+function job(db,id){return (db.jobs||[]).filter(function(x){return x&&x.id===id})[0]||null}
+function asset(db,id){return (db.units||[]).filter(function(x){return String(x.id)===String(id)})[0]||null}
+function snapshot(u){return u?{brand:u.brand||u.manufacturer||u.mfr||"",model:u.model||"",serial:u.serial||"",equipmentType:u.type||u.equipmentType||""}:null}
+function create(db,input,id,now){
+ if(!record(db)||!Array.isArray(db.jobs))throw new Error("Job storage is unavailable.");
+ input=input||{};if(typeof id!=="string"||!/^job_[A-Za-z0-9_-]{1,80}$/.test(id))throw new Error("A valid unique job ID is required.");
+ if(job(db,id))throw new Error("This job ID already exists.");
+ var unitId=input.unitId?String(input.unitId):null,u=unitId?asset(db,unitId):null;
+ if(unitId&&!u)throw new Error("Select an asset that exists in this device's register.");
+ var reported=String(input.complaint||"").trim();
+ if(!unitId&&!reported)throw new Error("Select an asset or enter the customer-reported complaint before creating a job.");
+ var site=String(input.siteSnapshot|| (u&&(u.site||u.name)) ||"").trim();
+ return {id:id,schemaVersion:1,status:"draft",createdAt:now,updatedAt:now,revision:1,unitId:unitId,siteSnapshot:site,assetSnapshot:snapshot(u),complaint:{reported:reported,reportedAt:reported?now:null,source:"customer"},initialCondition:"",readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:[{from:null,to:"draft",at:now,reason:"Job created"}],report:{generatedAt:null,snapshot:null},sync:{state:"local_only",idempotencyKey:id}};
+}
+function update(db,id,patch,now){
+ var old=job(db,id);if(!old)throw new Error("Job not found.");
+ if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Closed jobs are read-only. Reopen the job before editing.");
+ patch=patch||{};var next=JSON.parse(JSON.stringify(old));
+ ["siteSnapshot","initialCondition","diagnosis","workPerformed"].forEach(function(k){if(patch[k]!==undefined)next[k]=String(patch[k]).trim()});
+ if(patch.complaint!==undefined){next.complaint=next.complaint||{};next.complaint.reported=String(patch.complaint).trim();next.complaint.reportedAt=now;next.complaint.source="customer"}
+ next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
+ db.jobs[db.jobs.indexOf(old)]=next;return next;
+}
+function linkAsset(db,id,unitId,now){
+ var old=job(db,id),u=asset(db,unitId);if(!old)throw new Error("Job not found.");if(!u)throw new Error("Select an asset that exists in this device's register.");
+ if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Reopen the job before changing its asset.");
+ if(old.unitId&&String(old.unitId)!==String(unitId))throw new Error("This job already has an asset. Changing it after creation requires a reviewed correction.");
+ if(old.serviceCallId||(old.inspectionRefs||[]).length)throw new Error("The job already has linked service records. Its asset cannot be changed.");
+ var next=JSON.parse(JSON.stringify(old));next.unitId=String(unitId);next.siteSnapshot=next.siteSnapshot||u.site||u.name||"";next.assetSnapshot=snapshot(u);next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
+ db.jobs[db.jobs.indexOf(old)]=next;return next;
+}
+function setStatus(db,id,status,reason,now,reopen){
+ var old=job(db,id);if(!old)throw new Error("Job not found.");if(STATUSES.indexOf(status)<0)throw new Error("Unsupported job status.");
+ if(["completed","cancelled"].indexOf(old.status)>=0&&status!==old.status&&!reopen)throw new Error("Reopening a closed job requires an explicit action.");
+ if(status===old.status)return old;
+ var next=JSON.parse(JSON.stringify(old));next.status=status;next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
+ next.statusHistory=Array.isArray(next.statusHistory)?next.statusHistory:[];
+ next.statusHistory.push({from:old.status,to:status,at:now,reason:String(reason||"Status changed").trim()});
+ db.jobs[db.jobs.indexOf(old)]=next;return next;
+}
+function render(db,selectedId,activeId,esc){
+ esc=esc||function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+ var jobs=(db.jobs||[]).slice().sort(function(a,b){return String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))});
+ var selected=selectedId?job(db,selectedId):null;
+ var html='<h2>Technician Work</h2><p class="m">One service visit, one job record. Keep the complaint, asset context, observations and work together.</p>';
+ if(activeId){var active=job(db,activeId);if(active)html+='<div class="c"><b>Active job:</b> '+esc(active.id)+' · '+esc(active.siteSnapshot||"Site not recorded")+' <button class="g" onclick="deactivateJob()">Deactivate</button></div>'}
+ if(selected){
+  var locked=["completed","cancelled"].indexOf(selected.status)>=0;
+  var opts='<option value="">Select registered asset</option>'+(db.units||[]).map(function(u){return '<option value="'+esc(u.id)+'"'+(String(u.id)===String(selected.unitId)?" selected":"")+'>'+esc(u.site||u.name||u.id)+'</option>'}).join("");
+  html+='<div class="c"><button class="g" onclick="closeJob()">← All jobs</button><h3>'+esc(selected.siteSnapshot||"Unassigned job")+'</h3><p class="m">'+esc(selected.id)+' · Revision '+esc(selected.revision)+' · '+esc(selected.status)+'</p>';
+  html+='<label class="m">Asset<select id="jobAsset" '+(locked||selected.unitId?"disabled":"")+'>'+opts+'</select></label>';
+  if(!selected.unitId&&!locked)html+='<button class="g" onclick="linkJobAsset(\''+esc(selected.id)+'\')">Link asset</button>';
+  html+='<label class="m">Site / location snapshot<input id="jobSite" value="'+esc(selected.siteSnapshot||"")+'" '+(locked?"disabled":"")+'></label>';
+  html+='<label class="m">Customer-reported complaint<textarea id="jobComplaint" '+(locked?"disabled":"")+'>'+esc(selected.complaint&&selected.complaint.reported||"")+'</textarea></label>';
+  html+='<label class="m">Initial condition / observations<textarea id="jobInitial" '+(locked?"disabled":"")+'>'+esc(selected.initialCondition||"")+'</textarea></label>';
+  html+='<label class="m">Technician diagnosis<textarea id="jobDiagnosis" '+(locked?"disabled":"")+'>'+esc(selected.diagnosis||"")+'</textarea></label>';
+  html+='<label class="m">Work performed<textarea id="jobWork" '+(locked?"disabled":"")+'>'+esc(selected.workPerformed||"")+'</textarea></label>';
+  if(!locked)html+='<button class="b" onclick="saveJobDetails(\''+esc(selected.id)+'\')">Save job details</button>';
+  if(activeId===selected.id)html+='<button class="g" onclick="deactivateJob()">Deactivate job</button>';else if(!locked)html+='<button class="g" onclick="activateJob(\''+esc(selected.id)+'\')">Activate job</button>';
+  html+='<h3>Continue this job</h3><p class="m">When activated, new service calls and audits are linked to this job.</p><button class="g" onclick="openJobTab(\'log\')">Service log</button><button class="g" onclick="openJobTab(\'hvacAudit\')">HVAC inspection</button><button class="g" onclick="openJobTab(\'equipmentAudit\')">Equipment inspection</button>';
+  if(!locked){html+='<h3>Job status</h3><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'in_progress\')">Start job</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'on_hold\')">Put on hold</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'completed\')">Complete job</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'cancelled\')">Cancel job</button>'}
+  else html+='<p class="m">This job is closed and read-only. Reopening creates a new revision and status-history entry.</p><button class="g" onclick="reopenJob(\''+esc(selected.id)+'\')">Reopen job</button>';
+  html+='<h3>Linked records</h3><p class="m">Service call: '+esc(selected.serviceCallId||"None yet")+' · Inspections: '+esc((selected.inspectionRefs||[]).length)+'</p></div>';
+ }else{
+  html+='<div class="c"><h3>Start a job</h3><label class="m">Registered asset (optional for a draft)<select id="newJobAsset"><option value="">No asset selected yet</option>'+(db.units||[]).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.site||u.name||u.id)+'</option>'}).join("")+'</select></label><label class="m">Customer-reported complaint<input id="newJobComplaint" placeholder="What was reported?"></label><label class="m">Site / location snapshot (optional)<input id="newJobSite" placeholder="Building, room, line or plant"></label><button class="b" onclick="createJob()">Create job</button></div>';
+  html+='<h3>Recent jobs ('+jobs.length+')</h3>';
+  html+=jobs.length?jobs.map(function(j){var u=asset(db,j.unitId);return '<div class="c"><b>'+esc(j.siteSnapshot||u&&u.site||"Unassigned job")+'</b><div class="m">'+esc(j.id)+' · '+esc(j.status)+' · Rev '+esc(j.revision)+'</div><p>'+esc(j.complaint&&j.complaint.reported||"No complaint recorded")+'</p><button class="g" onclick="openJob(\''+esc(j.id)+'\')">Open job</button>'+(activeId===j.id?' <span class="m">Active</span>':"")+'</div>'}).join(""):'<div class="c m">No jobs yet. Create a job to keep the service visit together.</div>';
+ }
+ return html;
+}
+root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,render:render,getJob:job};
+if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobWorkspace;
+})(typeof globalThis!=="undefined"?globalThis:this);
