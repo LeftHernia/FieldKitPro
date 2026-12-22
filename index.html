@@ -882,7 +882,7 @@ function normalizeBackupDatabase(d,okRec){
  var jobIds=Object.create(null),unitIds=Object.create(null);
  next.units.forEach(function(u){unitIds[u.id]=1;});
  (Array.isArray(next.jobs)?next.jobs:[]).forEach(function(j){
-  jobIds[j.id]=1;
+  if(jobIds[j.id])throw new Error("Backup job IDs are duplicated.");jobIds[j.id]=1;
   if(j.unitId!=null&&j.unitId!==""&&(!safeBackupId(j.unitId)||!unitIds[j.unitId]))throw new Error("Backup job references an asset that is missing or invalid.");
   if(j.serviceCallId!=null&&j.serviceCallId!==""&&!safeBackupId(j.serviceCallId))throw new Error("Backup job service-call reference is invalid.");
   if(j.inspectionRefs!==undefined&&(!Array.isArray(j.inspectionRefs)||!j.inspectionRefs.every(function(r){return okRec(r)&&["hvac","equipment"].indexOf(r.kind)>=0&&safeBackupId(r.id);})))throw new Error("Backup job inspection references are invalid.");
