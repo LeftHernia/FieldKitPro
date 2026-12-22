@@ -64,7 +64,7 @@ assert.throws(()=>workspace.addLabor(reportDb,reportJob.id,{technician:"Tech",ho
 reportJob.serviceCallId="call_report";
 reportDb.calls.push({id:"call_report",jobId:reportJob.id,unit:"u1",date:"2026-12-22",complaint:"Cooling failure",findings:"Contactor failed",work:"Replaced contactor",parts:"OEM-123"});
 reportJob.inspectionRefs.push({kind:"hvac",id:"h_report",checklistVersion:"1.0"});
-reportDb.hvacAudits.push({id:"h_report",jobId:reportJob.id,date:"2026-12-22",site:"Kitchen",tech:"Tech R",type:"RTU",checklistVersion:"1.0",items:[{status:"pass"},{status:"attention"}]});
+reportDb.hvacAudits.push({id:"h_report",jobId:reportJob.id,date:"2026-12-22",site:"Kitchen",tech:"Tech R",type:"RTU",checklistVersion:"1.0",items:[{title:"Electrical inspection",status:"pass",evidence:"No overheating"},{title:"Controls",status:"attention",evidence:"Fault requires follow-up"}]});
 reportJob.attachmentRefs.push({id:"att_report",store:"i",key:"jobimg_"+reportJob.id+"_att_report",mediaType:"image/jpeg",purpose:"condition",capturedAt:"2026-12-22T11:00:00.000Z"});
 workspace.transitionJob(reportDb,reportJob.id,"completed","Work verified","2026-12-22T12:00:00.000Z");
 const firstSnapshot=workspace.finalizeReport(reportDb,reportJob.id,"2026-12-22T12:05:00.000Z");
@@ -76,7 +76,8 @@ assert.equal(firstSnapshot.statusHistory.length,1,"final report preserves job st
 assert.equal(firstSnapshot.serviceCall.id,"call_report");
 assert.equal(firstSnapshot.inspections[0].counts.pass,1);
 assert.equal(firstSnapshot.inspections[0].counts.attention,1);
-assert.equal(firstSnapshot.inspections[0].items[0].label,"Inspection item 1");
+assert.equal(firstSnapshot.inspections[0].items[0].label,"Electrical inspection");
+assert.equal(firstSnapshot.inspections[0].items[0].notes,"No overheating");
 assert.equal(firstSnapshot.readings[0].value,"208–240");
 assert.equal(firstSnapshot.parts[0].quantity,2);
 assert.equal(firstSnapshot.labor[0].hours,1.5);
@@ -90,7 +91,8 @@ const reportHtml=workspace.reportHtml(firstSnapshot);
 assert.match(reportHtml,/FieldKit Pro — Service Report/);
 assert.match(reportHtml,/208–240/,"printable report includes electrical nameplate details");
 assert.match(reportHtml,/Job status history/);
-assert.match(reportHtml,/Inspection item 1/,"frozen report includes individual inspection checks");
+assert.match(reportHtml,/Electrical inspection/,"frozen report includes individual inspection checks");
+assert.match(reportHtml,/No overheating/,"frozen report includes technician inspection evidence");
 assert.match(reportHtml,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/,"report text is escaped before printing");
 assert.doesNotMatch(reportHtml,/<script>alert/);
 workspace.startReportCorrection(reportDb,reportJob.id,"Correct diagnosis after review","2026-12-22T12:10:00.000Z");
