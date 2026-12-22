@@ -43,6 +43,7 @@ assert.equal(Schema.validateReferences(linked),linked,"valid reciprocal job link
 assert.throws(()=>Schema.validateReferences({units:[],jobs:[],calls:[{id:"c1",jobId:"missing"}]}),/missing job/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1",serviceCallId:"c2"}],calls:[],hvacAudits:[],equipmentAudits:[]}),/service-call reference/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",unit:"u2",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/asset mismatch/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/missing its asset/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/Service-call job link is not reciprocal/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[],hvacAudits:[{id:"h1",unitId:"u1",jobId:"j1"}],equipmentAudits:[]}),/Inspection job link is not reciprocal/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:null}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/before an asset is selected/);
