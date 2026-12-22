@@ -125,8 +125,13 @@
   }finally{if(input)input.value=""}
  }
  function viewAttachment(key){
-  try{var job=findJob(root.DB,root.FK_SELECTED_JOB_ID),ref=(job.attachmentRefs||[]).filter(function(x){return x&&x.key===key})[0];if(!ref)throw new Error("Photo reference not found on this job.");if(!root.FKJobPhotoStore)throw new Error("Local photo storage is unavailable.");root.FKJobPhotoStore.get(ref.key).then(function(data){if(!data){if(root.alert)root.alert("The stored photo is missing. Restore it from a verified backup.");return}var win=root.open(data,"_blank","noopener");if(!win&&root.alert)root.alert("The browser blocked the photo window. Allow pop-ups and retry.")}).catch(function(e){if(root.alert)root.alert("Could not open photo: "+e.message)})}
-  catch(e){if(root.alert)root.alert(e.message)}
+  try{
+   var job=findJob(root.DB,root.FK_SELECTED_JOB_ID),ref=(job.attachmentRefs||[]).filter(function(x){return x&&x.key===key})[0];
+   if(!ref)throw new Error("Photo reference not found on this job.");
+   if(!root.FKJobPhotoStore)throw new Error("Local photo storage is unavailable.");
+   var win=root.open("about:blank","_blank");if(!win){if(root.alert)root.alert("The browser blocked the photo window. Allow pop-ups and retry.");return}
+   root.FKJobPhotoStore.get(ref.key).then(function(data){if(!data){win.close();if(root.alert)root.alert("The stored photo is missing. Restore it from a verified backup.");return}win.location.href=data}).catch(function(e){win.close();if(root.alert)root.alert("Could not open photo: "+e.message)});
+  }catch(e){if(root.alert)root.alert(e.message)}
  }
  root.fkJobAttach=attachFromInput;root.fkJobViewAttachment=viewAttachment;
  function openJob(id){var job=findJob(root.DB,id);root.FK_SELECTED_JOB_ID=job.id;if(root.FieldKitJobSchema){if(job.status==="completed"||job.status==="cancelled")root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(root.DB,job.id)}root.tab="work";root.view()}
