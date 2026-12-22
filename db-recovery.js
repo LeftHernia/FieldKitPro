@@ -6,7 +6,7 @@
 "use strict";
 var COLLECTIONS=["units","calls","hvacAudits","equipmentAudits","jobs"];
 function parse(raw){
- if(raw==null||raw==="")return{ok:true,value:{units:[],calls:[],hvacAudits:[],equipmentAudits:[]},raw:null,error:""};
+ if(raw==null)return{ok:true,value:{units:[],calls:[],hvacAudits:[],equipmentAudits:[]},raw:null,error:""};
  if(typeof raw!=="string")return{ok:false,value:null,raw:null,error:"Stored database is not text."};
  var value;
  try{value=JSON.parse(raw)}catch(e){return{ok:false,value:null,raw:raw,error:"Stored database JSON is invalid: "+(e&&e.message||"parse error")}}
