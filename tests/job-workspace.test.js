@@ -23,7 +23,7 @@ assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:16:00.000Z",""),/linke
 db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
 db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"missing"}];
 assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:17:00.000Z",""),/linked inspection is missing/);
-db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"}];
+db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"},{kind:"equipment",id:"audit_2"}];
 assert.equal(W.getServiceCall(db,"call_1").complaint,"Warm room");
 assert.equal(W.getInspection(db,"hvac","audit_1").equipmentLabel,"Split system");
 assert.equal(W.getInspection(db,"equipment","audit_2").equipmentLabel,"Electric fryer");
