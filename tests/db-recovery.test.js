@@ -7,6 +7,8 @@ const app=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const legacy=Recovery.parse(JSON.stringify({units:[{id:"u1"}],calls:[],futureCollection:[{keep:true}]}));
 assert.equal(legacy.ok,true);assert.equal(legacy.value.units.length,1);assert.equal(legacy.value.futureCollection[0].keep,true);
 const empty=Recovery.parse(null);assert.equal(empty.ok,true);assert.deepEqual(empty.value.units,[]);
+assert.equal(Recovery.parse("").ok,false,"an empty stored string is treated as corruption, not as a new database");
+assert.equal(Recovery.parse("").raw,"");
 const malformed="{\"units\":[";
 const broken=Recovery.parse(malformed);assert.equal(broken.ok,false);assert.equal(broken.raw,malformed);assert.match(broken.error,/invalid/);
 assert.equal(Recovery.parse("[]").ok,false,"array root is rejected rather than replaced with an empty database");
