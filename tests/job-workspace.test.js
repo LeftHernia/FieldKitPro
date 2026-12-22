@@ -15,7 +15,7 @@ assert.deepEqual(draft.statusHistory,[]);
 assert.throws(()=>workspace.transitionJob(db,draft.id,"in_progress","Start service"),/registered asset/);
 workspace.updateJob(db,draft.id,{unitId:"u1"},"2026-12-22T10:01:00.000Z");
 assert.equal(draft.unitId,"u1");
-assert.deepEqual(draft.assetSnapshot,{brand:"Copeland",model:"ZB45",serial:"S-1",equipmentType:"Walk-in cooler"});
+assert.equal(draft.assetSnapshot.brand,"Copeland");assert.equal(draft.assetSnapshot.model,"ZB45");assert.equal(draft.assetSnapshot.serial,"S-1");assert.equal(draft.assetSnapshot.equipmentType,"Walk-in cooler");assert.equal(draft.assetSnapshot.unitId,"u1");
 assert.equal(draft.revision,2);
 workspace.transitionJob(db,draft.id,"in_progress","Asset confirmed","2026-12-22T10:02:00.000Z");
 assert.equal(draft.status,"in_progress");
