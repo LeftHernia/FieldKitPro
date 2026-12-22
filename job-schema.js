@@ -32,7 +32,21 @@ function validateReferences(database){
  });
  return database;
 }
-var api={VERSION:VERSION,migrateDatabase:migrateDatabase,validateReferences:validateReferences};
+function validateAttachments(database,photos){
+ var photoKeys=Object.create(null);(photos||[]).forEach(function(p){if(p&&typeof p.key==="string")photoKeys[p.key]=1});
+ (database.jobs||[]).forEach(function(j){
+  if(j.attachmentRefs!==undefined&&!Array.isArray(j.attachmentRefs))throw new Error("Job attachment references are invalid: "+j.id);
+  var seen=Object.create(null);
+  (j.attachmentRefs||[]).forEach(function(ref){
+   if(!isRecord(ref)||typeof ref.id!=="string"||!ref.id||ref.store!=="i"||typeof ref.key!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(ref.key)||!["image/jpeg","image/png","image/webp"].includes(ref.mediaType)||!["nameplate","condition","reading","repair","other"].includes(ref.purpose))throw new Error("Job attachment reference is invalid: "+j.id);
+   if(seen[ref.id]||seen[ref.key])throw new Error("Duplicate job attachment reference: "+j.id);
+   seen[ref.id]=1;seen[ref.key]=1;
+   if(!photoKeys[ref.key])throw new Error("Job attachment photo is missing from the backup: "+ref.key);
+  });
+ });
+ return database;
+}
+var api={VERSION:VERSION,migrateDatabase:migrateDatabase,validateReferences:validateReferences,validateAttachments:validateAttachments};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.FieldKitJobSchema=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
