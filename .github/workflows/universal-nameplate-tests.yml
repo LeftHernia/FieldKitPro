@@ -49,6 +49,8 @@ jobs:
         run: node tests/job-workspace.test.js
       - name: Job attachment tests
         run: node tests/job-attachments.test.js
+      - name: Job attachment tests
+        run: node tests/job-attachments.test.js
       - name: Job workspace integration tests
         run: node tests/job-workspace-integration.test.js
       - name: Compile inline app scripts
@@ -69,6 +71,8 @@ jobs:
         run: node --check job-records.js
       - name: Compile job workspace module
         run: node --check job-workspace.js
+      - name: Compile job attachment helper
+        run: node --check job-attachments.js
       - name: Compile job attachment helper
         run: node --check job-attachments.js
       - name: Compile HVAC Audit module
