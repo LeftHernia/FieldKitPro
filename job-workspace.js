@@ -104,7 +104,7 @@
   var job=findJob(db,id),report=job.report;if(!report||!report.snapshot)throw new Error("There is no finalized report to correct.");
   var why=String(reason||"").trim();if(!why)throw new Error("Enter a correction reason before starting a new report revision.");
   var at=now||new Date().toISOString();report.history=Array.isArray(report.history)?report.history:[];
-  report.history.push({reportRevision:report.revision,finalizedAt:report.generatedAt,supersededAt:at,reason:why,snapshot:clone(report.snapshot)});
+  report.history.push({reportRevision:report.revision,finalizedAt:report.generatedAt,supersededAt:at,reason:why,snapshot:freezeDeep(clone(report.snapshot))});
   report.snapshot=null;report.correctionReason=why;report.status="correction_in_progress";job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return job;
  }
  function freezeDeep(value){
