@@ -80,3 +80,8 @@ Automated tests and mock fixtures do not prove OEM compliance, actual recognitio
 ## Safety and privacy boundaries
 
 OCR and AI values are assistive only. Verify critical electrical, refrigerant, pressure, gas, steam, chemical, sanitation and process values against the physical nameplate, exact OEM documentation and approved site procedures. Generic audit checklists are not OEM-issued or OEM-approved. Qualified human review is mandatory. Do not submit site-sensitive information or equipment photos unless authorised.
+
+
+## Isolated integration validation
+
+The combined HEIC runtime and nameplate normalization branch is validated through the `fix/**` regression workflow path. This branch is not a production deployment.
