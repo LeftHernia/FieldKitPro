@@ -72,6 +72,7 @@ function addTextItem(db,id,collection,value,entryId,now){
 function finalizeReport(db,id,now,reason){
  var old=job(db,id);if(!old)throw new Error("Job not found.");
  if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Reopen the job before finalizing a report.");
+ if(old.status==="draft")throw new Error("Start the job before finalizing the customer report.");
  if(!old.unitId)throw new Error("Link the job to its asset before finalizing the report.");
  if(!(old.complaint&&String(old.complaint.reported||"").trim()))throw new Error("Record the customer-reported complaint before finalizing the report.");
  if(!(String(old.diagnosis||"").trim()||String(old.workPerformed||"").trim()))throw new Error("Record the diagnosis or work performed before finalizing the report.");
