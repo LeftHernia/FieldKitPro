@@ -39,5 +39,5 @@ assert.match(html,/reportimg_/,"older backups preserve current report attachment
 
 assert.match(html,/\(safeBackupImage\(u\.img\)&&u\.img\?/,"untrusted images are not rendered");
 assert.match(html,/DB=imported;/,"import retains all validated database collections");
-assert.match(html,/version:46,exportedAt/,"backup format version is updated to the integrated build");
+assert.match(html,/version:47,exportedAt/,"backup format version is updated to the integrated build");
 console.log("Backup import safety tests passed: IDs, image URLs, audit/future collection preservation and render guard.");
