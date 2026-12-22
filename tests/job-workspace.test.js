@@ -160,6 +160,18 @@ assert.match(html,/FieldKitJobWorkspace\.render\(DB\)/);
 const sw=fs.readFileSync("sw.js","utf8");
 assert.match(sw,/"job-workspace\.js"/,"job workspace is part of the offline core shell");
 console.log("Technician workspace tests passed: draft/start lifecycle, asset snapshots, validation, revision history, closed-job protection, escaping and offline integration.");
+global.DB=reportDb;global.FK_SELECTED_JOB_ID=reportJob.id;global.save=()=>true;global.view=()=>{};
+let printedReport="";
+global.open=()=>({document:{open(){},write(html){printedReport=html},close(){}}});
+assert.equal(global.fkJobViewReport(),true,"finalized report can be opened for printing");
+assert.match(printedReport,/FieldKit Pro — Service Report/);
+form.fkJobCorrectionReason={value:"Corrected a report detail"};
+assert.equal(global.fkJobStartCorrection(),true,"UI starts a corrected report revision");
+assert.equal(reportJob.report.snapshot,null);
+assert.equal(global.fkJobFinalizeReport(),true,"UI finalizes the corrected report revision");
+assert.equal(reportJob.report.revision,3);
+assert.ok(reportJob.report.snapshot);
+
 
 (async()=>{
  const photoStore=new Map();
