@@ -9,6 +9,7 @@ function linkRecord(db,record,kind,jobId,now){
  var job=findJob(db,jobId);
  if(!job)throw new Error("The active job no longer exists. Select the job again.");
  if(["serviceCall","hvac","equipment"].indexOf(kind)<0)throw new Error("Unsupported job record type.");
+ if(typeof record.id!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(record.id))throw new Error("The linked record has an invalid identifier.");
  if(["completed","cancelled"].indexOf(job.status)>=0)throw new Error("This job is closed and cannot accept new records.");
  var unitId=record.unitId!=null?record.unitId:record.unit;
  if(!job.unitId)throw new Error("Link the draft job to its asset before saving service records.");
