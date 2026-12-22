@@ -162,6 +162,7 @@ function render(db,selectedId,activeId,esc){
   if(selected.serviceCallId)html+='<p class="m">Service call: '+esc(selected.serviceCallId)+' <button class="g" onclick="viewJobServiceCall()">View saved call</button></p>';
   else html+='<p class="m">No service call linked.</p>';
   html+=(selected.inspectionRefs||[]).map(function(ref){return '<p class="m">'+esc(ref.kind)+' inspection: '+esc(ref.id)+' <button class="g" onclick="viewJobInspection(\''+esc(ref.kind)+'\',\''+esc(ref.id)+'\')">View saved inspection</button></p>'}).join("");
+  html+="</div>";
  }else{
   html+='<div class="c"><h3>Start a job</h3><label class="m">Registered asset (optional for a draft)<select id="newJobAsset"><option value="">No asset selected yet</option>'+(db.units||[]).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.site||u.name||u.id)+'</option>'}).join("")+'</select></label><label class="m">Customer-reported complaint<input id="newJobComplaint" placeholder="What was reported?"></label><label class="m">Site / location snapshot (optional)<input id="newJobSite" placeholder="Building, room, line or plant"></label><button class="b" onclick="createJob()">Create job</button></div>';
   html+='<h3>Recent jobs ('+jobs.length+')</h3>';
