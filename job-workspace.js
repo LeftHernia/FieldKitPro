@@ -42,6 +42,29 @@ function setStatus(db,id,status,reason,now,reopen){
  next.statusHistory.push({from:old.status,to:status,at:now,reason:String(reason||"Status changed").trim()});
  db.jobs[db.jobs.indexOf(old)]=next;return next;
 }
+function appendEntry(db,id,collection,entry,now){
+ var old=job(db,id);if(!old)throw new Error("Job not found.");if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Closed jobs are read-only. Reopen the job before editing.");
+ var next=JSON.parse(JSON.stringify(old));next[collection]=Array.isArray(next[collection])?next[collection]:[];next[collection].push(entry);next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;db.jobs[db.jobs.indexOf(old)]=next;return next;
+}
+function addReading(db,id,input,entryId,now){
+ input=input||{};var point=String(input.point||"").trim(),value=String(input.value==null?"":input.value).trim(),unit=String(input.unit||"").trim();
+ if(!point||!value||!unit)throw new Error("Enter the reading point, value and unit.");
+ return appendEntry(db,id,"readings",{id:entryId,point:point,value:value,unit:unit,capturedAt:now,source:"manual",verified:!!input.verified},now);
+}
+function addPart(db,id,input,entryId,now){
+ input=input||{};var description=String(input.description||"").trim();if(!description)throw new Error("Enter the part description.");
+ return appendEntry(db,id,"parts",{id:entryId,description:description,partNumber:String(input.partNumber||"").trim(),quantity:String(input.quantity||"").trim(),unit:String(input.unit||"").trim(),notes:String(input.notes||"").trim(),addedAt:now},now);
+}
+function addLabor(db,id,input,entryId,now){
+ input=input||{};var task=String(input.task||"").trim(),hours=input.hours==null||input.hours===""?null:Number(input.hours);
+ if(!task)throw new Error("Enter the labor task.");if(hours!==null&&(!Number.isFinite(hours)||hours<0))throw new Error("Labor hours must be a non-negative number.");
+ return appendEntry(db,id,"labor",{id:entryId,technician:String(input.technician||"").trim(),task:task,hours:hours,recordedAt:now},now);
+}
+function addTextItem(db,id,collection,value,entryId,now){
+ if(["operatingRestrictions","followUp"].indexOf(collection)<0)throw new Error("Unsupported job note type.");
+ var text=String(value||"").trim();if(!text)throw new Error("Enter a note before saving.");
+ return appendEntry(db,id,collection,{id:entryId,text:text,createdAt:now},now);
+}
 function render(db,selectedId,activeId,esc){
  esc=esc||function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  var jobs=(db.jobs||[]).slice().sort(function(a,b){return String(b.updatedAt||"").localeCompare(String(a.updatedAt||""))});
@@ -72,6 +95,6 @@ function render(db,selectedId,activeId,esc){
  }
  return html;
 }
-root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,render:render,getJob:job};
+root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,addReading:addReading,addPart:addPart,addLabor:addLabor,addTextItem:addTextItem,render:render,getJob:job};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobWorkspace;
 })(typeof globalThis!=="undefined"?globalThis:this);
