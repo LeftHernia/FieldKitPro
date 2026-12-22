@@ -52,6 +52,10 @@ async function fakeFetch(input) {
   if (url.endsWith("/ocr/dict.txt") && calls.filter(x => x.endsWith("/ocr/dict.txt")).length <= 2) {
     throw new TypeError("simulated transient network failure");
   }
+  if (url.indexOf("cdn.jsdelivr.net/npm/libheif-js@1.23.7/") === 0) {
+    const codecStub = "/* pinned libheif runtime fixture */ function HeifDecoder(){} function heif_get_version(){return '1.23.7';} " + "x".repeat(1200);
+    return new Response(codecStub, { status: 200, headers: { "Content-Length": String(codecStub.length), "Content-Type": "application/javascript" } });
+  }
   return new Response("asset:" + url, { status: 200, headers: { "Content-Length": "10" } });
 }
 const self = {
