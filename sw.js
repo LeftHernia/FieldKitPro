@@ -31,7 +31,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v46-report-queue-idb",
+    appBuild: "v47-job-record-links",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
