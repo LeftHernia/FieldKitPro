@@ -47,6 +47,8 @@ jobs:
         run: node tests/job-records.test.js
       - name: Job workspace model tests
         run: node tests/job-workspace.test.js
+      - name: Job workspace integration tests
+        run: node tests/job-workspace-integration.test.js
       - name: Job record-link integration tests
         run: node tests/job-record-links-integration.test.js
       - name: Backup import safety tests
