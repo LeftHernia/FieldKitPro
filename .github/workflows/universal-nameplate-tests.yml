@@ -49,6 +49,8 @@ jobs:
         run: node tests/job-photo-store.test.js
       - name: Technician job workspace tests
         run: node tests/job-workspace.test.js
+      - name: End-to-end job workflow integration tests
+        run: node tests/job-workflow-integration.test.js
       - name: Backup import safety tests
         run: node tests/backup-import-safety.test.js
       - name: Report queue IndexedDB tests
