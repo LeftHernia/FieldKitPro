@@ -53,5 +53,5 @@ assert.throws(()=>Schema.validateAttachments(withAttachment,[]),/photo is missin
 assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"bad key",mediaType:"image/jpeg",purpose:"other",capturedAt:"now",fileName:"evidence.jpg",sizeBytes:100}]}]},[]),/reference is invalid/);
 assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",report:"invalid"}]},[]),/report data is invalid/);
 assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",report:{snapshot:"invalid"}}]},[]),/report snapshot is invalid/);
-assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"jobimg_j1_a1",mediaType:"image/jpeg",purpose:"other",capturedAt:"now",fileName:"bad\\nname.jpg",sizeBytes:1}]}]},[{key:"jobimg_j1_a1"}]),/reference is invalid/);
+assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"jobimg_j1_a1",mediaType:"image/jpeg",purpose:"other",capturedAt:"now",fileName:"bad\nname.jpg",sizeBytes:1}]}]},[{key:"jobimg_j1_a1"}]),/reference is invalid/);
 console.log("Job schema migration tests passed: additive legacy upgrade, idempotence, existing job preservation and invalid-shape rejection.");
