@@ -16,7 +16,6 @@ on:
       - "equipment-audit.js"
       - "ai-review.js"
       - "db-recovery.js"
-      - "db-recovery.js"
       - "report-queue.js"
       - "tests/**"
       - "docs/**"
@@ -32,10 +31,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Local database recovery tests
-        run: node tests/db-recovery.test.js
-      - name: Compile database recovery helper
-        run: node --check db-recovery.js
       - name: Local database recovery tests
         run: node tests/db-recovery.test.js
       - name: Compile database recovery helper
