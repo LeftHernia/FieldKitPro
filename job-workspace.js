@@ -21,12 +21,13 @@
   var unit=unitId?findUnit(db,unitId):null;
   if(unitId&&!unit)throw new Error("Selected asset does not exist");
   var at=now||new Date().toISOString(),id="job_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),status=unit?"in_progress":"draft";
-  var job={id:id,schemaVersion:1,status:status,createdAt:at,updatedAt:at,revision:1,unitId:unit?String(unit.id):null,siteSnapshot:site,assetSnapshot:snapshotUnit(unit),technician:technician,complaint:{reported:complaint,reportedAt:at,source:"customer"},initialCondition:String(input.initialCondition||"").trim(),readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:status==="in_progress"?[{from:"draft",to:"in_progress",at:at,reason:"Job created with a registered asset"}]:[],report:{generatedAt:null,snapshot:null},sync:{state:"local_only",idempotencyKey:id}};
+  var job={id:id,schemaVersion:1,status:status,createdAt:at,updatedAt:at,revision:1,unitId:unit?String(unit.id):null,siteSnapshot:site,assetSnapshot:snapshotUnit(unit),technician:technician,complaint:{reported:complaint,reportedAt:at,source:"customer"},initialCondition:String(input.initialCondition||"").trim(),readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:status==="in_progress"?[{from:"draft",to:"in_progress",at:at,reason:"Job created with a registered asset"}]:[],report:{generatedAt:null,snapshot:null,revision:0,history:[],correctionReason:null},sync:{state:"local_only",idempotencyKey:id}};
   db.jobs.unshift(job);return job;
  }
  function updateJob(db,id,input,now){
-  input=input||{};var job=findJob(db,id);
-  if(job.status==="completed"||job.status==="cancelled")throw new Error("Closed jobs are read-only; explicitly reopen the job first");
+  input=input||{};var job=findJob(db,id),correctionOpen=job.report&&job.report.correctionReason&&!job.report.snapshot;
+  if(job.report&&job.report.snapshot)throw new Error("Finalized reports are immutable; start a corrected report revision first");
+  if((job.status==="completed"||job.status==="cancelled")&&!correctionOpen)throw new Error("Closed jobs are read-only; explicitly reopen the job first");
   var site=String(input.siteSnapshot==null?job.siteSnapshot:input.siteSnapshot).trim(),technician=String(input.technician==null?job.technician:input.technician).trim(),complaint=String(input.complaint==null?(job.complaint&&job.complaint.reported):input.complaint).trim();
   if(!site)throw new Error("Site location is required");
   if(!technician)throw new Error("Technician name is required");
@@ -35,7 +36,7 @@
   var unitId=input.unitId===undefined?job.unitId:String(input.unitId||"")||null,unit=unitId?findUnit(db,unitId):null;
   if(unitId&&!unit)throw new Error("Selected asset does not exist");
   if(String(unitId||"")!==String(job.unitId||"")&&(job.serviceCallId||(Array.isArray(job.inspectionRefs)&&job.inspectionRefs.length)))throw new Error("Asset cannot be changed after a service call or inspection is linked");
-  job.siteSnapshot=site;job.technician=technician;job.complaint=Object.assign({},job.complaint||{},{reported:complaint});job.initialCondition=String(input.initialCondition==null?job.initialCondition:input.initialCondition).trim();
+  job.siteSnapshot=site;job.technician=technician;job.complaint=Object.assign({},job.complaint||{},{reported:complaint});job.initialCondition=String(input.initialCondition==null?job.initialCondition:input.initialCondition).trim();job.diagnosis=String(input.diagnosis==null?job.diagnosis:input.diagnosis).trim();job.workPerformed=String(input.workPerformed==null?job.workPerformed:input.workPerformed).trim();job.operatingRestrictions=normalizeLines(input.operatingRestrictions==null?job.operatingRestrictions:input.operatingRestrictions);job.followUp=normalizeLines(input.followUp==null?job.followUp:input.followUp);
   if(String(unitId||"")!==String(job.unitId||"")){job.unitId=unit?String(unit.id):null;job.assetSnapshot=snapshotUnit(unit)}
   job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return job;
  }
@@ -48,6 +49,35 @@
   if(target!=="draft"&&!job.unitId)throw new Error("Select a registered asset before starting or advancing this job");
   if(!why)throw new Error("A reason is required for the status change");
   var at=now||new Date().toISOString();job.statusHistory=Array.isArray(job.statusHistory)?job.statusHistory:[];job.statusHistory.push({from:job.status,to:target,at:at,reason:why});job.status=target;job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return job;
+ }
+ function normalizeLines(value){
+  var values=Array.isArray(value)?value:String(value||"").split(/\\r?\\n/);
+  return values.map(function(x){return String(x||"").trim()}).filter(Boolean).slice(0,100);
+ }
+ function canEditJob(job){return job.status!=="completed"&&job.status!=="cancelled"||!!(job.report&&job.report.correctionReason&&!job.report.snapshot)}
+ function addReading(db,id,input,now){
+  var job=findJob(db,id),point=String(input&&input.point||"").trim(),value=String(input&&input.value==null?"":input.value).trim(),unit=String(input&&input.unit||"").trim();
+  if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
+  if(!point||!value||!unit)throw new Error("Reading point, value and unit are required.");
+  job.readings=Array.isArray(job.readings)?job.readings:[];
+  var reading={id:"reading_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),point:point,value:value,unit:unit,capturedAt:now||new Date().toISOString(),source:"manual",verified:true};
+  job.readings.push(reading);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return reading;
+ }
+ function addPart(db,id,input,now){
+  var job=findJob(db,id),description=String(input&&input.description||"").trim(),quantity=Number(input&&input.quantity),unit=String(input&&input.unit||"").trim();
+  if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
+  if(!description||!Number.isFinite(quantity)||quantity<=0||!unit)throw new Error("Part description, positive quantity and unit are required.");
+  job.parts=Array.isArray(job.parts)?job.parts:[];
+  var part={id:"part_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),description:description,quantity:quantity,unit:unit,partNumber:String(input.partNumber||"").trim()};
+  job.parts.push(part);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return part;
+ }
+ function addLabor(db,id,input,now){
+  var job=findJob(db,id),technician=String(input&&input.technician||"").trim(),hours=Number(input&&input.hours),description=String(input&&input.description||"").trim();
+  if(!canEditJob(job)||job.report&&job.report.snapshot)throw new Error("This job is read-only until a corrected report revision is started.");
+  if(!technician||!Number.isFinite(hours)||hours<=0||!description)throw new Error("Technician, positive labor hours and work description are required.");
+  job.labor=Array.isArray(job.labor)?job.labor:[];
+  var labor={id:"labor_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),technician:technician,hours:hours,description:description};
+  job.labor.push(labor);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return labor;
  }
  function addAttachment(db,id,ref,now){
   var job=findJob(db,id),allowed=["nameplate","condition","reading","repair","other"];
