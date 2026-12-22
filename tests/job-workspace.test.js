@@ -104,7 +104,7 @@ console.log("Technician workspace tests passed: draft/start lifecycle, asset sna
  const storedKey=global.DB.jobs[0].attachmentRefs[0].key;
  assert.equal(await photoStore.get(storedKey),"data:image/jpeg;base64,QUJD");
  let opened="";
- global.open=url=>{opened=url;return{}};
+ global.open=url=>{opened=url;return{location:{set href(value){opened=value}},close:()=>{}}};
  global.fkJobViewAttachment(storedKey);
  await new Promise(resolve=>setTimeout(resolve,0));
  assert.equal(opened,"data:image/jpeg;base64,QUJD","only a photo referenced by the selected job can be opened");
