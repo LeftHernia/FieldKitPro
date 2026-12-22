@@ -12,8 +12,8 @@ const broken=Recovery.parse(malformed);assert.equal(broken.ok,false);assert.equa
 assert.equal(Recovery.parse("[]").ok,false,"array root is rejected rather than replaced with an empty database");
 assert.equal(Recovery.parse(JSON.stringify({units:{bad:true},calls:[]})).ok,false,"malformed known collection is rejected");
 assert.equal(Recovery.parse(JSON.stringify({units:[],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]})).ok,true);
-assert.match(app,/if\\(DB_LOAD_ERROR&&!allowRecovery\\)/,"normal writes are blocked while local data is unreadable");
+assert.match(app,/if\(DB_LOAD_ERROR&&!allowRecovery\)/,"normal writes are blocked while local data is unreadable");
 assert.match(app,/Download raw recovery copy/,"the UI offers the original raw database for recovery");
-assert.match(app,/save\\(true\\)/,"a validated user-selected backup can recover the local database");
+assert.match(app,/save\(true\)/,"a validated user-selected backup can recover the local database");
 assert.match(app,/prevRawRecovery/,"failed recovery import restores the original unreadable database when available");
 console.log("Database recovery tests passed: legacy and future collections preserved; malformed JSON, root and collections rejected with raw source retained; normal writes blocked; explicit backup recovery and rollback guarded.");
