@@ -129,7 +129,7 @@ function render(db,selectedId,activeId,esc){
  if(selected){
   var locked=["completed","cancelled"].indexOf(selected.status)>=0;
   var opts='<option value="">Select registered asset</option>'+(db.units||[]).map(function(u){return '<option value="'+esc(u.id)+'"'+(String(u.id)===String(selected.unitId)?" selected":"")+'>'+esc(u.site||u.name||u.id)+'</option>'}).join("");
-  html+='<div class="c"><button class="g" onclick="closeJob()">← All jobs</button><h3>'+esc(selected.siteSnapshot||"Unassigned job")+'</h3><p class="m">'+arg(selected.id)+' · Revision '+esc(selected.revision)+' · '+esc(selected.status)+'</p>';
+  html+='<div class="c"><button class="g" onclick="closeJob()">← All jobs</button><h3>'+esc(selected.siteSnapshot||"Unassigned job")+'</h3><p class="m">'+esc(selected.id)+' · Revision '+esc(selected.revision)+' · '+esc(selected.status)+'</p>';
   html+='<label class="m">Asset<select id="jobAsset" '+(locked||selected.unitId?"disabled":"")+'>'+opts+'</select></label>';
   if(!selected.unitId&&!locked)html+='<button class="g" onclick="linkJobAsset(\''+arg(selected.id)+'\')">Link asset</button>';
   html+='<label class="m">Site / location snapshot<input id="jobSite" value="'+esc(selected.siteSnapshot||"")+'" '+(locked?"disabled":"")+'></label>';
