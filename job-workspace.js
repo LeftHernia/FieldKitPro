@@ -81,9 +81,9 @@
   job.labor.push(labor);job.updatedAt=now||new Date().toISOString();job.revision=(Number(job.revision)||0)+1;return labor;
  }
  function clone(value){return value==null?value:JSON.parse(JSON.stringify(value))}
- function auditReportSnapshot(db,ref){
+ function auditReportSnapshot(db,ref,jobId){
   var list=ref.kind==="hvac"?db.hvacAudits:db.equipmentAudits,audit=(Array.isArray(list)?list:[]).filter(function(x){return x&&String(x.id)===String(ref.id)})[0];
-  if(!audit||audit.jobId!==ref.jobId&&audit.jobId!==undefined)throw new Error("A linked inspection is missing or inconsistent; report finalization is blocked.");
+  if(!audit||audit.jobId!==jobId)throw new Error("A linked inspection is missing or inconsistent; report finalization is blocked.");
   var items=Array.isArray(audit.items)?audit.items:(Array.isArray(audit.tasks)?audit.tasks:[]),counts={pass:0,attention:0,na:0,notChecked:0};
   items.forEach(function(item){var status=String(item.status||item.result||"").toLowerCase();if(["pass","passed","ok"].indexOf(status)>=0)counts.pass++;else if(["attention","fail","failed","defect"].indexOf(status)>=0)counts.attention++;else if(["na","n/a","not_applicable"].indexOf(status)>=0)counts.na++;else counts.notChecked++});
   return{kind:ref.kind,id:String(audit.id),date:audit.date||audit.createdAt||"",site:audit.site||audit.siteLocation||"",technician:audit.tech||audit.technician||"",equipment:audit.type||audit.equipmentType||audit.family||"",checklistVersion:audit.checklistVersion||"",itemCount:items.length,counts:counts};
@@ -93,12 +93,12 @@
   if(job.report&&job.report.snapshot)throw new Error("This report is already finalized; start a corrected report revision first.");
   var report=job.report&&isRecord(job.report)?job.report:{generatedAt:null,snapshot:null,revision:0,history:[],correctionReason:null};
   var call=null;if(job.serviceCallId){call=(db.calls||[]).filter(function(x){return x&&String(x.id)===String(job.serviceCallId)&&x.jobId===job.id})[0]||null;if(!call)throw new Error("The linked service call is missing or inconsistent; report finalization is blocked.")}
-  var refs=Array.isArray(job.inspectionRefs)?job.inspectionRefs:[],inspections=refs.map(function(ref){return auditReportSnapshot(db,ref)});
+  var refs=Array.isArray(job.inspectionRefs)?job.inspectionRefs:[],inspections=refs.map(function(ref){return auditReportSnapshot(db,ref,job.id)});
   var readings=Array.isArray(job.readings)?job.readings:[],parts=Array.isArray(job.parts)?job.parts:[],labor=Array.isArray(job.labor)?job.labor:[];
   if(!call&&!inspections.length&&!readings.length&&!String(job.diagnosis||"").trim()&&!String(job.workPerformed||"").trim())throw new Error("Add a service call, inspection, reading, diagnosis or work record before finalizing.");
   var at=now||new Date().toISOString(),revision=(Number(report.revision)||0)+1;
   var snapshot={format:"FieldKitProServiceReport",jobId:String(job.id),reportRevision:revision,generatedAt:at,jobRevision:Number(job.revision)||1,status:job.status,siteSnapshot:job.siteSnapshot,technician:job.technician,unitId:job.unitId,assetSnapshot:clone(job.assetSnapshot),complaint:clone(job.complaint),initialCondition:job.initialCondition||"",readings:clone(readings),diagnosis:job.diagnosis||"",workPerformed:job.workPerformed||"",parts:clone(parts),labor:clone(labor),operatingRestrictions:clone(job.operatingRestrictions||[]),followUp:clone(job.followUp||[]),serviceCall:clone(call),inspections:inspections,attachments:clone(job.attachmentRefs||[]),correctionReason:report.correctionReason||""};
-  report.generatedAt=at;report.revision=revision;report.history=Array.isArray(report.history)?report.history:[];report.snapshot=clone(snapshot);report.correctionReason=null;report.status="finalized";job.report=report;job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return report.snapshot;
+  report.generatedAt=at;report.revision=revision;report.history=Array.isArray(report.history)?report.history:[];report.snapshot=freezeDeep(clone(snapshot));report.correctionReason=null;report.status="finalized";job.report=report;job.updatedAt=at;job.revision=(Number(job.revision)||0)+1;return report.snapshot;
  }
  function startReportCorrection(db,id,reason,now){
   var job=findJob(db,id),report=job.report;if(!report||!report.snapshot)throw new Error("There is no finalized report to correct.");
@@ -135,7 +135,8 @@
  function render(db){
   db=db||{};var list=jobs(db),selectedId=root.FK_SELECTED_JOB_ID||"",selected=null;
   if(selectedId)selected=list.filter(function(j){return j&&String(j.id)===String(selectedId)})[0]||null;
-  if(selected&&root.FieldKitJobSchema){if(selected.status==="completed"||selected.status==="cancelled")root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(db,selected.id)}
+  if(selected&&selected.report&&selected.report.snapshot)freezeDeep(selected.report.snapshot);
+  if(selected&&root.FieldKitJobSchema){var correctionOpen=selected.report&&selected.report.correctionReason&&!selected.report.snapshot;if((selected.status==="completed"||selected.status==="cancelled")&&!correctionOpen)root.FieldKitJobSchema.clearActiveJob();else root.FieldKitJobSchema.setActiveJob(db,selected.id)}
   var unitOptions='<option value="">No registered asset yet (draft)</option>'+(Array.isArray(db.units)?db.units:[]).map(function(u){return'<option value="'+esc(u.id)+'">'+esc(u.site||u.name||u.id)+' · '+esc(u.type||"asset")+'</option>'}).join("");
   var html='<h2>Technician Work</h2><p class="m">One job record keeps the service visit, asset identity, complaint and linked inspections together. All records are saved locally on this device.</p>';
   html+='<div class="c"><h3>Start a service job</h3><div class="fg2"><label class="m">Site / location<input id="fkJobSite" placeholder="Building, floor, room, line or roof"></label><label class="m">Registered asset<select id="fkJobUnit">'+unitOptions+'</select></label><label class="m">Technician<input id="fkJobTech" placeholder="Technician name"></label></div><label class="m">Customer-reported complaint<textarea id="fkJobComplaint" placeholder="Record the reported symptom in the customer’s words where possible."></textarea></label><label class="m">Initial condition / observations<textarea id="fkJobInitial" placeholder="Record the condition observed before work begins."></textarea></label><button class="b" onclick="fkJobCreate()">Create job</button><p class="m">A job without a registered asset is saved as a draft. Select an existing asset before starting service or linking an inspection.</p></div>';
