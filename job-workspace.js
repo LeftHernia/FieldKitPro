@@ -69,6 +69,24 @@ function addTextItem(db,id,collection,value,entryId,now){
  var text=String(value||"").trim();if(!text)throw new Error("Enter a note before saving.");
  return appendEntry(db,id,collection,{id:entryId,text:text,createdAt:now},now);
 }
+function getServiceCall(db,id){return (db.calls||[]).filter(function(c){return c&&c.id===id})[0]||null}
+function getInspection(db,kind,id){
+ var list=kind==="hvac"?(db.hvacAudits||[]):kind==="equipment"?(db.equipmentAudits||[]):[];
+ return list.filter(function(a){return a&&a.id===id})[0]||null;
+}
+function formatServiceCall(c){
+ if(!c)return "Linked service call record is unavailable.";
+ return ["SERVICE CALL", "ID: "+(c.id||""),"Date: "+(c.date||""),"Type: "+(c.type||"Service call"),"Asset ID: "+(c.unit||""),"Complaint: "+(c.complaint||"Not recorded"),"Findings / readings: "+(c.findings||"Not recorded"),"Work performed: "+(c.work||"Not recorded"),"Parts: "+(c.parts||"None recorded")].join("\n");
+}
+function formatInspection(a,kind){
+ if(!a)return "Linked inspection record is unavailable.";
+ var sum=a.summary||{},lines=[String(kind||"").toUpperCase()+" INSPECTION","ID: "+(a.id||""),"Date: "+(a.date||""),"Equipment: "+(a.equipmentLabel||a.equipmentType||"Not recorded"),"Site: "+(a.site||"Not recorded"),"Technician: "+(a.technician||"Not recorded"),"Manufacturer / model / serial: "+[a.manufacturer||a.brand||"",a.model||"",a.serial||""].filter(Boolean).join(" · "),"Summary: "+(sum.pass||0)+" pass · "+(sum.attention||0)+" attention · "+(sum.na||0)+" N/A · "+(sum.not_checked||0)+" not checked","Readings: "+(a.readings||"Not recorded"),"Defects / corrective actions: "+(a.defects||"Not recorded"),"Checklist version: "+(a.checklistVersion||"Not recorded")];
+ (a.items||[]).forEach(function(x){lines.push((x.status||"not_checked").toUpperCase()+" — "+(x.title||x.id||"Inspection item")+(x.evidence?" · "+x.evidence:""))});
+ return lines.join("\n");
+}
+function getLinkedInspectionSummaries(db,refs){
+ return (refs||[]).map(function(ref){var a=getInspection(db,ref.kind,ref.id);return{kind:ref.kind,id:ref.id,summary:formatInspection(a,ref.kind)}})
+}
 function finalizeReport(db,id,now,reason){
  var old=job(db,id);if(!old)throw new Error("Job not found.");
  if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Reopen the job before finalizing a report.");
@@ -79,7 +97,7 @@ function finalizeReport(db,id,now,reason){
  var next=JSON.parse(JSON.stringify(old)),report=next.report||{generatedAt:null,snapshot:null,history:[],current:false};
  report.history=Array.isArray(report.history)?report.history:[];
  if(report.snapshot){if(!String(reason||"").trim())throw new Error("Enter a correction reason before replacing an issued report.");report.history.push({snapshot:report.snapshot,supersededAt:now,reason:String(reason).trim()})}
- var snapshot={jobId:old.id,unitId:old.unitId,createdAt:old.createdAt,sourceRevision:old.revision,finalizedAt:now,siteSnapshot:old.siteSnapshot||"",assetSnapshot:JSON.parse(JSON.stringify(old.assetSnapshot||{})),complaint:JSON.parse(JSON.stringify(old.complaint||{})),initialCondition:old.initialCondition||"",readings:JSON.parse(JSON.stringify(old.readings||[])),diagnosis:old.diagnosis||"",workPerformed:old.workPerformed||"",parts:JSON.parse(JSON.stringify(old.parts||[])),labor:JSON.parse(JSON.stringify(old.labor||[])),operatingRestrictions:JSON.parse(JSON.stringify(old.operatingRestrictions||[])),followUp:JSON.parse(JSON.stringify(old.followUp||[])),serviceCallId:old.serviceCallId||null,inspectionRefs:JSON.parse(JSON.stringify(old.inspectionRefs||[])),attachmentRefs:JSON.parse(JSON.stringify(old.attachmentRefs||[]))};
+ var snapshot={jobId:old.id,unitId:old.unitId,createdAt:old.createdAt,sourceRevision:old.revision,finalizedAt:now,siteSnapshot:old.siteSnapshot||"",assetSnapshot:JSON.parse(JSON.stringify(old.assetSnapshot||{})),complaint:JSON.parse(JSON.stringify(old.complaint||{})),initialCondition:old.initialCondition||"",readings:JSON.parse(JSON.stringify(old.readings||[])),diagnosis:old.diagnosis||"",workPerformed:old.workPerformed||"",parts:JSON.parse(JSON.stringify(old.parts||[])),labor:JSON.parse(JSON.stringify(old.labor||[])),operatingRestrictions:JSON.parse(JSON.stringify(old.operatingRestrictions||[])),followUp:JSON.parse(JSON.stringify(old.followUp||[])),serviceCallId:old.serviceCallId||null,serviceCallSummary:formatServiceCall(getServiceCall(db,old.serviceCallId)),inspectionRefs:JSON.parse(JSON.stringify(old.inspectionRefs||[])),inspectionSummaries:getLinkedInspectionSummaries(db,old.inspectionRefs),attachmentRefs:JSON.parse(JSON.stringify(old.attachmentRefs||[]))};
  report.generatedAt=now;report.snapshot=snapshot;report.current=true;next.report=report;next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
  db.jobs[db.jobs.indexOf(old)]=next;return next;
 }
@@ -96,7 +114,7 @@ function formatReport(s){
  lines.push("","OPERATING RESTRICTIONS");(s.operatingRestrictions||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.operatingRestrictions||[]).length)lines.push("None recorded.");
  lines.push("","FOLLOW-UP");(s.followUp||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.followUp||[]).length)lines.push("None recorded.");
  lines.push("","EVIDENCE PHOTOS");(s.attachmentRefs||[]).forEach(function(x){lines.push((x.purpose||"Photo")+" · "+(x.fileName||"Evidence photo")+" · "+(x.mediaType||"")+" · "+(x.sizeBytes||0)+" bytes · "+(x.capturedAt||""))});if(!(s.attachmentRefs||[]).length)lines.push("No photos attached.");
- lines.push("","Linked service call: "+(s.serviceCallId||"None"),"Linked inspections: "+(s.inspectionRefs||[]).map(function(x){return x.kind+":"+x.id}).join(", "));
+ lines.push("","LINKED SERVICE CALL",s.serviceCallSummary||"No linked service call.");(s.inspectionSummaries||[]).forEach(function(x){lines.push("","LINKED "+String(x.kind||"").toUpperCase()+" INSPECTION",x.summary||"Inspection details unavailable.")});
  return lines.join("\n");
 }
 function render(db,selectedId,activeId,esc){
@@ -138,7 +156,11 @@ function render(db,selectedId,activeId,esc){
   if(selected.report&&selected.report.snapshot){html+='<p class="m">'+(selected.report.current?'Finalized report is current.':'Saved report is out of date; refresh it before completing the job.')+' · '+esc(selected.report.generatedAt||"")+'</p><button class="g" onclick="printJobReport()">Print saved report</button>'}
   else html+='<p class="m">No customer report has been finalized.</p>';
   if(!locked)html+='<label class="m">Correction reason (required when replacing an issued report)<input id="jobReportReason" placeholder="Required only when refreshing a saved report"></label><button class="b" onclick="finalizeJobReport()">Finalize / refresh customer report</button>';
-  html+='<h3>Linked records</h3><p class="m">Service call: '+esc(selected.serviceCallId||"None yet")+' · Inspections: '+esc((selected.inspectionRefs||[]).length)+'</p></div>';
+  html+='<h3>Linked records</h3>';
+  if(selected.serviceCallId)html+='<p class="m">Service call: '+esc(selected.serviceCallId)+' <button class="g" onclick="viewJobServiceCall()">View saved call</button></p>';
+  else html+='<p class="m">No service call linked.</p>';
+  html+=(selected.inspectionRefs||[]).map(function(ref){return '<p class="m">'+esc(ref.kind)+' inspection: '+esc(ref.id)+' <button class="g" onclick="viewJobInspection(\''+esc(ref.kind)+'\',\''+esc(ref.id)+'\')">View saved inspection</button></p>'}).join("");
+  <p class="m">Service call: '+esc(selected.serviceCallId||"None yet")+' · Inspections: '+esc((selected.inspectionRefs||[]).length)+'</p></div>';
  }else{
   html+='<div class="c"><h3>Start a job</h3><label class="m">Registered asset (optional for a draft)<select id="newJobAsset"><option value="">No asset selected yet</option>'+(db.units||[]).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.site||u.name||u.id)+'</option>'}).join("")+'</select></label><label class="m">Customer-reported complaint<input id="newJobComplaint" placeholder="What was reported?"></label><label class="m">Site / location snapshot (optional)<input id="newJobSite" placeholder="Building, room, line or plant"></label><button class="b" onclick="createJob()">Create job</button></div>';
   html+='<h3>Recent jobs ('+jobs.length+')</h3>';
@@ -146,6 +168,6 @@ function render(db,selectedId,activeId,esc){
  }
  return html;
 }
-root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,addReading:addReading,addPart:addPart,addLabor:addLabor,addTextItem:addTextItem,finalizeReport:finalizeReport,formatReport:formatReport,render:render,getJob:job};
+root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,addReading:addReading,addPart:addPart,addLabor:addLabor,addTextItem:addTextItem,finalizeReport:finalizeReport,formatReport:formatReport,formatInspection:formatInspection,formatServiceCall:formatServiceCall,getServiceCall:getServiceCall,getInspection:getInspection,render:render,getJob:job};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobWorkspace;
 })(typeof globalThis!=="undefined"?globalThis:this);
