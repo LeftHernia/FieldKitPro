@@ -41,6 +41,8 @@ jobs:
         run: node tests/equipment-audit.test.js
       - name: Backup migration tests
         run: node tests/backup-migration.test.js
+      - name: Job schema migration tests
+        run: node tests/job-schema.test.js
       - name: Backup import safety tests
         run: node tests/backup-import-safety.test.js
       - name: Report queue IndexedDB tests
