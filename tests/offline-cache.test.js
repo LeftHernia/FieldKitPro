@@ -38,6 +38,10 @@ const cache = {
     const url = typeof key === "string" ? key : key.url;
     const value = store.get(url);
     return value ? (value.clone ? value.clone() : value) : undefined;
+  },
+  async delete(key) {
+    const url = typeof key === "string" ? key : key.url;
+    return store.delete(url);
   }
 };
 const caches = {
@@ -51,6 +55,10 @@ async function fakeFetch(input) {
   if (url.endsWith("/ocr/universal-nameplate.js") && failParserFetch) throw new TypeError("simulated offline parser refresh");
   if (url.endsWith("/ocr/dict.txt") && calls.filter(x => x.endsWith("/ocr/dict.txt")).length <= 2) {
     throw new TypeError("simulated transient network failure");
+  }
+  if (url.indexOf("https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/") === 0) {
+    const codecStub = "/* pinned libheif runtime fixture */ function HeifDecoder(){} function heif_get_version(){return '1.23.7';} " + "x".repeat(1200);
+    return new Response(codecStub, { status: 200, headers: { "Content-Length": String(codecStub.length), "Content-Type": "application/javascript" } });
   }
   return new Response("asset:" + url, { status: 200, headers: { "Content-Length": "10" } });
 }
@@ -80,6 +88,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   await activationPromise;
   assert.strictEqual(claims, 1, "activated worker claims clients");
 
+  await cache.put("https://fieldkitpro.mechanictomediabuyer.com/ocr/libheif.js", new Response("broken cached decoder", { status: 200, headers: { "Content-Type": "application/javascript" } }));
   const messages = [];
   let messagePromise;
   const port = { postMessage(value) { messages.push(value); } };
@@ -100,6 +109,8 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/dict.txt"), "network retry stores dictionary");
   assert(calls.includes("https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js"), "pinned HEIC decoder is downloaded from the configured CDN");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/libheif.js"), "HEIC decoder is cached under the same-origin offline path");
+  const verifiedHeic = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/ocr/libheif.js");
+  assert((await verifiedHeic.text()).includes("HeifDecoder"), "invalid cached HEIC decoder is replaced by a validated runtime");
   const parserUrl = "https://fieldkitpro.mechanictomediabuyer.com/ocr/universal-nameplate.js";
   await cache.put(parserUrl, new Response("stale-parser", { status: 200 }));
   let parserResponsePromise;
