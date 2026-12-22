@@ -110,7 +110,7 @@ function createReportQueue(deps){
   if(typeof deps.site==="function"&&!deps.site()){status("Enter the site location before sending this equipment report.");return Promise.resolve(false);}
   var rep=deps.collect(),has=Object.keys(rep.unit||{}).some(function(k){return rep.unit[k]&&k!=="pmIntervalDays"&&k!=="site";});
   if(!has){status("Enter or scan equipment details first.");return Promise.resolve(false);}
-  var now=new Date();rep.id="rep_"+now.getTime()+"_"+Math.random().toString(36).slice(2,8);rep.createdAt=now.toISOString();rep.appVersion="v46";rep.status="queued";rep.idempotencyKey=rep.id;rep.clientFingerprint=fingerprint(rep);
+  var now=new Date();rep.id="rep_"+now.getTime()+"_"+Math.random().toString(36).slice(2,8);rep.createdAt=now.toISOString();rep.appVersion="v47";rep.status="queued";rep.idempotencyKey=rep.id;rep.clientFingerprint=fingerprint(rep);
   var list=reports();list.forEach(function(old){if(old&&!old.clientFingerprint)old.clientFingerprint=fingerprint(old);});if(duplicate(list,rep)){status("This same report is already queued. No duplicate was added.");return Promise.resolve(false);}
   sendBusy=true;if(deps.button)deps.button(true);
   var refs=[];
@@ -131,7 +131,7 @@ function createReportQueue(deps){
  function exportReports(){
   var list=reports();
   if(!list.length){if(deps.alert)deps.alert("No audit reports queued yet.");return Promise.resolve(false);}
-  return Promise.all(list.map(hydrate)).then(function(full){var text=JSON.stringify(full,null,2);if(deps.download)deps.download("fieldkit-audit-reports-v46.json",text);return true;}).catch(function(e){if(deps.alert)deps.alert("Could not export report photos: "+(e&&e.message||String(e)));return false;});
+  return Promise.all(list.map(hydrate)).then(function(full){var text=JSON.stringify(full,null,2);if(deps.download)deps.download("fieldkit-audit-reports-v47.json",text);return true;}).catch(function(e){if(deps.alert)deps.alert("Could not export report photos: "+(e&&e.message||String(e)));return false;});
  }
  return{send:send,sync:sync,post:post,hydrate:hydrate,persistImages:persistImages,migrateLegacy:migrateLegacy,export:exportReports,fingerprint:fingerprint,_state:function(){return{sendBusy:sendBusy,syncBusy:syncBusy,inFlight:Object.keys(inFlight)};}};
 }
