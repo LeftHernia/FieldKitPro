@@ -15,8 +15,9 @@ assert.throws(()=>W.setStatus(db,j.id,"completed","No report","2026-12-22T12:11:
 const held=W.setStatus(db,j.id,"on_hold","Awaiting parts","2026-12-22T12:15:00.000Z");
 db.calls.push({id:"call_1",date:"2026-12-22",unit:"u1",complaint:"Warm room",findings:"Box at 9 C",work:"Checked controller",parts:"None"});
 db.hvacAudits.push({id:"audit_1",date:"2026-12-22",equipmentType:"split",equipmentLabel:"Split system",site:"Kitchen 1",technician:"Tech",summary:{pass:5,attention:1,na:0,not_checked:2},readings:"Return 9 C",defects:"Filter blocked",items:[{title:"Filter",status:"attention",evidence:"Blocked"}]});
+db.equipmentAudits.push({id:"audit_2",date:"2026-12-22",equipmentType:"fryer",equipmentLabel:"Electric fryer",site:"Kitchen 1",technician:"Tech",summary:{pass:8,attention:0,na:1,not_checked:0},nameplate:{voltage:"400 V"},readings:"Oil temperature 175 C",defects:"None",items:[{title:"Thermostat",status:"pass",evidence:"Tested"}]});
 db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
-db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"}];
+db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"},{kind:"equipment",id:"audit_2"}];
 db.jobs[db.jobs.indexOf(held)].serviceCallId="missing";
 assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:16:00.000Z",""),/linked service call is missing/);
 db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
@@ -25,6 +26,7 @@ assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:17:00.000Z",""),/linke
 db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"}];
 assert.equal(W.getServiceCall(db,"call_1").complaint,"Warm room");
 assert.equal(W.getInspection(db,"hvac","audit_1").equipmentLabel,"Split system");
+assert.equal(W.getInspection(db,"equipment","audit_2").equipmentLabel,"Electric fryer");
 assert.match(W.formatInspection(W.getInspection(db,"hvac","audit_1"),"hvac"),/Filter blocked/);
 assert.match(W.formatServiceCall(W.getServiceCall(db,"call_1")),/Checked controller/);
 assert.equal(held.status,"on_hold");
@@ -33,7 +35,10 @@ assert.equal(finalized.report.current,true);assert.equal(finalized.report.snapsh
 assert.equal(finalized.report.snapshot.unitId,"u1");assert.equal(finalized.report.snapshot.assetSnapshot.serial,"S1");
 assert.match(finalized.report.snapshot.serviceCallSummary,/Warm room/);
 assert.match(finalized.report.snapshot.inspectionSummaries[0].summary,/Filter blocked/);
+assert.equal(finalized.report.snapshot.inspectionSummaries.length,2);
+assert.match(finalized.report.snapshot.inspectionSummaries[1].summary,/Oil temperature 175 C/);
 assert.match(W.formatReport(finalized.report.snapshot),/LINKED HVAC INSPECTION/);
+assert.match(W.formatReport(finalized.report.snapshot),/LINKED EQUIPMENT INSPECTION/);
 const reportText=W.formatReport(finalized.report.snapshot);assert.match(reportText,/Room not cooling/);assert.match(reportText,/Pending tests/);
 const done=W.setStatus(db,j.id,"completed","Work finished","2026-12-22T12:20:00.000Z");
 assert.throws(()=>W.update(db,j.id,{diagnosis:"change"},"2026-12-22T12:21:00.000Z"),/read-only/);
