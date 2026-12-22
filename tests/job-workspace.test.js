@@ -16,6 +16,7 @@ const held=W.setStatus(db,j.id,"on_hold","Awaiting parts","2026-12-22T12:15:00.0
 assert.equal(held.status,"on_hold");
 const finalized=W.finalizeReport(db,j.id,"2026-12-22T12:19:00.000Z","");
 assert.equal(finalized.report.current,true);assert.equal(finalized.report.snapshot.sourceRevision,held.revision);
+assert.equal(finalized.report.snapshot.unitId,"u1");assert.equal(finalized.report.snapshot.assetSnapshot.serial,"S1");
 const reportText=W.formatReport(finalized.report.snapshot);assert.match(reportText,/Room not cooling/);assert.match(reportText,/Pending tests/);
 const done=W.setStatus(db,j.id,"completed","Work finished","2026-12-22T12:20:00.000Z");
 assert.throws(()=>W.update(db,j.id,{diagnosis:"change"},"2026-12-22T12:21:00.000Z"),/read-only/);
