@@ -52,7 +52,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  }
 }
 async function cleanupOrphans(db){
- var pending=listOrphans(),remaining=[],removed=0,retained=0,seen=Object.create(null);
+ var pending=listOrphans(),remaining=[],removed=0,retained=0,seen=Object.create(null),scanComplete=false;
  for(var i=0;i<pending.length;i++){
   var key=pending[i];seen[key]=1;
   if(isReferenced(db,key)){retained++;continue}
@@ -60,7 +60,7 @@ async function cleanupOrphans(db){
  }
  if(typeof root.iall==="function"){
   try{
-   var photos=await root.iall();
+   var photos=await root.iall();scanComplete=true;
    for(var n=0;n<photos.length;n++){
     var photoKey=photos[n]&&String(photos[n].key||"");
     if(!/^jobimg_[A-Za-z0-9_-]{1,160}$/.test(photoKey)||seen[photoKey])continue;
@@ -68,9 +68,9 @@ async function cleanupOrphans(db){
     if(isReferenced(db,photoKey))continue;
     try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(photoKey);removed++}catch(e){remaining.push(photoKey)}
    }
-  }catch(e){}
+  }catch(e){scanComplete=false}
  }
- saveOrphans(remaining);return{removed:removed,retained:retained,pending:remaining.length};
+ saveOrphans(remaining);return{removed:removed,retained:retained,pending:remaining.length,scanComplete:scanComplete};
 }
 root.FieldKitJobAttachments={add:add,get:function(key){return typeof root.iget==="function"?root.iget(key):Promise.reject(new Error("Photo storage unavailable."))},listOrphans:listOrphans,cleanupOrphans:cleanupOrphans};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobAttachments;
