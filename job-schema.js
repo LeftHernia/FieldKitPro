@@ -38,7 +38,7 @@ function validateAttachments(database,photos){
   if(refs!==undefined&&!Array.isArray(refs))throw new Error("Job attachment references are invalid: "+jobId);
   var seen=Object.create(null);
   (refs||[]).forEach(function(ref){
-   if(!isRecord(ref)||typeof ref.id!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(ref.id)||ref.store!=="i"||typeof ref.key!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(ref.key)||ref.key.indexOf("jobimg_"+jobId+"_")!==0||!["image/jpeg","image/png","image/webp"].includes(ref.mediaType)||!["nameplate","condition","reading","repair","other"].includes(ref.purpose)||typeof ref.capturedAt!=="string")throw new Error("Job attachment reference is invalid: "+jobId);
+   if(!isRecord(ref)||typeof ref.id!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(ref.id)||ref.store!=="i"||typeof ref.key!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(ref.key)||ref.key.indexOf("jobimg_"+jobId+"_")!==0||!["image/jpeg","image/png","image/webp"].includes(ref.mediaType)||!["nameplate","condition","reading","repair","other"].includes(ref.purpose)||typeof ref.capturedAt!=="string"||typeof ref.fileName!=="string"||!Number.isInteger(ref.sizeBytes)||ref.sizeBytes<1||ref.sizeBytes>8*1024*1024)throw new Error("Job attachment reference is invalid: "+jobId);
    if(seen[ref.id]||seen[ref.key])throw new Error("Duplicate job attachment reference: "+jobId);
    seen[ref.id]=1;seen[ref.key]=1;
    if(!photoKeys[ref.key])throw new Error("Job attachment photo is missing from the backup: "+ref.key);
