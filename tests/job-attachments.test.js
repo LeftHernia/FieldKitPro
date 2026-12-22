@@ -12,6 +12,7 @@ const reader=async()=> "data:image/jpeg;base64,QUJD";
 (async()=>{
  const ref=await A.add(db,"job_1",file,"nameplate","att_1","2026-12-22T12:00:00.000Z",()=>true,reader);
  assert.equal(ref.key,"jobimg_job_1_att_1");assert.equal(await A.get(ref.key),"data:image/jpeg;base64,QUJD");
+ assert.equal(ref.fileName,"evidence");assert.equal(ref.sizeBytes,100);
  assert.equal(db.jobs[0].attachmentRefs.length,1);assert.equal(db.jobs[0].revision,2);
  assert.equal(db.jobs[0].report.current,false,"adding evidence marks a finalized report stale");
  const existingValue=store.get(ref.key);
