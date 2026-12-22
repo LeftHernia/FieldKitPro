@@ -45,7 +45,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
   if(!saved){db.jobs[index]=old;var cleaned=await removeStaged(key);staged=false;throw new Error(cleaned?"Job save failed; the staged photo was safely removed.":"Job save failed; photo cleanup is pending for key "+key+".")}
   return ref;
  }catch(error){
-  if(staged&&db.jobs.indexOf(j)>=0)await removeStaged(key);
+  if(staged)await removeStaged(key);
   throw error;
  }
 }
