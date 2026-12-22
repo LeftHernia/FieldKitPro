@@ -857,7 +857,7 @@ function ireplace(items){return IDBP.then(function(d){return new Promise(functio
 window.FKJobPhotoStore={put:iput,get:iget,delete:idel,prepare:function(file){
  if(!file)return Promise.reject(new Error("Select a photo first."));
  if(file.size>50*1024*1024)return Promise.reject(new Error("Photo exceeds the 50 MiB safety limit."));
- if(file.type&&file.type.indexOf("image/")!==0)return Promise.reject(new Error("Select an image file."));
+ var type=String(file.type||"").toLowerCase(),name=String(file.name||"").toLowerCase(),allowed=["image/jpeg","image/png","image/webp","image/heic","image/heif"];if(type&&allowed.indexOf(type)<0&&!/\\.(heic|heif)$/.test(name))return Promise.reject(new Error("Use a JPEG, PNG, WebP, HEIC or HEIF photo."));
  return loadPhotoForScan(file).then(function(img){
   var width=Number(img.width||img.naturalWidth),height=Number(img.height||img.naturalHeight);
   if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)throw new Error("Photo dimensions are invalid.");
