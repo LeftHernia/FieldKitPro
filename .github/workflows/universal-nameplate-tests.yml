@@ -45,6 +45,8 @@ jobs:
         run: node tests/job-schema.test.js
       - name: Technician job-link and rollback tests
         run: node tests/job-links.test.js
+      - name: Job photo store tests
+        run: node tests/job-photo-store.test.js
       - name: Technician job workspace tests
         run: node tests/job-workspace.test.js
       - name: Backup import safety tests
