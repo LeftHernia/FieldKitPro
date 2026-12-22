@@ -5,11 +5,13 @@ const db={units:[{id:"u1",site:"Kitchen 1",brand:"Copeland",model:"ZB",serial:"S
 const j=W.create(db,{unitId:"u1",complaint:"Warm room"},"job_abc123","2026-12-22T12:00:00.000Z");
 db.jobs.push(j);
 assert.equal(j.status,"draft");assert.equal(j.assetSnapshot.brand,"Copeland");assert.equal(j.siteSnapshot,"Kitchen 1");
+assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:01:00.000Z",""),/Start the job/);
 assert.throws(()=>W.setStatus(db,j.id,"completed","skip start","2026-12-22T12:01:00.000Z"),/transition is not allowed/);
 const updated=W.update(db,j.id,{complaint:"Room not cooling",initialCondition:"Box at 9 C",diagnosis:"Pending tests"},"2026-12-22T12:05:00.000Z");
 assert.equal(updated.revision,2);assert.equal(updated.complaint.reported,"Room not cooling");
 const started=W.setStatus(db,j.id,"in_progress","Technician started","2026-12-22T12:10:00.000Z");
 assert.equal(started.statusHistory.length,2);assert.equal(started.revision,3);
+assert.throws(()=>W.setStatus(db,j.id,"completed","No report","2026-12-22T12:11:00.000Z"),/Finalize or refresh/);
 const held=W.setStatus(db,j.id,"on_hold","Awaiting parts","2026-12-22T12:15:00.000Z");
 assert.equal(held.status,"on_hold");
 const finalized=W.finalizeReport(db,j.id,"2026-12-22T12:19:00.000Z","");
