@@ -26,6 +26,8 @@ assert(families.length > 0, "combined selector has equipment families");
 assert.strictEqual(new Set(families).size, families.length, "combined selector identifiers are unique");
 assert(inline.includes("function vUnifiedInspect()"), "one unified inspection entry screen exists");
 assert(inline.includes("function openUnifiedAudit(value)"), "selected equipment opens its matching audit engine");
+assert(inline.includes("fk-inspect-options"), "equipment picker supports searchable type-ahead");
+assert(inline.includes("function openUnifiedAuditLabel(label)"), "search result routes to the matching equipment family");
 assert(inline.includes("hvacAuditBuild()"), "HVAC checklist is auto-loaded after selection");
 assert(inline.includes("fkEquipmentAuditBuild()"), "equipment checklist is auto-loaded after selection");
 assert(inline.includes("function vWork()"), "field-work launchpad exists");
