@@ -160,6 +160,8 @@ const html=fs.readFileSync("index.html","utf8");
 assert.match(html,/<script src="job-workspace\.js"><\/script>/);
 assert.match(html,/\["work","Work"\]/);
 assert.match(html,/FieldKitJobWorkspace\.render\(DB\)/);
+assert.match(html,/activeJob&&activeJob\.diagnosis/,"service log reuses the job diagnosis");
+assert.match(html,/activeJob&&activeJob\.workPerformed/,"service log reuses the job work performed");
 const sw=fs.readFileSync("sw.js","utf8");
 assert.match(sw,/"job-workspace\.js"/,"job workspace is part of the offline core shell");
 console.log("Technician workspace tests passed: draft/start lifecycle, asset snapshots, validation, revision history, closed-job protection, escaping and offline integration.");
