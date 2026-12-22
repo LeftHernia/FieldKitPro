@@ -4,6 +4,7 @@ const W=require("../job-workspace.js");
 const db={units:[{id:"u1",site:"Kitchen 1",brand:"Copeland",model:"ZB",serial:"S1",type:"Condensing unit"}],jobs:[],calls:[],hvacAudits:[],equipmentAudits:[]};
 const j=W.create(db,{unitId:"u1",complaint:"Warm room"},"job_abc123","2026-12-22T12:00:00.000Z");
 assert.equal(j.status,"draft");assert.equal(j.assetSnapshot.brand,"Copeland");assert.equal(j.siteSnapshot,"Kitchen 1");
+assert.throws(()=>W.setStatus(db,j.id,"completed","skip start","2026-12-22T12:01:00.000Z"),/transition is not allowed/);
 db.jobs.push(j);
 const updated=W.update(db,j.id,{complaint:"Room not cooling",initialCondition:"Box at 9 C",diagnosis:"Pending tests"},"2026-12-22T12:05:00.000Z");
 assert.equal(updated.revision,2);assert.equal(updated.complaint.reported,"Room not cooling");
@@ -19,6 +20,9 @@ assert.equal(reopened.status,"in_progress");assert.equal(reopened.statusHistory.
 const draft=W.create(db,{complaint:"Unknown asset"},"job_draft1","2026-12-22T12:30:00.000Z");db.jobs.push(draft);
 assert.equal(W.linkAsset(db,draft.id,"u1","2026-12-22T12:31:00.000Z").unitId,"u1");
 assert.throws(()=>W.create(db,{},"job_empty1","2026-12-22T12:32:00.000Z"),/asset or enter/);
+const unassigned=W.create(db,{complaint:"Unknown location"},"job_unassigned","2026-12-22T12:32:30.000Z");db.jobs.push(unassigned);
+W.setStatus(db,unassigned.id,"in_progress","Started","2026-12-22T12:33:00.000Z");
+assert.throws(()=>W.setStatus(db,unassigned.id,"completed","Done","2026-12-22T12:34:00.000Z"),/Link the job to its asset/);
 assert.throws(()=>W.create(db,{unitId:"missing"},"job_missing","2026-12-22T12:32:00.000Z"),/exists/);
 assert.throws(()=>W.linkAsset(db,draft.id,"missing","2026-12-22T12:33:00.000Z"),/exists/);
 const r=W.addReading(db,draft.id,{point:"Box temperature",value:"4.8",unit:"°C",verified:true},"reading_1","2026-12-22T12:34:00.000Z");
