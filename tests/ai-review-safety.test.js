@@ -5,7 +5,7 @@ const unit={id:"u1",brand:"Copeland",model:"ZB45",serial:"SERIAL-1",v:"400 V",a:
 const added=Review.stage(unit,{brand:"Other Brand",model:"ZB99",serial:"SERIAL-2",v:"230 V",a:"MCA 20 A",rla:"13 A",type:"Condenser",notes:"New OCR note"},"2026-12-22T00:00:00.000Z");
 assert.equal(added,8);
 assert.equal(unit.brand,"Copeland");assert.equal(unit.model,"ZB45");assert.equal(unit.serial,"SERIAL-1");assert.equal(unit.v,"400 V");assert.equal(unit.a,"RLA 12 A");assert.equal(unit.type,"Compressor");assert.equal(unit.notes,"Original technician note");
-assert.equal(Review.pending(unit).length,7);
+assert.equal(Review.pending(unit).length,8);
 assert.equal(Review.stage(unit,{brand:"Other Brand",model:"ZB99"},"2026-12-22T00:01:00.000Z"),0,"duplicate pending suggestions are not added");
 const brandIndex=unit.aiSuggestions.findIndex(x=>x.field==="brand");
 assert.equal(Review.accept(unit,brandIndex).ok,true);assert.equal(unit.brand,"Other Brand");
