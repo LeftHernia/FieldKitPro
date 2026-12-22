@@ -8,7 +8,7 @@ const legacy={
  hvacAudits:[{id:"h1",unitId:"u1"}],
  equipmentAudits:[{id:"e1",unitId:"u1"}],
  futureCollection:[{id:"future-1",payload:{keep:true}}],
- version:47,
+ version:48,
  customMetadata:{owner:"technician"}
 };
 const before=JSON.parse(JSON.stringify(legacy));
@@ -16,7 +16,7 @@ const migrated=Schema.migrateDatabase(legacy);
 assert.deepEqual(migrated,Object.assign({},before,{jobs:[],dataSchemaVersion:2}));
 assert.equal(migrated.jobs.length,0,"legacy records are not fabricated into jobs");
 assert.equal(migrated.dataSchemaVersion,2,"database schema advances additively");
-assert.equal(migrated.version,47,"backup format version remains unchanged");
+assert.equal(migrated.version,48,"backup format version remains unchanged");
 assert.deepEqual(migrated.units,before.units);
 assert.deepEqual(migrated.calls,before.calls);
 assert.deepEqual(migrated.hvacAudits,before.hvacAudits);
