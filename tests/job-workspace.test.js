@@ -98,4 +98,9 @@ assert.match(W.render(db,draft.id,draft.id),/Service log/,"service log is offere
 const unassignedView=W.render(db,unassigned.id,null);
 assert.match(unassignedView,/Link a registered asset before creating service calls/);
 assert.doesNotMatch(unassignedView,/Service log/);
+const maliciousId="x');alert(1);//";
+const maliciousDb={units:[],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[{id:maliciousId,status:"draft",revision:1,siteSnapshot:"Test",complaint:{reported:"Test"},createdAt:"2026-12-22T12:00:00.000Z"}]};
+const maliciousMarkup=W.render(maliciousDb,maliciousId,null);
+const activateHandler=maliciousMarkup.match(/onclick="activateJob\\((.*?)\\)"/)[1];
+assert.equal(activateHandler,"'x\\\\');alert(1);//'","untrusted job IDs remain inside one escaped JavaScript string argument");
 console.log("Job workspace model tests passed: draft creation, asset snapshots, revisioning, status history, close/reopen and asset linking.");
