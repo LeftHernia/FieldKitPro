@@ -94,6 +94,7 @@ assert.equal(reportJob.report.snapshot,null);
 assert.equal(Schema.setActiveJob(reportDb,reportJob.id),reportJob.id,"explicit report correction restores active job context");
 workspace.updateJob(reportDb,reportJob.id,{diagnosis:"Corrected diagnosis",complaint:"Corrected customer complaint"});
 assert.equal(reportDb.calls[0].complaint,"Corrected customer complaint","correction updates the linked service call atomically with the job complaint");
+assert.equal(reportDb.calls[0].findings,"Corrected diagnosis","diagnosis corrections synchronize to the linked service call");
 workspace.addReading(reportDb,reportJob.id,{point:"Return air temperature",value:"8.2",unit:"°C"});
 const secondSnapshot=workspace.finalizeReport(reportDb,reportJob.id,"2026-12-22T12:15:00.000Z");
 assert.equal(secondSnapshot.reportRevision,2);
@@ -175,6 +176,7 @@ assert.equal(reportDb.calls[0].complaint,"Corrected customer complaint","failed 
 global.save=()=>true;
 assert.equal(global.fkJobSave(),true,"corrected job and linked service-call data save together");
 assert.equal(reportDb.calls[0].complaint,"UI corrected complaint");
+assert.equal(reportDb.calls[0].findings,"UI corrected diagnosis");
 assert.equal(global.fkJobFinalizeReport(),true,"UI finalizes the corrected report revision");
 assert.equal(reportJob.report.revision,3);
 assert.ok(reportJob.report.snapshot);
