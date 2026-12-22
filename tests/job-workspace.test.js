@@ -69,6 +69,7 @@ reportJob.attachmentRefs.push({id:"att_report",store:"i",key:"jobimg_"+reportJob
 workspace.transitionJob(reportDb,reportJob.id,"completed","Work verified","2026-12-22T12:00:00.000Z");
 const firstSnapshot=workspace.finalizeReport(reportDb,reportJob.id,"2026-12-22T12:05:00.000Z");
 assert.equal(firstSnapshot.reportRevision,1);
+assert.equal(firstSnapshot.statusHistory.length,1,"final report preserves job status history");
 assert.equal(firstSnapshot.serviceCall.id,"call_report");
 assert.equal(firstSnapshot.inspections[0].counts.pass,1);
 assert.equal(firstSnapshot.inspections[0].counts.attention,1);
@@ -84,6 +85,7 @@ assert.throws(()=>workspace.transitionJob(reportDb,reportJob.id,"in_progress","R
 assert.throws(()=>workspace.startReportCorrection(reportDb,reportJob.id,""),/correction reason/);
 const reportHtml=workspace.reportHtml(firstSnapshot);
 assert.match(reportHtml,/FieldKit Pro — Service Report/);
+assert.match(reportHtml,/Job status history/);
 assert.match(reportHtml,/Inspection item 1/,"frozen report includes individual inspection checks");
 assert.match(reportHtml,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/,"report text is escaped before printing");
 assert.doesNotMatch(reportHtml,/<script>alert/);
