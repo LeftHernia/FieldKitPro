@@ -6,7 +6,7 @@ const vm = require("vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 const scanStart = html.indexOf("function scan(inp){");
-const scanEnd = html.indexOf("\\nfunction delUnit", scanStart);
+const scanEnd = html.indexOf("\nfunction delUnit", scanStart);
 assert(scanStart >= 0 && scanEnd > scanStart, "scan() must remain present");
 const scanSource = html.slice(scanStart, scanEnd);
 
@@ -43,7 +43,7 @@ async function runFailureTests() {
     const h = makeHarness(() => Promise.reject(new Error("decoder unavailable")), () => {
       throw new Error("prep must not run after a failed image load");
     });
-    vm.runInNewContext(scanSource + "\\nscan(input);", h.sandbox);
+    vm.runInNewContext(scanSource + "\nscan(input);", h.sandbox);
     await tick();
     assert.deepStrictEqual(h.fields, { brand: "Existing Brand", model: "Existing Model", serial: "EXISTING-001" });
     assert.strictEqual(h.state.clearCalls, 0);
@@ -57,7 +57,7 @@ async function runFailureTests() {
       s.FULL = "partial-new-full"; s.IMG = "partial-new-img"; s.PEND = false; s.HI = { partial: true };
       throw new Error("canvas preparation failed");
     });
-    vm.runInNewContext(scanSource + "\\nscan(input);", h.sandbox);
+    vm.runInNewContext(scanSource + "\nscan(input);", h.sandbox);
     await tick();
     assert.deepStrictEqual(h.fields, { brand: "Existing Brand", model: "Existing Model", serial: "EXISTING-001" });
     assert.strictEqual(h.state.clearCalls, 0);
@@ -74,7 +74,7 @@ async function runFailureTests() {
       s.FULL = "new-full"; s.IMG = "new-img"; s.PEND = false; s.HI = { new: true };
       return { canvas: true };
     });
-    vm.runInNewContext(scanSource + "\\nscan(input);", h.sandbox);
+    vm.runInNewContext(scanSource + "\nscan(input);", h.sandbox);
     await tick();
     assert.deepStrictEqual(h.fields, { brand: "", model: "", serial: "" });
     assert.strictEqual(h.state.clearCalls, 1);
@@ -85,11 +85,11 @@ async function runFailureTests() {
   }
 }
 
-const clearForm = html.match(/function clearForm\\(preserveScanData\\)\\{[\\s\\S]*?\\n/);
+const clearForm = html.match(/function clearForm\(preserveScanData\)\{[\s\S]*?\n/);
 assert(clearForm, "clearForm() must support preserving prepared scan data");
 assert(clearForm[0].includes('if(!preserveScanData){FULL="";IMG="";PEND=false}'), "ordinary clearForm() must still reset scan metadata");
 
-const liveCapture = html.match(/function captureLiveScan\\(\\)[\\s\\S]*?setTimeout\\(_showInstBar/);
+const liveCapture = html.match(/function captureLiveScan\(\)[\s\S]*?setTimeout\(_showInstBar/);
 assert(liveCapture, "live camera capture path must remain present");
 assert(!liveCapture[0].includes("clearForm()"), "live camera capture must not clear the form before scan image preparation succeeds");
 
