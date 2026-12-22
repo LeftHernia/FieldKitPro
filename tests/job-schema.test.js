@@ -46,6 +46,9 @@ assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",un
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:null}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/before an asset is selected/);
 const withAttachment={units:[],jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"jobimg_j1_a1",mediaType:"image/jpeg",purpose:"nameplate",capturedAt:"2026-12-22T12:00:00.000Z"}]}],calls:[],hvacAudits:[],equipmentAudits:[]};
 assert.equal(Schema.validateAttachments(withAttachment,[{key:"jobimg_j1_a1",value:"data:image/jpeg;base64,QUJD"}]),withAttachment);
+withAttachment.jobs[0].report={snapshot:{attachmentRefs:withAttachment.jobs[0].attachmentRefs},history:[{snapshot:{attachmentRefs:withAttachment.jobs[0].attachmentRefs}}]};
+assert.equal(Schema.validateAttachments(withAttachment,[{key:"jobimg_j1_a1",value:"data:image/jpeg;base64,QUJD"}]),withAttachment,"current and historical report photos are validated");
+assert.throws(()=>Schema.validateAttachments(withAttachment,[]),/photo is missing/);
 assert.throws(()=>Schema.validateAttachments(withAttachment,[]),/photo is missing/);
 assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"bad key",mediaType:"image/jpeg",purpose:"other",capturedAt:"now"}]}]},[]),/reference is invalid/);
 console.log("Job schema migration tests passed: additive legacy upgrade, idempotence, existing job preservation and invalid-shape rejection.");
