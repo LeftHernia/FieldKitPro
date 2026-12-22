@@ -30,9 +30,9 @@ assert(/Batch number P0-000296/.test(parsed.notes || ""), "batch number preserve
 
 assert.strictEqual(parsed.phase || "", "", "phase must remain unknown when absent from the plate");
 const fixStart = html.indexOf("function fix(o){");
-const fixEnd = html.indexOf("\\nfunction formatPlateNotes", fixStart);
+const fixEnd = html.indexOf("\nfunction formatPlateNotes", fixStart);
 assert(fixStart >= 0 && fixEnd > fixStart, "fix normalizer must be present");
-vm.runInContext(html.slice(fixStart, fixEnd) + "\\nthis.__fix = fix;", sandbox);
+vm.runInContext(html.slice(fixStart, fixEnd) + "\nthis.__fix = fix;", sandbox);
 const manufacturerFallback = sandbox.__fix({mfr:"Northstar Commercial"});
 assert.strictEqual(manufacturerFallback.brand, "Northstar Commercial", "explicit manufacturer should populate empty brand field");
 assert(manufacturerFallback.notes.includes("Manufacturer printed: Northstar Commercial"), "manufacturer provenance remains in notes");
