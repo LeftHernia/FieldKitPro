@@ -511,7 +511,7 @@ function fillJ(){try{var t=$("aj").value,o=JSON.parse(t.slice(t.indexOf("{"),t.l
 var AN="";
 function clearForm(){["brand","model","serial","ref","chg","hp","clim","amb","v","a","am","ah","mca","rla","fla","lra","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","ctype"].forEach(function(k){var e=$("f_"+k);if(e){e.value="";e.classList.remove("warn")}});if($("f_name")&&$("f_name").value==AN)$("f_name").value="";AN="";FULL="";IMG="";PEND=false;if($("bc"))$("bc").innerHTML=""}
 function fix(o){var r={},nt=[],A={refrigerant:"ref",charge:"chg",volts:"v",amps:"a",phase:"ph"},v,m;for(var k in o)r[A[k]||k]=o[k];
-if(r.mfr){nt.push("Manufacturer printed: "+r.mfr);delete r.mfr}if(r.madeIn){nt.push("Country of origin: "+r.madeIn);delete r.madeIn}if(r.mfgDate){nt.push("Manufacturing date: "+r.mfgDate);delete r.mfgDate}
+if(r.mfr){if(!r.brand)r.brand=String(r.mfr).trim();nt.push("Manufacturer printed: "+r.mfr);delete r.mfr}if(r.madeIn){nt.push("Country of origin: "+r.madeIn);delete r.madeIn}if(r.mfgDate){nt.push("Manufacturing date: "+r.mfgDate);delete r.mfgDate}
 function bad(l,x){nt.push(l+"? "+x)}
 if(r.ref){v=String(r.ref).trim();m=v.match(/^R[\s\-]?(\d{2,4}[A-Za-z]?)$/i);if(m)r.ref="R-"+m[1].toUpperCase();else if(!/^(CO2|NH3|R744|ammonia|propane|isobutane)$/i.test(v)){bad("Refrigerant",v);r.ref=""}}
 if(r.chg){v=String(r.chg).trim();if(/\d/.test(v)&&/(ozs?|lbs?|kg|g|gr)\b/i.test(v))r.chg=v;else{bad("Charge",v);r.chg=""}}
