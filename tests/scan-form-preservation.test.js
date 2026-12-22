@@ -79,7 +79,7 @@ async function runFailureTests() {
   // A successful preparation clears old form fields but keeps the new scan payload.
   {
     const h = makeHarness(() => Promise.resolve({ close() {} }), (img, s) => {
-      s.FULL = "new-full"; s.IMG = "new-img"; s.PEND = false; s.HI = { new: true };
+      s.FULL = "new-full"; s.IMG = "new-img"; s.HI = { new: true };
       return { canvas: true };
     });
     vm.runInNewContext(clearFormSource + "\n" + scanSource + "\nscan(input);", h.sandbox);
@@ -87,6 +87,7 @@ async function runFailureTests() {
     assert(Object.values(values(h.fields)).every(v => v === ""), "successful scan must clear previous equipment values");
     assert.strictEqual(h.sandbox.FULL, "new-full");
     assert.strictEqual(h.sandbox.IMG, "new-img");
+    assert.strictEqual(h.sandbox.PEND, false, "new scan must not inherit stale pending status from previous image");
     assert.strictEqual(h.sandbox.HI.new, true);
     assert.strictEqual(h.state.ocrCalls, 1);
   }
