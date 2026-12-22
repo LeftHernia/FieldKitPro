@@ -17,6 +17,12 @@ db.calls.push({id:"call_1",date:"2026-12-22",unit:"u1",complaint:"Warm room",fin
 db.hvacAudits.push({id:"audit_1",date:"2026-12-22",equipmentType:"split",equipmentLabel:"Split system",site:"Kitchen 1",technician:"Tech",summary:{pass:5,attention:1,na:0,not_checked:2},readings:"Return 9 C",defects:"Filter blocked",items:[{title:"Filter",status:"attention",evidence:"Blocked"}]});
 db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
 db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"}];
+db.jobs[db.jobs.indexOf(held)].serviceCallId="missing";
+assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:16:00.000Z",""),/linked service call is missing/);
+db.jobs[db.jobs.indexOf(held)].serviceCallId="call_1";
+db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"missing"}];
+assert.throws(()=>W.finalizeReport(db,j.id,"2026-12-22T12:17:00.000Z",""),/linked inspection is missing/);
+db.jobs[db.jobs.indexOf(held)].inspectionRefs=[{kind:"hvac",id:"audit_1"}];
 assert.equal(W.getServiceCall(db,"call_1").complaint,"Warm room");
 assert.equal(W.getInspection(db,"hvac","audit_1").equipmentLabel,"Split system");
 assert.match(W.formatInspection(W.getInspection(db,"hvac","audit_1"),"hvac"),/Filter blocked/);
