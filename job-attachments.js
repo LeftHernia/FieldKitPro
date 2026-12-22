@@ -65,7 +65,7 @@ async function cleanupOrphans(db){
     var photoKey=photos[n]&&String(photos[n].key||"");
     if(!/^jobimg_[A-Za-z0-9_-]{1,160}$/.test(photoKey)||seen[photoKey])continue;
     seen[photoKey]=1;
-    if(isReferenced(db,photoKey)){retained++;continue}
+    if(isReferenced(db,photoKey))continue;
     try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(photoKey);removed++}catch(e){remaining.push(photoKey)}
    }
   }catch(e){}
