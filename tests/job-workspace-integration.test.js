@@ -29,6 +29,8 @@ assert.match(workspace,/Finalize \/ refresh customer report/);
 assert.match(workspace,/finalizeReport:finalizeReport/);
 assert.match(html,/function finalizeJobReport\(\)/);
 assert.match(html,/function addJobAttachment\(\)/);
+assert.match(html,/FieldKitHEIC\.decode\(file,lib,window\)/,"HEIC/HEIF evidence is converted through the validated decoder");
+assert.match(workspace,/attachmentRefs/,"job report snapshots retain evidence references");
 assert.match(html,/function printJobReport\(\)/);
 assert.match(html,/validateAttachments\(imported,photos\)/,"backup import validates every job attachment against stored photo data");
 assert.match(html,/<script src="job-attachments\.js"><\/script>/);
