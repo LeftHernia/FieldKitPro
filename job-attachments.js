@@ -38,7 +38,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
   if(verified!==data)throw new Error("The staged photo could not be verified after writing.");
   var old=j,index=db.jobs.indexOf(j);if(index<0||findJob(db,jobId)!==j)throw new Error("The job changed while the photo was being prepared. Retry the attachment.");var next=JSON.parse(JSON.stringify(j));
   next.attachmentRefs=Array.isArray(next.attachmentRefs)?next.attachmentRefs:[];
-  var ref={id:attachmentId,store:"i",key:key,mediaType:file.type,capturedAt:now,purpose:purpose};
+  var ref={id:attachmentId,store:"i",key:key,mediaType:file.type,capturedAt:now,purpose:purpose,fileName:String(file.name||"evidence"),sizeBytes:file.size};
   next.attachmentRefs.push(ref);next.updatedAt=now;next.revision=(Number(j.revision)||0)+1;
   if(next.report&&next.report.snapshot)next.report.current=false;
   db.jobs[index]=next;
