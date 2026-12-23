@@ -1,0 +1,106 @@
+(function(root){
+"use strict";
+var pending=null;
+var fields=["complaint","condition","readings","diagnosis","work","parts","labor","restrictions","followup"];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function jobs(){return Array.isArray(root.DB&&root.DB.jobs)?root.DB.jobs:[]}
+function find(id){return jobs().filter(function(j){return String(j.id)===String(id)})[0]||null}
+function active(){return find(root.FieldKitJobContext.getActiveJobId())}
+function unit(id){return (root.DB.units||[]).filter(function(u){return String(u.id)===String(id)})[0]||null}
+function field(k){var e=root.document.getElementById("job_"+k);return e?String(e.value||"").trim():""}
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function persist(before){if(root.save())return true;root.DB=before;return false}
+function saveForm(){
+ var id=field("id"),asset=field("asset"),u=unit(asset),existing=id?find(id):null;
+ if(!u){root.alert("Select a saved asset first.");return null}
+ if(id&&!existing){root.alert("Job not found.");return null}
+ if(existing&&["completed","cancelled"].indexOf(existing.status)>=0){root.alert("This job is closed.");return null}
+ if(existing&&String(existing.unitId||existing.unit||"")!==asset&&(existing.serviceCallId||(existing.pmCallIds||[]).length||(existing.inspectionRefs||[]).length)){root.alert("The asset cannot change after records are linked.");return null}
+ var before=clone(root.DB),now=new Date().toISOString();
+ try{
+  root.FieldKitJobSchema.migrateDatabase(root.DB);
+  var j=existing||{id:"job_"+root.uid(),createdAt:now,status:"in_progress",inspectionRefs:[],pmCallIds:[]};
+  j.unitId=asset;j.siteSnapshot=u.site||u.name||"";j.updatedAt=now;
+  fields.forEach(function(k){j[k]=field(k)});
+  if(!existing)root.DB.jobs.push(j);
+  root.FieldKitJobSchema.validateJobLinks(root.DB);
+  if(!persist(before))return null;
+  try{root.FieldKitJobContext.setActiveJob(j.id,root.DB)}catch(e){root.alert("Job saved, but active selection could not be stored: "+e.message)}
+  pending=null;
+  return j;
+ }catch(e){root.DB=before;root.alert(e.message||String(e));return null}
+}
+function render(){
+ var j=active(),selected=j?String(j.unitId||j.unit||""):"";
+ var opts='<option value="">Select asset</option>'+(root.DB.units||[]).map(function(u){return '<option value="'+esc(u.id)+'"'+(String(u.id)===selected?" selected":"")+'>'+esc([u.site||u.name,u.brand,u.model,u.serial].filter(Boolean).join(" · "))+'</option>'}).join("");
+ var labels={complaint:"Complaint / symptoms",condition:"Initial condition",readings:"Readings and evidence notes",diagnosis:"Diagnosis",work:"Work performed",parts:"Parts used",labor:"Labor / time",restrictions:"Operational restrictions",followup:"Follow-up"};
+ var list=jobs().map(function(x){return '<div><button class="g" data-job-id="'+esc(x.id)+'" onclick="FieldKitJobWorkspace.open(this.dataset.jobId)">'+esc(x.siteSnapshot||x.id)+' · '+esc(x.complaint||x.status)+'</button><button class="g" data-job-id="'+esc(x.id)+'" onclick="FieldKitJobWorkspace.exportReport(this.dataset.jobId)">Report</button></div>'}).join("");
+ return '<h2>Work</h2><div class="c"><h3>'+(j?"Continue job":"New service job")+'</h3><input type="hidden" id="job_id" value="'+esc(j&&j.id||"")+'"><label class="m">Asset / site<select id="job_asset">'+opts+'</select></label>'+
+ fields.map(function(k){return '<label class="m">'+labels[k]+'<textarea id="job_'+k+'">'+esc(j&&j[k]||pending&&pending[k]||"")+'</textarea></label>'}).join("")+
+ '<button class="b" onclick="FieldKitJobWorkspace.save()">Save job</button><button class="g" onclick="FieldKitJobWorkspace.newAsset()">Create / edit asset</button><button class="g" onclick="FieldKitJobWorkspace.route(\'units\')">Asset / nameplate</button><button class="g" onclick="FieldKitJobWorkspace.route(\'inspect\')">Inspect</button><button class="g" onclick="FieldKitJobWorkspace.route(\'log\')">Service log</button><button class="g" onclick="FieldKitJobWorkspace.route(\'pm\')">PM visit</button><button class="g" onclick="FieldKitJobWorkspace.report()">Export job report</button><button class="g" onclick="FieldKitJobWorkspace.complete()">Complete job</button></div>'+
+ '<div class="c"><h3>Jobs</h3><button class="g" onclick="FieldKitJobWorkspace.newJob()">New job</button>'+list+'</div>';
+}
+function open(id){var j=find(id);if(j&&["completed","cancelled"].indexOf(j.status)>=0)return exportReport(id);try{pending=null;root.FieldKitJobContext.setActiveJob(id,root.DB);root.FK_JOB_ROUTE="";root.tab="work";root.view()}catch(e){root.alert(e.message)}}
+function newJob(){try{pending=null;root.FieldKitJobContext.clearActiveJob();root.FK_JOB_ROUTE="";root.tab="work";root.view()}catch(e){root.alert(e.message)}}
+function save(){var j=saveForm();if(j){root.FK_JOB_ROUTE="";root.view()}return !!j}
+function route(target){
+ var j=saveForm();if(!j)return;
+ if(target==="inspect"){root.FK_JOB_ROUTE="inspect";root.tab="inspect"}
+ else{root.FK_JOB_ROUTE=target;root.tab=target}
+ root.view();
+ if(target==="units"&&typeof root.editUnit==="function")root.editUnit(j.unitId);
+ if(target==="log"){
+  var sel=root.document.getElementById("cu");if(sel)sel.value=j.unitId;
+  var complaint=root.document.getElementById("cc");if(complaint&&!complaint.value)complaint.value=j.complaint||"";
+ }
+}
+function inspect(kind){
+ if(["hvacAudit","equipmentAudit"].indexOf(kind)<0)return;
+ var fromJob=root.FK_JOB_ROUTE==="inspect";root.FK_JOB_ROUTE=fromJob?"inspect":"";root.tab=kind;root.view();if(fromJob)prepareInspection(kind);
+}
+function newAsset(){
+ if(active()){var j=saveForm();if(!j)return;root.FK_JOB_ROUTE="units";root.tab="units";root.view();return}
+ pending={};fields.forEach(function(k){pending[k]=field(k)});
+ root.FK_JOB_ROUTE="units";root.tab="units";root.view();
+}
+function back(){root.FK_JOB_ROUTE="";root.tab="work";root.view()}
+function inspectView(){return '<h2>Inspect</h2><div class="c"><button class="g" onclick="FieldKitJobWorkspace.inspect(&quot;hvacAudit&quot;)">HVAC inspection</button><button class="g" onclick="FieldKitJobWorkspace.inspect(&quot;equipmentAudit&quot;)">Refrigeration, kitchen or laundry inspection</button></div>'}
+function prepareInspection(kind){
+ var j=active();if(!j||root.FK_JOB_ROUTE!=="inspect")return;
+ root.FK_JOB_ROUTE=kind;
+ var prefix=kind==="hvacAudit"?"hva":"eka",sel=root.document.getElementById(prefix+"-unit");
+ if(sel){sel.value=j.unitId;var api=kind==="hvacAudit"?root.FieldKitHVACAudit:root.FieldKitEquipmentAudit;if(api)api.unitChanged()}
+}
+function link(kind,record){
+ var route=root.FK_JOB_ROUTE,expected=kind==="serviceCall"?(record.type==="PM"?"pm":"log"):kind==="hvac"?"hvacAudit":"equipmentAudit";
+ if(route!==expected)return function(){};
+ var j=active();if(!j)throw new Error("Select an active job first.");
+ return root.FieldKitJobRecords.linkRecord(root.DB,record,kind,j.id);
+}
+function complete(){
+ var j=saveForm();if(!j)return;
+ if(!j.complaint||!j.diagnosis||!j.work||!(j.inspectionRefs||[]).length){root.alert("Record the complaint, diagnosis, work and an inspection before completing the job.");return}
+ var before=clone(root.DB);j.status="completed";j.updatedAt=new Date().toISOString();
+ if(!persist(before))return;
+ root.FieldKitJobContext.clearActiveJob();root.FK_JOB_ROUTE="";root.view();
+}
+async function report(){var j=saveForm();if(j)return exportReport(j.id)}
+async function exportReport(id){
+ var j=find(id);if(!j){root.alert("Job not found.");return}
+ try{
+  root.FieldKitJobSchema.validateJobLinks(root.DB);
+  var u=unit(j.unitId);if(!u)throw new Error("Linked asset is missing.");var photo=await root.iget(j.unitId);if(u.img&&!photo)throw new Error("Original nameplate photo is missing. Restore it before exporting.");
+  var calls=(root.DB.calls||[]).filter(function(x){return String(x.jobId||"")===String(j.id)});
+  var inspections=(root.DB.hvacAudits||[]).concat(root.DB.equipmentAudits||[]).filter(function(x){return String(x.jobId||"")===String(j.id)});
+  var payload={format:"FieldKitProJobReport",generatedAt:new Date().toISOString(),job:clone(j),asset:clone(u),serviceCalls:clone(calls),inspections:clone(inspections),nameplatePhoto:photo||null};
+  var image=typeof photo==="string"&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(photo)?'<img alt="Nameplate evidence" style="max-width:100%" src="'+esc(photo)+'">':"";
+  var html='<!doctype html><html lang="en"><meta charset="utf-8"><title>FieldKit Pro service report</title><h1>Service report</h1><p>Job '+esc(j.id)+' · '+esc(payload.generatedAt)+'</p><h2>Job details</h2><pre>'+esc(JSON.stringify(payload.job,null,2))+'</pre><h2>Asset</h2><pre>'+esc(JSON.stringify(payload.asset,null,2))+'</pre>'+image+'<h2>Service calls</h2><pre>'+esc(JSON.stringify(payload.serviceCalls,null,2))+'</pre><h2>Inspections</h2><pre>'+esc(JSON.stringify(payload.inspections,null,2))+'</pre><h2>Report data</h2><pre>'+esc(JSON.stringify(payload,null,2))+'</pre></html>';
+  var blob=new Blob([html],{type:"text/html"}),url=URL.createObjectURL(blob),a=root.document.createElement("a");
+  a.href=url;a.download="fieldkit-job-"+j.id+".html";a.click();setTimeout(function(){URL.revokeObjectURL(url)},1500);
+ }catch(e){root.alert("Report export failed: "+(e.message||String(e)))}
+}
+function more(){return '<h2>More</h2><div class="c">'+[["home","Dashboard"],["log","Service log"],["tools","Calculators / settings"],["dev","Devices"],["sym","Symbols"],["ai","AI prompts"]].map(function(x){return '<button class="g" data-section="'+x[0]+'" onclick="FieldKitJobWorkspace.section(this.dataset.section)">'+esc(x[1])+'</button>'}).join("")+"</div>"}
+function section(t){if(["home","log","tools","dev","sym","ai"].indexOf(t)<0)return;root.FK_JOB_ROUTE="";root.tab=t;root.view()}
+var api={more:more,section:section,newAsset:newAsset,inspect:inspect,inspectView:inspectView,back:back,exportReport:exportReport,render:render,open:open,newJob:newJob,save:save,route:route,prepareInspection:prepareInspection,link:link,complete:complete,report:report,active:active};
+root.FieldKitJobWorkspace=api;
+})(typeof window!=="undefined"?window:globalThis);
