@@ -41,6 +41,8 @@ jobs:
         run: node --check ai-review.js
       - name: Universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
+      - name: Fast offline OCR geometry interpretation tests
+        run: node tests/fast-ocr-geometry.test.js
       - name: Universal offline OCR coverage across unseen equipment
         run: node tests/universal-offline-coverage.test.js
       - name: v43 parser safety and raw OCR provenance tests
