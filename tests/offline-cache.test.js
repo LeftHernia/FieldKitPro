@@ -10,7 +10,7 @@ assert(scriptStart >= 0 && scriptEnd > scriptStart, "application inline script e
 new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html inline script" });
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("FieldKitReportQueue"), "local report queue is integrated");
-assert(html.includes("fieldkit-pro-v48-local-only"), "readiness checks retain the existing cache namespace");
+assert(html.includes("fieldkit-pro-v49-ocr-review"), "readiness checks retain the existing cache namespace");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
 assert(!source.includes("ocr/libheif.js"), "no third-party HEIC decoder is cached");

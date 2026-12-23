@@ -65,6 +65,14 @@
     match(/\b(?:INPUT\s*POWER|POWER\s*INPUT|RATED\s*POWER|TOTAL\s*POWER)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"powerKW",function(v){return v+" kW";});
     if(!out.powerKW)match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"unclassifiedPowerKW",function(v){return v+" kW";});
     // Brand/manufacturer requires explicit label or a corporate suffix.
+    // A standalone manufacturer label may be followed by a company name on the next line.
+    // Reject numeric identifiers and other field labels rather than guessing.
+    for(var li=0;li+1<lines.length&&!out.brand;li++){
+      if(!/^(?:MANUFACTURER|MANUFACTURED BY|MADE BY|BRAND)\s*[:=#-]?$/.test(lines[li]))continue;
+      var next=lines[li+1];
+      if(/^[A-Z][A-Z &' .-]{2,48}$/.test(next)&&! /\b(?:MODEL|SERIAL|TYPE|VOLTAGE|PHASE|POWER|INPUT|CURRENT|MCA|RLA|FLA|LRA|MADE|COUNTRY)\b/.test(next))
+        add(out,"brand",next,"manufacturer-next-line");
+    }
     lines.forEach(function(line){
       var B=clean(line),bm=B.match(/\b(?:MANUFACTURER|MANUFACTURED\s*BY|MADE\s*BY|BRAND)\s*[:=#-]?\s*([A-Z][A-Z0-9&.' -]{1,48}?)(?=\s+(?:MODEL|MOD\.?|SERIAL|S\/N|MADE\s*IN|COUNTRY)|$)/);
       if(!bm)bm=B.match(/^([A-Z][A-Z0-9&.' -]{2,42}?)\s+(?:CORP(?:ORATION)?\.?|COMPANY|CO\.?|LTD\.?|LIMITED|INC(?:ORPORATED)?\.?|GMBH|S\.?A\.?|B\.?V\.?)\b/);

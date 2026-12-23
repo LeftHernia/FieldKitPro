@@ -46,6 +46,9 @@ const tests=[
   }
 ];
 tests.forEach(t=>{const got=values(t.raw);Object.keys(t.expected).forEach(k=>assert.strictEqual(got[k],t.expected[k],t.name+" / "+k));});
+assert.strictEqual(values("MANUFACTURER:\nNORTHSTAR COMMERCIAL\nMODEL: NS-400").brand,"NORTHSTAR COMMERCIAL","standalone manufacturer label");
+assert.strictEqual(values("MANUFACTURER:\nMODEL NS-400").brand,undefined,"do not infer a brand from a model label");
+assert.strictEqual(values("MANUFACTURER:\nNS400").brand,undefined,"do not infer a brand from an identifier");
 const rice=values("Rice Cooker 1.8 L\nModel No.:RC-001\n220-240V~/50/60Hz/700W\nBatch No:P0-000296");assert.strictEqual(rice.serial,undefined,"batch must not be serial");assert.strictEqual(rice.amps,undefined,"capacity must not be current");
 
 const boxes=[

@@ -67,6 +67,8 @@ jobs:
         run: node tests/offline-cache-preservation.test.js
       - name: Offline notice cache transition tests
         run: node tests/offline-notice-transition.test.js
+      - name: OCR form preservation tests
+        run: node tests/ocr-form-preservation.test.js
       - name: Compile HEIC helper
         run: node --check ocr/heic-image.js
       - name: Compile HVAC Audit module
