@@ -16,20 +16,20 @@
   <p class="meta"><strong>Draft notice:</strong> This page is not ready for public launch until the publisher identity, legal jurisdiction, retention periods, processing roles and contact details are confirmed and reviewed by qualified counsel.</p>
   <div class="meta"><strong>Publisher / Data Controller:</strong> JoCE Technology ([Registered Legal Entity &amp; City/Country]) &nbsp;|&nbsp; <strong>Effective Date:</strong> December 21, 2026 &nbsp;|&nbsp; <strong>Contact:</strong> <a href="mailto:fieldkitpro@gmail.com">fieldkitpro@gmail.com</a></div>
 
-  <p>FieldKit Pro is an offline-first field utility developed by JoCE Technology for commercial kitchen and HVACR technicians. This policy explains what data the app accesses, how it is handled, and your privacy rights.</p>
+  <p>FieldKit Pro is a local-first offline field utility developed by JoCE Technology for HVACR, commercial refrigeration, commercial kitchen and commercial laundry technicians. This policy explains what data the app accesses, how it is handled, and your privacy rights.</p>
 
   <h2>1. Camera &amp; Nameplate Photos</h2>
-  <p>FieldKit Pro requests camera or photo-library access solely so you can scan equipment dataplates and attach photos to your equipment records. OCR text recognition runs locally on your device where supported. Ordinary local saving does not upload photos. If you choose Send Report and confirm the upload notice, the complete equipment form, OCR text and attached nameplate image may be sent to the Supabase project configured by the publisher.</p>
+  <p>FieldKit Pro requests camera or photo-library access only when you choose to capture or attach equipment photos. Nameplate OCR runs locally on your device. Photos, OCR text and equipment records are stored locally; the app does not upload them to a publisher cloud service or third-party AI provider.</p>
 
   <h2>2. Local Device Storage &amp; Hosting Logs</h2>
   <p>Equipment records, preventive maintenance logs, and nameplate thumbnails are stored locally on your device. Exporting a backup or CSV file places that file under your control. Clearing browser/app storage or uninstalling the app removes local data unless you exported a backup first.</p>
   <p>When you load the web app over the internet, our hosting provider (such as GitHub Pages) may automatically process standard technical server logs (including IP address, browser type, and request timestamps) for security and delivery.</p>
 
-  <h2>3. Optional Cloud Reports</h2>
-  <p>Cloud reporting is optional and requires an authenticated account. When you select Send Report and confirm the notice, the app transmits equipment identity, site/location text, nameplate readings, Other Notes, OCR output and the attached nameplate image (if present) to the configured Supabase backend. Reports are associated with your signed-in account and stored in a private database/storage bucket. A local retry queue is used when the device is offline or delivery fails. Cloud processing is not enabled until the publisher configures the backend, access controls, retention and support procedures.</p>
-  <p>Reports may contain facility-sensitive details, equipment serial numbers or customer information entered by the technician. Do not submit personal or confidential information unless authorised. Contact the publisher to request access, correction or deletion. The publisher must set and disclose a retention period and AI provider before public launch.</p>
-  <h2>4. Optional Online AI Second Opinion</h2>
-  <p>If you use the optional manual AI scan, the selected image may be sent directly from your device to the AI provider using the key you supplied. Separately, if the publisher enables the report-analysis worker, submitted report text and equipment readings may be sent from the cloud backend to Google Gemini for advisory analysis. The supplied Gemini API key is currently stored in browser local storage on that device and is used for direct provider requests; it is not protected by server-side secret management. Do not enter a production-sensitive key on a shared device. This browser-side flow is a known security limitation pending migration to a server-side proxy. The AI provider processes the submitted information under its own terms and privacy policy. If the technician separately opts into email notification, a short analysis summary and action/safety counts are sent to the account email; equipment site, serial and image details are not included in that notification. Do not submit personal or confidential customer information unless authorised. The publisher must configure and disclose the provider, data-processing terms and retention before enabling this worker.</p>
+  <h2>3. Local Service Reports &amp; Backups</h2>
+  <p>Service reports, equipment details, OCR text and attached report photos are saved on the device using browser storage. The app provides local report export and full backup/restore. No authenticated account, cloud report queue, remote report analysis or automatic report upload is included. Users should export backups regularly. Clearing browser/app storage or uninstalling the app may permanently remove local data and attachments unless a verified backup exists.</p>
+  <p>Reports may contain facility-sensitive details, equipment serial numbers or customer information. Keep the device secure and do not share exported reports or backups with unauthorised people.</p>
+  <h2>4. External AI Tools</h2>
+  <p>FieldKit Pro does not include an AI-provider API integration, does not store third-party AI API keys and does not send equipment photos or records to an AI provider. The app may provide copy-only prompt templates. If you independently copy information from the app into an external service, that transfer is outside FieldKit Pro and is governed by that provider’s terms and privacy policy. Do not include confidential site/customer information unless you are authorised.</p>
 
   <h2>5. No Ads &amp; No Tracking</h2>
   <p>FieldKit Pro does not sell personal data, does not display third-party advertising, and does not embed behavioral tracking SDKs.</p>
@@ -44,7 +44,7 @@
   <div class="box">Automated OCR values are provided as a convenience only. Qualified technicians must always verify extracted electrical, gas, pressure, and refrigerant ratings directly against the physical equipment nameplate and manufacturer manual before servicing equipment.</div>
 
   <h2>9. Policy Updates &amp; Contact</h2>
-  <p>We may update this Privacy Policy as we add features (such as optional cloud storage sync). Material changes will be reflected by updating the Effective Date above. For privacy questions or requests, contact <a href="mailto:fieldkitpro@gmail.com">fieldkitpro@gmail.com</a>.</p>
+  <p>We may update this Privacy Policy when the app’s data handling changes. Material changes will be reflected by updating the Effective Date above. For privacy questions or requests, contact <a href="mailto:fieldkitpro@gmail.com">fieldkitpro@gmail.com</a>.</p>
 
   <p class="meta">&copy; 2026 JoCE Technology. All rights reserved.</p>
 </body>

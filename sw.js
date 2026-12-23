@@ -1,13 +1,12 @@
 /* FieldKit Pro v46 report queue release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
 "use strict";
-const CACHE = "fieldkit-pro-v47-notice-shell";
-const PREVIOUS_CACHE = "fieldkit-pro-v41-offline-ocr";
+const CACHE = "fieldkit-pro-v48-local-only";
+const PREVIOUS_CACHE = "fieldkit-pro-v47-notice-shell";
 const CACHE_PREFIX = "fieldkit-pro-";
 const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
-  "ocr/libheif.js",
   "ocr/det.onnx",
   "ocr/rec.onnx",
   "ocr/dict.txt",
@@ -16,7 +15,6 @@ const OCR_ASSETS = [
   "ocr/ort-wasm-simd-threaded.wasm"
 ];
 const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);
-const HEIC_CODEC_SOURCE = "https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js";
 const STATUS_URL = new URL("./__offline-assets-status.json", self.registration.scope).href;
 
 async function putVerified(cache, url, response) {
@@ -62,7 +60,8 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Copy prepared OCR assets without modifying the active worker's cache.
-    const previous = (await caches.keys()).includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : null;
+    const keys = await caches.keys();
+    const previous = keys.includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : keys.includes("fieldkit-pro-v41-offline-ocr") ? await caches.open("fieldkit-pro-v41-offline-ocr") : null;
     if (previous) {
       for (const path of OCR_ASSETS.concat(["licenses/onnxruntime-MIT.txt"])) {
         const url = new URL(path, self.registration.scope).href;
@@ -116,7 +115,7 @@ async function prepareOcrAssets(port) {
             const timer = setTimeout(() => controller.abort(), 240000);
             let response;
             try {
-              const sourceUrl = path === "ocr/libheif.js" ? HEIC_CODEC_SOURCE : url;
+              const sourceUrl = url;
               response = await fetch(new Request(sourceUrl, { cache: "reload", mode: sourceUrl === url ? "same-origin" : "cors", signal: controller.signal }));
             } finally {
               clearTimeout(timer);
@@ -196,29 +195,6 @@ self.addEventListener("fetch", event => {
   }
 
   const cacheKey = event.request.url;
-  if (url.pathname.endsWith("/ocr/libheif.js")) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      const hit = await cache.match(event.request.url);
-      if (hit) return hit;
-      const response = await fetch(new Request(HEIC_CODEC_SOURCE, { cache: "reload", mode: "cors" }));
-      await putVerified(cache, event.request.url, response);
-      let status = null;
-      try {
-        const statusResponse = await cache.match(STATUS_URL);
-        status = statusResponse ? await statusResponse.json() : null;
-      } catch (error) {}
-      const cached = status && Array.isArray(status.cached) ? status.cached.slice() : CORE_SHELL.slice();
-      if (cached.indexOf("ocr/libheif.js") < 0) cached.push("ocr/libheif.js");
-      const failed = status && Array.isArray(status.failed) ? status.failed.filter(item => item.path !== "ocr/libheif.js") : [];
-      try { await writeStatus(cache, cached, failed); } catch (statusError) {}
-      return response;
-    })().catch(error => new Response("HEIC decoder unavailable: " + (error && error.message ? error.message : String(error)), {
-      status: 503, headers: { "Content-Type": "text/plain" }
-    })));
-    return;
-  }
-
   if (isHtmlRequest(event.request, url)) {
     event.respondWith((async () => {
       try {

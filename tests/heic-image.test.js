@@ -26,14 +26,6 @@ const HEIC = require("../ocr/heic-image.js");
     setTimeout:(fn)=>setTimeout(fn,1000),
     clearTimeout:(id)=>clearTimeout(id)
   };
-  const fakeLib={HeifDecoder:function(){this.decode=()=>[{
-    get_width:()=>2,get_height:()=>1,
-    display:(pixels,done)=>{pixels.data.set([255,0,0,255,0,255,0,255]);done(pixels)}
-  }] }};
-  const canvas=await HEIC.decode(file("test.heic","image/heic",[1,2,3]),fakeLib,fakeEnv);
-  assert.strictEqual(canvas.width,2,"decoded canvas width");
-  assert.strictEqual(canvas.height,1,"decoded canvas height");
-  assert.strictEqual(written,true,"decoded pixels copied into canvas");
-  await assert.rejects(()=>HEIC.decode({size:HEIC.maxFileBytes+1,arrayBuffer:async()=>new ArrayBuffer(0)},fakeLib,fakeEnv),/50 MiB/);
-  console.log("HEIC/HEIF detection and conversion safety tests passed.");
-})().catch(error=>{console.error(error);process.exitCode=1});
+  assert.equal(HEIC.decode, undefined, "no third-party decoder is exposed");
+  console.log("Native image format detection tests passed.");
+})().catch(e=>{console.error(e);process.exitCode=1;});
