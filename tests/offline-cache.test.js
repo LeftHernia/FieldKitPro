@@ -80,6 +80,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/index.html"), "core shell cached");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/hvac-audit.js"), "HVAC Audit module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/equipment-audit.js"), "Equipment Audit module is cached in the offline core shell");
+  assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/equipment-recognition.js"), "Equipment recognition helper is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/report-queue.js"), "report queue module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/heic-image.js"), "HEIC helper is cached in the offline core shell");
 
@@ -101,7 +102,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 20, "eleven core shell resources plus nine OCR/HEIC assets should be cached");
+  assert.strictEqual(done.cached.length, 21, "twelve core shell resources plus nine OCR/HEIC assets should be cached");
   const progress = messages.filter(x => x.type === "progress");
   assert.strictEqual(progress.length, 9, "one progress update is emitted per OCR/HEIC asset");
   assert(progress.every((x, i) => x.completed === i + 1 && x.total === 9), "OCR progress must stay within 1/9 through 9/9");

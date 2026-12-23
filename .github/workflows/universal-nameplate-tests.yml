@@ -30,6 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Equipment recognition and current OCR tests
+        run: node tests/equipment-recognition.test.js
       - name: Universal nameplate regression tests
         run: node tests/universal-nameplate.test.js
       - name: v43 parser safety and raw OCR provenance tests
