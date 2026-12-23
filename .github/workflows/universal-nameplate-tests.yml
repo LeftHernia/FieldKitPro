@@ -55,6 +55,8 @@ jobs:
         run: node tests/backup-import-safety.test.js
       - name: Report queue IndexedDB tests
         run: node tests/report-queue.test.js
+      - name: Report queue corruption preservation tests
+        run: node tests/report-queue-corruption.test.js
       - name: Offline cache lifecycle and parser refresh tests
         run: node tests/offline-cache.test.js
       - name: Offline cache upgrade preservation tests
