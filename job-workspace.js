@@ -14,7 +14,7 @@ function create(db,input,id,now){
  var reported=String(input.complaint||"").trim();
  if(!unitId&&!reported)throw new Error("Select an asset or enter the customer-reported complaint before creating a job.");
  var site=String(input.siteSnapshot|| (u&&(u.site||u.name)) ||"").trim();
- return {id:id,schemaVersion:1,status:"draft",createdAt:now,updatedAt:now,revision:1,unitId:unitId,siteSnapshot:site,assetSnapshot:snapshot(u),complaint:{reported:reported,reportedAt:reported?now:null,source:"customer"},initialCondition:"",readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:[{from:null,to:"draft",at:now,reason:"Job created"}],report:{generatedAt:null,snapshot:null},sync:{state:"local_only",idempotencyKey:id}};
+ return {id:id,schemaVersion:1,status:"draft",createdAt:now,updatedAt:now,revision:1,unitId:unitId,siteSnapshot:site,assetSnapshot:snapshot(u),complaint:{reported:reported,reportedAt:reported?now:null,source:"customer"},initialCondition:"",readings:[],attachmentRefs:[],diagnosis:"",workPerformed:"",parts:[],labor:[],operatingRestrictions:[],followUp:[],serviceCallId:null,inspectionRefs:[],statusHistory:[{from:null,to:"draft",at:now,reason:"Job created"}],report:{generatedAt:null,snapshot:null,history:[],current:false},sync:{state:"local_only",idempotencyKey:id}};
 }
 function update(db,id,patch,now){
  var old=job(db,id);if(!old)throw new Error("Job not found.");
@@ -22,7 +22,7 @@ function update(db,id,patch,now){
  patch=patch||{};var next=JSON.parse(JSON.stringify(old));
  ["siteSnapshot","initialCondition","diagnosis","workPerformed"].forEach(function(k){if(patch[k]!==undefined)next[k]=String(patch[k]).trim()});
  if(patch.complaint!==undefined){next.complaint=next.complaint||{};next.complaint.reported=String(patch.complaint).trim();next.complaint.reportedAt=now;next.complaint.source="customer"}
- next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
+ next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;if(next.report&&next.report.snapshot)next.report.current=false;
  db.jobs[db.jobs.indexOf(old)]=next;return next;
 }
 function linkAsset(db,id,unitId,now){
@@ -30,7 +30,7 @@ function linkAsset(db,id,unitId,now){
  if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Reopen the job before changing its asset.");
  if(old.unitId&&String(old.unitId)!==String(unitId))throw new Error("This job already has an asset. Changing it after creation requires a reviewed correction.");
  if(old.serviceCallId||(old.inspectionRefs||[]).length)throw new Error("The job already has linked service records. Its asset cannot be changed.");
- var next=JSON.parse(JSON.stringify(old));next.unitId=String(unitId);next.siteSnapshot=next.siteSnapshot||u.site||u.name||"";next.assetSnapshot=snapshot(u);next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
+ var next=JSON.parse(JSON.stringify(old));next.unitId=String(unitId);next.siteSnapshot=next.siteSnapshot||u.site||u.name||"";next.assetSnapshot=snapshot(u);next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;if(next.report&&next.report.snapshot)next.report.current=false;
  db.jobs[db.jobs.indexOf(old)]=next;return next;
 }
 function setStatus(db,id,status,reason,now,reopen){
@@ -40,6 +40,7 @@ function setStatus(db,id,status,reason,now,reopen){
  var allowed={draft:["in_progress","cancelled"],in_progress:["on_hold","completed","cancelled"],on_hold:["in_progress","completed","cancelled"],completed:["in_progress"],cancelled:["in_progress"]};
  if((reopen&&["completed","cancelled"].indexOf(old.status)>=0&&status!=="in_progress")||(!reopen&&(allowed[old.status]||[]).indexOf(status)<0))throw new Error("This job status transition is not allowed.");
  if(status==="completed"&&!old.unitId)throw new Error("Link the job to its asset before completing it.");
+ if(status==="completed"&&(!old.report||!old.report.snapshot||old.report.current!==true))throw new Error("Finalize or refresh the customer report before completing the job.");
  var next=JSON.parse(JSON.stringify(old));next.status=status;next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
  next.statusHistory=Array.isArray(next.statusHistory)?next.statusHistory:[];
  next.statusHistory.push({from:old.status,to:status,at:now,reason:String(reason||"Status changed").trim()});
@@ -47,7 +48,7 @@ function setStatus(db,id,status,reason,now,reopen){
 }
 function appendEntry(db,id,collection,entry,now){
  var old=job(db,id);if(!old)throw new Error("Job not found.");if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Closed jobs are read-only. Reopen the job before editing.");
- var next=JSON.parse(JSON.stringify(old));next[collection]=Array.isArray(next[collection])?next[collection]:[];next[collection].push(entry);next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;db.jobs[db.jobs.indexOf(old)]=next;return next;
+ var next=JSON.parse(JSON.stringify(old));next[collection]=Array.isArray(next[collection])?next[collection]:[];next[collection].push(entry);next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;if(next.report&&next.report.snapshot)next.report.current=false;db.jobs[db.jobs.indexOf(old)]=next;return next;
 }
 function addReading(db,id,input,entryId,now){
  input=input||{};var point=String(input.point||"").trim(),value=String(input.value==null?"":input.value).trim(),unit=String(input.unit||"").trim();
@@ -67,6 +68,36 @@ function addTextItem(db,id,collection,value,entryId,now){
  if(["operatingRestrictions","followUp"].indexOf(collection)<0)throw new Error("Unsupported job note type.");
  var text=String(value||"").trim();if(!text)throw new Error("Enter a note before saving.");
  return appendEntry(db,id,collection,{id:entryId,text:text,createdAt:now},now);
+}
+function finalizeReport(db,id,now,reason){
+ var old=job(db,id);if(!old)throw new Error("Job not found.");
+ if(["completed","cancelled"].indexOf(old.status)>=0)throw new Error("Reopen the job before finalizing a report.");
+ if(old.status==="draft")throw new Error("Start the job before finalizing the customer report.");
+ if(!old.unitId)throw new Error("Link the job to its asset before finalizing the report.");
+ if(!(old.complaint&&String(old.complaint.reported||"").trim()))throw new Error("Record the customer-reported complaint before finalizing the report.");
+ if(!(String(old.diagnosis||"").trim()||String(old.workPerformed||"").trim()))throw new Error("Record the diagnosis or work performed before finalizing the report.");
+ var next=JSON.parse(JSON.stringify(old)),report=next.report||{generatedAt:null,snapshot:null,history:[],current:false};
+ report.history=Array.isArray(report.history)?report.history:[];
+ if(report.snapshot){if(!String(reason||"").trim())throw new Error("Enter a correction reason before replacing an issued report.");report.history.push({snapshot:report.snapshot,supersededAt:now,reason:String(reason).trim()})}
+ var snapshot={jobId:old.id,unitId:old.unitId,createdAt:old.createdAt,sourceRevision:old.revision,finalizedAt:now,siteSnapshot:old.siteSnapshot||"",assetSnapshot:JSON.parse(JSON.stringify(old.assetSnapshot||{})),complaint:JSON.parse(JSON.stringify(old.complaint||{})),initialCondition:old.initialCondition||"",readings:JSON.parse(JSON.stringify(old.readings||[])),diagnosis:old.diagnosis||"",workPerformed:old.workPerformed||"",parts:JSON.parse(JSON.stringify(old.parts||[])),labor:JSON.parse(JSON.stringify(old.labor||[])),operatingRestrictions:JSON.parse(JSON.stringify(old.operatingRestrictions||[])),followUp:JSON.parse(JSON.stringify(old.followUp||[])),serviceCallId:old.serviceCallId||null,inspectionRefs:JSON.parse(JSON.stringify(old.inspectionRefs||[])),attachmentRefs:JSON.parse(JSON.stringify(old.attachmentRefs||[]))};
+ report.generatedAt=now;report.snapshot=snapshot;report.current=true;next.report=report;next.updatedAt=now;next.revision=(Number(old.revision)||0)+1;
+ db.jobs[db.jobs.indexOf(old)]=next;return next;
+}
+function formatReport(s){
+ if(!s)return "";
+ var a=s.assetSnapshot||{},lines=["FIELDKIT PRO — SERVICE REPORT","Job: "+(s.jobId||""),"Created: "+(s.createdAt||""),"Asset ID: "+(s.unitId||"Not linked"),"Site: "+(s.siteSnapshot||"Not recorded"),"Asset: "+[a.brand,a.model,a.serial?"S/N "+a.serial:"",a.equipmentType].filter(Boolean).join(" · "),"Report finalized: "+(s.finalizedAt||""),"","CUSTOMER COMPLAINT",s.complaint&&s.complaint.reported||"Not recorded","","INITIAL CONDITION",s.initialCondition||"Not recorded","","READINGS"];
+ (s.readings||[]).forEach(function(x){lines.push((x.point||"Reading")+": "+(x.value||"")+" "+(x.unit||"")+(x.verified?" (verified)":" (not verified)"))});
+ if(!(s.readings||[]).length)lines.push("No readings recorded.");
+ lines.push("","DIAGNOSIS",s.diagnosis||"Not recorded","","WORK PERFORMED",s.workPerformed||"Not recorded","","PARTS");
+ (s.parts||[]).forEach(function(x){lines.push([x.description,x.partNumber,x.quantity,x.unit].filter(Boolean).join(" · "))});
+ if(!(s.parts||[]).length)lines.push("No parts recorded.");
+ lines.push("","LABOR");(s.labor||[]).forEach(function(x){lines.push([x.task,x.technician,x.hours==null?"":x.hours+" h"].filter(Boolean).join(" · "))});
+ if(!(s.labor||[]).length)lines.push("No labor entries recorded.");
+ lines.push("","OPERATING RESTRICTIONS");(s.operatingRestrictions||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.operatingRestrictions||[]).length)lines.push("None recorded.");
+ lines.push("","FOLLOW-UP");(s.followUp||[]).forEach(function(x){lines.push(x.text||String(x))});if(!(s.followUp||[]).length)lines.push("None recorded.");
+ lines.push("","EVIDENCE PHOTOS");(s.attachmentRefs||[]).forEach(function(x){lines.push((x.purpose||"Photo")+" · "+(x.fileName||"Evidence photo")+" · "+(x.mediaType||"")+" · "+(x.sizeBytes||0)+" bytes · "+(x.capturedAt||""))});if(!(s.attachmentRefs||[]).length)lines.push("No photos attached.");
+ lines.push("","Linked service call: "+(s.serviceCallId||"None"),"Linked inspections: "+(s.inspectionRefs||[]).map(function(x){return x.kind+":"+x.id}).join(", "));
+ return lines.join("\n");
 }
 function render(db,selectedId,activeId,esc){
  esc=esc||function(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
@@ -88,7 +119,7 @@ function render(db,selectedId,activeId,esc){
   if(!locked)html+='<button class="b" onclick="saveJobDetails(\''+esc(selected.id)+'\')">Save job details</button>';
   if(activeId===selected.id)html+='<button class="g" onclick="deactivateJob()">Deactivate job</button>';else if(!locked)html+='<button class="g" onclick="activateJob(\''+esc(selected.id)+'\')">Activate job</button>';
   html+='<h3>Continue this job</h3><p class="m">When activated, new service calls and audits are linked to this job.</p><button class="g" onclick="openJobTab(\'log\')">Service log</button><button class="g" onclick="openJobTab(\'hvacAudit\')">HVAC inspection</button><button class="g" onclick="openJobTab(\'equipmentAudit\')">Equipment inspection</button>';
-  if(!locked){html+='<h3>Job status</h3><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'in_progress\')">Start job</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'on_hold\')">Put on hold</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'completed\')">Complete job</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'cancelled\')">Cancel job</button>'}
+  if(!locked){html+='<h3>Job status</h3><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'in_progress\')">Start job</button><button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'on_hold\')">Put on hold</button>'+(selected.report&&selected.report.snapshot&&selected.report.current?'<button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'completed\')">Complete job</button>':'<p class="m">Finalize a current customer report before completing this job.</p>')+'<button class="g" onclick="changeJobStatus(\''+esc(selected.id)+'\',\'cancelled\')">Cancel job</button>'}
   else html+='<p class="m">This job is closed and read-only. Reopening creates a new revision and status-history entry.</p><button class="g" onclick="reopenJob(\''+esc(selected.id)+'\')">Reopen job</button>';
   html+='<h3>Readings</h3>'+(selected.readings||[]).map(function(x){return '<p class="m">'+esc(x.point)+': '+esc(x.value)+' '+esc(x.unit)+(x.verified?' · Verified':' · Unverified')+'</p>'}).join("");
   if(!locked)html+='<div class="fg2"><label class="m">Reading point<input id="jobReadingPoint" placeholder="Suction pressure, box temperature…"></label><label class="m">Value<input id="jobReadingValue" placeholder="Exact value"></label><label class="m">Unit<input id="jobReadingUnit" placeholder="kPa, °C, A…"></label><label class="m"><input id="jobReadingVerified" type="checkbox"> Technician verified</label></div><button class="g" onclick="addJobReading()">Add reading</button>';
@@ -100,6 +131,13 @@ function render(db,selectedId,activeId,esc){
   if(!locked)html+='<input id="jobRestriction" placeholder="Operating restriction or handover condition"><button class="g" onclick="addJobText(\'operatingRestrictions\')">Add restriction</button>';
   html+='<h3>Follow-up</h3>'+(selected.followUp||[]).map(function(x){return '<p class="m">'+esc(x.text||x)+'</p>'}).join("");
   if(!locked)html+='<input id="jobFollowUp" placeholder="Return visit, parts, monitoring or customer action"><button class="g" onclick="addJobText(\'followUp\')">Add follow-up</button>';
+  html+='<h3>Evidence photos</h3>'+(selected.attachmentRefs||[]).map(function(x){return '<p class="m">'+esc(x.purpose)+' · '+esc(x.fileName||'Evidence photo')+' · '+esc(x.sizeBytes||0)+' bytes · '+esc(x.capturedAt)+' <button class="g" onclick="viewJobAttachment(\''+esc(x.key)+'\')">Preview / print</button></p>'}).join("");
+  if(!locked)html+='<div class="fg2"><label class="m">Photo<input id="jobAttachmentFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="m">Purpose<select id="jobAttachmentPurpose"><option value="nameplate">Nameplate</option><option value="condition">Equipment condition</option><option value="reading">Reading / measurement</option><option value="repair">Repair evidence</option><option value="other">Other</option></select></label></div><button class="g" onclick="addJobAttachment()">Attach photo</button>';
+  html+='<button class="g" onclick="cleanupJobAttachmentOrphans()">Clean up unreferenced staged photos</button>';
+  html+='<h3>Customer report</h3>';
+  if(selected.report&&selected.report.snapshot){html+='<p class="m">'+(selected.report.current?'Finalized report is current.':'Saved report is out of date; refresh it before completing the job.')+' · '+esc(selected.report.generatedAt||"")+'</p><button class="g" onclick="printJobReport()">Print saved report</button>'}
+  else html+='<p class="m">No customer report has been finalized.</p>';
+  if(!locked)html+='<label class="m">Correction reason (required when replacing an issued report)<input id="jobReportReason" placeholder="Required only when refreshing a saved report"></label><button class="b" onclick="finalizeJobReport()">Finalize / refresh customer report</button>';
   html+='<h3>Linked records</h3><p class="m">Service call: '+esc(selected.serviceCallId||"None yet")+' · Inspections: '+esc((selected.inspectionRefs||[]).length)+'</p></div>';
  }else{
   html+='<div class="c"><h3>Start a job</h3><label class="m">Registered asset (optional for a draft)<select id="newJobAsset"><option value="">No asset selected yet</option>'+(db.units||[]).map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.site||u.name||u.id)+'</option>'}).join("")+'</select></label><label class="m">Customer-reported complaint<input id="newJobComplaint" placeholder="What was reported?"></label><label class="m">Site / location snapshot (optional)<input id="newJobSite" placeholder="Building, room, line or plant"></label><button class="b" onclick="createJob()">Create job</button></div>';
@@ -108,6 +146,6 @@ function render(db,selectedId,activeId,esc){
  }
  return html;
 }
-root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,addReading:addReading,addPart:addPart,addLabor:addLabor,addTextItem:addTextItem,render:render,getJob:job};
+root.FieldKitJobWorkspace={create:create,update:update,linkAsset:linkAsset,setStatus:setStatus,addReading:addReading,addPart:addPart,addLabor:addLabor,addTextItem:addTextItem,finalizeReport:finalizeReport,formatReport:formatReport,render:render,getJob:job};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobWorkspace;
 })(typeof globalThis!=="undefined"?globalThis:this);

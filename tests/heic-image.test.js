@@ -34,6 +34,28 @@ const HEIC = require("../ocr/heic-image.js");
   assert.strictEqual(canvas.width,2,"decoded canvas width");
   assert.strictEqual(canvas.height,1,"decoded canvas height");
   assert.strictEqual(written,true,"decoded pixels copied into canvas");
+  function fixture(mode){
+    const freed=[0,0];
+    const images=[0,1].map(i=>({
+      get_width:()=>mode==="invalid-dimensions"&&i===0?0:2,
+      get_height:()=>1,
+      free:()=>{freed[i]++},
+      display:(pixels,done)=>{if(i===0){if(mode==="render-failure")done(null);else if(mode==="sync-throw")throw new Error("display failed");else if(mode!=="timeout")done(pixels)}}
+    }));
+    const lib={HeifDecoder:function(){this.decode=()=>images}};
+    const env={
+      document:{createElement:()=>mode==="missing-canvas"?null:({width:0,height:0,getContext:()=>mode==="missing-context"?null:({createImageData:()=>mode==="create-image-data-failure"?(()=>{throw new Error("no pixels")})():({data:new Uint8ClampedArray(8)}),putImageData:()=>{}})})},
+      setTimeout:(fn)=>{if(mode==="timeout")fn();return 1},
+      clearTimeout:()=>{}
+    };
+    return {lib,env,freed};
+  }
+  for(const mode of ["success","invalid-dimensions","missing-canvas","missing-context","create-image-data-failure","render-failure","sync-throw","timeout"]){
+    const x=fixture(mode);
+    if(mode==="success")await HEIC.decode(file("multi.heic","image/heic",[1]),x.lib,x.env);
+    else await assert.rejects(()=>HEIC.decode(file("multi.heic","image/heic",[1]),x.lib,x.env));
+    assert.deepStrictEqual(x.freed,[1,1],mode+" must free every decoded image handle exactly once");
+  }
   await assert.rejects(()=>HEIC.decode({size:HEIC.maxFileBytes+1,arrayBuffer:async()=>new ArrayBuffer(0)},fakeLib,fakeEnv),/50 MiB/);
   console.log("HEIC/HEIF detection and conversion safety tests passed.");
 })().catch(error=>{console.error(error);process.exitCode=1});
