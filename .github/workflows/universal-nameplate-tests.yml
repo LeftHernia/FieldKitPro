@@ -73,6 +73,8 @@ jobs:
         run: node tests/job-records.test.js
       - name: Job link integrity tests
         run: node tests/job-link-integrity.test.js
+      - name: Job workspace integration tests
+        run: node tests/job-workspace-integration.test.js
       - name: Compile HEIC helper
         run: node --check ocr/heic-image.js
       - name: Compile HVAC Audit module
