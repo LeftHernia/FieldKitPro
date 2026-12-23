@@ -12,13 +12,12 @@ A repository-tree review found no top-level LICENSE, NOTICE, or component licens
 | ONNX Runtime Web WASM | `ocr/ort-wasm-simd-threaded.mjs`, `ocr/ort-wasm-simd-threaded.wasm` | Exact build/version and bundled notice not established. |
 | Barcode helper | `ocr/zx.js` | Exact upstream version and license not established. |
 | App icons | `icon-192.png`, `icon-512.png` | Original author/source and any embedded third-party artwork not documented. |
-| Supabase JS import | Edge Function source | Imported from the public esm.sh CDN at runtime; exact resolved package version should be pinned and reviewed for production. |
 
 ## Required before commercial release
 1. Identify the exact upstream repository, release/version and license for every bundled runtime, model, WASM binary, icon, font and asset.
 2. Confirm that model weights and training-data-derived artifacts may be redistributed commercially in the intended app stores and regions.
 3. Include required copyright, attribution, NOTICE and license texts in the distribution.
-4. Pin dependency versions; avoid floating imports such as `@supabase/supabase-js@2` for production.
+4. Pin dependency versions and avoid floating external runtime imports.
 5. Record original authorship and assignment/permission for all proprietary code, UI, diagrams, icons, written content and commissioned work.
 6. Search trademarks and app-store naming; do not imply endorsement or affiliation with equipment manufacturers.
 7. Re-run this audit whenever OCR models, libraries, fonts, icons or other assets change.
