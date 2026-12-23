@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const Schema=require("../job-schema.js");
 
 function freshJob(id,status){
- return {id:id,status:status||"in_progress",inspectionRefs:[],serviceCallId:null};
+ return {id:id,status:status||"in_progress",unitId:"u1",inspectionRefs:[],serviceCallId:null};
 }
 const db={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_1")]};
 assert.equal(Schema.setActiveJob(db,"job_1"),"job_1");
@@ -73,4 +73,54 @@ const index=fs.readFileSync("index.html","utf8");
 assert.match(index,/call\.jobId=activeJobId/,"job-created service calls carry the stable job ID");
 assert.match(index,/linkServiceCall\(DB,activeJobId,call\.id\)/,"service calls update the canonical job link");
 assert.match(index,/rollbackServiceCall\(jobLink\)/,"failed service-call saves roll back the job link");
+const callStart=index.indexOf("function addCall(){");
+const callEnd=index.indexOf("\nfunction delCall(",callStart);
+assert.ok(callStart>=0&&callEnd>callStart,"service-call action can be isolated for a behavior test");
+const callSource=index.slice(callStart,callEnd)+"\nthis.addCall=addCall;";
+function runServiceCallSave(saveResult){
+ const callDb={units:[{id:"u1"}],calls:[],jobs:[freshJob("job_call")]};
+ Schema.setActiveJob(callDb,"job_call");
+ const values={cc:{value:"No cooling"},cf:{value:"Box temperature high"},cw:{value:"Inspected unit"},cp:{value:"None"},cu:{value:"u1"},cd:{value:"2026-12-22"}};
+ const context={window:{FieldKitJobSchema:Schema},DB:callDb,$:id=>values[id],uid:()=>"call_ui",save:()=>saveResult,view:()=>{},alert:()=>{},LOGD:""};
+ require("node:vm").runInNewContext(callSource,context);
+ context.addCall();
+ if(saveResult){
+  assert.equal(callDb.calls.length,1,"service call saves");
+  assert.equal(callDb.calls[0].jobId,"job_call");
+  assert.equal(callDb.jobs[0].serviceCallId,"call_ui");
+ }else{
+  assert.equal(callDb.calls.length,0,"failed service-call save is rolled back");
+  assert.equal(callDb.jobs[0].serviceCallId,null,"failed service-call save rolls back the job link");
+ }
+ Schema.clearActiveJob();
+}
+runServiceCallSave(true);
+runServiceCallSave(false);
+const deleteStart=index.indexOf("function delCall(");
+const deleteEnd=index.indexOf("\nfunction repTxt(",deleteStart);
+assert.ok(deleteStart>=0&&deleteEnd>deleteStart,"service-call delete action can be isolated");
+const deleteSource=index.slice(deleteStart,deleteEnd)+"\nthis.delCall=delCall;";
+function runServiceCallDelete(saveResult){
+ const callDb={units:[{id:"u1"}],calls:[{id:"call_delete",unit:"u1",jobId:"job_delete"}],jobs:[Object.assign(freshJob("job_delete"),{serviceCallId:"call_delete"})]};
+ const context={DB:callDb,confirm:()=>true,save:()=>saveResult,view:()=>{},alert:()=>{}};
+ require("node:vm").runInNewContext(deleteSource,context);
+ context.delCall("call_delete");
+ if(saveResult){
+  assert.equal(callDb.calls.length,0,"linked service call is deleted");
+  assert.equal(callDb.jobs[0].serviceCallId,null,"deleting a service call clears its canonical job link");
+ }else{
+  assert.equal(callDb.calls.length,1,"failed service-call delete restores the call");
+  assert.equal(callDb.jobs[0].serviceCallId,"call_delete","failed delete restores the canonical job link");
+ }
+}
+runServiceCallDelete(true);
+runServiceCallDelete(false);
+const closedDb={units:[{id:"u1"}],calls:[{id:"call_closed",unit:"u1",jobId:"job_closed"}],jobs:[Object.assign(freshJob("job_closed","completed"),{serviceCallId:"call_closed"})]};
+let closedMessage="";
+const closedContext={DB:closedDb,confirm:()=>true,save:()=>true,view:()=>{},alert:m=>{closedMessage=m}};
+require("node:vm").runInNewContext(deleteSource,closedContext);
+closedContext.delCall("call_closed");
+assert.equal(closedDb.calls.length,1,"closed job service call is retained");
+assert.equal(closedDb.jobs[0].serviceCallId,"call_closed");
+assert.match(closedMessage,/reopen the closed job/);
 console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");

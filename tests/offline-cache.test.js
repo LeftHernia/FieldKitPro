@@ -11,9 +11,11 @@ new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html in
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("if(o&&window.FieldKitReportQueue)window.FieldKitReportQueue.sync()"), "initial online sync waits until the IndexedDB-backed queue module is loaded");
 assert(html.includes("fieldkit-pro-v41-offline-ocr"), "readiness checks retain the existing cache namespace");
-assert(html.includes("FieldKit Pro v46 offline OCR readiness"), "app identifies integrated v46 build");
+assert(html.includes("FieldKit Pro v47 offline OCR readiness"), "app identifies integrated v47 build");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
+assert(html.includes("job-workspace.js"), "job workspace is loaded by the application shell");
 assert(html.includes("ocr/libheif.js"), "HEIC decoder is an optional offline asset");
+assert(html.includes("FieldKitJobWorkspace.render(DB)"), "technician Work tab is integrated");
 assert(html.includes("FieldKitHVACAudit.render(DB)"), "HVAC audit tab is integrated");
 assert(html.includes("FieldKitEquipmentAudit.render(DB)"), "equipment audit tab is integrated");
 const handlers = {};
@@ -75,6 +77,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/report-queue.js"), "report queue module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/heic-image.js"), "HEIC helper is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/job-schema.js"), "job schema helper is cached in the offline core shell");
+  assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/job-workspace.js"), "job workspace module is cached in the offline core shell");
 
   let activationPromise;
   handlers.activate({ waitUntil(p) { activationPromise = p; } });
@@ -93,7 +96,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 21, "twelve core shell resources plus nine OCR/HEIC assets should be cached");
+  assert.strictEqual(done.cached.length, 22, "thirteen core shell resources plus nine OCR/HEIC assets should be cached");
   const progress = messages.filter(x => x.type === "progress");
   assert.strictEqual(progress.length, 9, "one progress update is emitted per OCR/HEIC asset");
   assert(progress.every((x, i) => x.completed === i + 1 && x.total === 9), "OCR progress must stay within 1/9 through 9/9");
@@ -110,7 +113,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v46-report-queue-idb", "offline status identifies the app build independently from the preserved cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v47-technician-job-workspace", "offline status identifies the app build independently from the preserved cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;
