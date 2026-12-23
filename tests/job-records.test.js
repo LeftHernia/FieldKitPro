@@ -1,5 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
+const local={};
+global.localStorage={getItem(k){return local[k]||null},setItem(k,v){local[k]=String(v)},removeItem(k){delete local[k]}};
 const Records=require("../job-records.js");
 const db={units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1",status:"in_progress"}],calls:[],hvacAudits:[],equipmentAudits:[]};
 const call={id:"c1",unit:"u1"};
@@ -27,5 +29,10 @@ assert.throws(()=>Records.linkRecord({jobs:[{id:"closed",unitId:"u1",status:"com
 assert.throws(()=>Records.linkRecord({jobs:[{id:"draft",status:"draft"}]},{id:"x",unit:"u1"},"serviceCall","draft"),/Link the draft job/);
 assert.equal(Records.linkRecord(db,{id:"legacy",unit:"u1"},"serviceCall",null) instanceof Function,true,"legacy path receives a no-op rollback");
 const ctx=global.FieldKitJobContext;
-ctx.setActiveJob("j1",db);assert.equal(ctx.getActiveJobId(),"j1");ctx.clearActiveJob();assert.equal(ctx.getActiveJobId(),null);
+ctx.setActiveJob("j1",db);assert.equal(ctx.getActiveJobId(),"j1");assert.equal(local.fkp_active_job,"j1","active job persists locally");
+delete require.cache[require.resolve("../job-records.js")];require("../job-records.js");
+assert.equal(global.FieldKitJobContext.restoreActiveJob(db),"j1","active job restores after module/app restart");
+db.jobs[0].status="completed";assert.equal(global.FieldKitJobContext.restoreActiveJob(db),null,"closed jobs are not restored as active");
+assert.equal(local.fkp_active_job,undefined,"closed active job is cleared from local storage");
+global.FieldKitJobContext.clearActiveJob();assert.equal(global.FieldKitJobContext.getActiveJobId(),null);
 console.log("Job record-link tests passed: explicit links, type and asset checks, closed-job guard, legacy no-op and rollback.");

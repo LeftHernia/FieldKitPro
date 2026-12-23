@@ -76,6 +76,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/heic-image.js"), "HEIC helper is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/job-schema.js"), "job schema helper is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/job-records.js"), "job record-link helper is cached in the offline core shell");
+  assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/job-workspace.js"), "job workspace module is cached in the offline core shell");
 
   let activationPromise;
   handlers.activate({ waitUntil(p) { activationPromise = p; } });
@@ -94,7 +95,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 22, "thirteen core shell resources plus nine OCR/HEIC assets should be cached");
+  assert.strictEqual(done.cached.length, 23, "fourteen core shell resources plus nine OCR/HEIC assets should be cached");
   const progress = messages.filter(x => x.type === "progress");
   assert.strictEqual(progress.length, 9, "one progress update is emitted per OCR/HEIC asset");
   assert(progress.every((x, i) => x.completed === i + 1 && x.total === 9), "OCR progress must stay within 1/9 through 9/9");
@@ -111,7 +112,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v47-job-record-links", "offline status identifies the app build independently from the preserved cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v48-technician-workspace", "offline status identifies the app build independently from the preserved cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;

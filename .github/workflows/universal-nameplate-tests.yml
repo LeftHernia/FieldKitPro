@@ -45,6 +45,12 @@ jobs:
         run: node tests/job-schema.test.js
       - name: Job record-link tests
         run: node tests/job-records.test.js
+      - name: Job workspace model tests
+        run: node tests/job-workspace.test.js
+      - name: Job workspace integration tests
+        run: node tests/job-workspace-integration.test.js
+      - name: Compile inline app scripts
+        run: node tests/index-script-compile.test.js
       - name: Job record-link integration tests
         run: node tests/job-record-links-integration.test.js
       - name: Backup import safety tests
@@ -59,6 +65,8 @@ jobs:
         run: node --check ocr/heic-image.js
       - name: Compile job record-link helper
         run: node --check job-records.js
+      - name: Compile job workspace module
+        run: node --check job-workspace.js
       - name: Compile HVAC Audit module
         run: node --check hvac-audit.js
       - name: Compile equipment Audit module

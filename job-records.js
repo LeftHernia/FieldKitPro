@@ -1,6 +1,6 @@
 (function(root){
 "use strict";
-var activeJobId=null;
+var ACTIVE_KEY="fkp_active_job",activeJobId=null;try{activeJobId=localStorage.getItem(ACTIVE_KEY)||null}catch(e){}
 function isRecord(v){return v!==null&&typeof v==="object"&&!Array.isArray(v)}
 function findJob(db,id){return (db.jobs||[]).filter(function(j){return j&&j.id===id})[0]||null}
 function linkRecord(db,record,kind,jobId){
@@ -36,10 +36,11 @@ function getActiveJobId(){return activeJobId}
 function setActiveJob(id,db){
  if(id==null||id===""){activeJobId=null;return null}
  if(!findJob(db,id))throw new Error("Cannot activate a job that does not exist.");
- activeJobId=id;return id;
+ activeJobId=id;try{localStorage.setItem(ACTIVE_KEY,id)}catch(e){}return id;
 }
-function clearActiveJob(){activeJobId=null}
-root.FieldKitJobContext={getActiveJobId:getActiveJobId,setActiveJob:setActiveJob,clearActiveJob:clearActiveJob};
+function clearActiveJob(){activeJobId=null;try{localStorage.removeItem(ACTIVE_KEY)}catch(e){}}
+function restoreActiveJob(db){if(!activeJobId)return null;var j=findJob(db,activeJobId);if(!j||["completed","cancelled"].indexOf(j.status)>=0){clearActiveJob();return null}return activeJobId}
+root.FieldKitJobContext={getActiveJobId:getActiveJobId,setActiveJob:setActiveJob,clearActiveJob:clearActiveJob,restoreActiveJob:restoreActiveJob};
 root.FieldKitJobRecords={linkRecord:linkRecord};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobRecords;
 })(typeof globalThis!=="undefined"?globalThis:this);
