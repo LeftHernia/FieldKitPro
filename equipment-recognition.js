@@ -1,0 +1,6 @@
+(function(root,factory){var api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.FKEquipmentRecognition=api;})(typeof window!=="undefined"?window:typeof globalThis!=="undefined"?globalThis:this,function(){"use strict";
+function clean(v){return String(v==null?"":v).trim().toUpperCase().replace(/[^A-Z0-9]/g,"")}
+function validSerial(v,model){var s=clean(v),m=clean(model);if(s.length<5||s.length>32||s===m)return false;if(/^(UNKNOWN|NOTAVAILABLE|N\/A|NA|NONE|SERIAL|S\/N|00000+)$/i.test(s))return false;if(/^(MODEL|TYPE|HT150)$/i.test(s))return false;return /[A-Z0-9]/.test(s)}
+function classify(input){input=input||{};var brand=String(input.brand||"").toUpperCase(),raw=String(input.raw||"").toUpperCase(),model=clean(input.model),serial=input.serial;if(!/HOONVED/.test(brand+" "+raw))return"";if(!/^HT150$/.test(model))return"";if(!validSerial(serial,model))return"";return"Hood Type Dishwasher"}
+function normalizeCurrentOCR(raw){return String(raw==null?"":raw).replace(/(^|[^A-Z0-9])A[ \\t]+A[ \\t]*[.:]?\\s*(\\d{1,3}(?:[.,]\\d+)?)(?=$|[^A-Z0-9])/g,function(_,lead,n){return lead+"A "+n;});}
+return{classify:classify,validSerial:validSerial,normalizeCurrentOCR:normalizeCurrentOCR};});
