@@ -9,7 +9,7 @@ This inventory distinguishes what can be verified from the current repository sn
 | Component | Repository path / delivery | Identified version and license | Evidence / obligations |
 |---|---|---|---|
 | ONNX Runtime Web | Embedded in `ocr/paddle.js`; companion runtime files are `ocr/ort-wasm-simd-threaded.mjs` and `ocr/ort-wasm-simd-threaded.wasm` | The embedded bundle notice identifies ONNX Runtime Web **1.31.1**, MIT | The embedded bundle contains the Microsoft copyright and MIT notice. Full MIT text is included in `licenses/onnxruntime-MIT.txt`. Preserve the copyright and permission notice in distributions. The companion WASM artifacts should remain associated with this exact runtime build; their individual build provenance has not yet been independently recorded. |
-| libheif-js | Loaded as a separate, pinned script from jsDelivr and cached locally for offline HEIC/HEIF use | **1.23.7**, LGPL-3.0 | Package metadata identifies the version and license. The corresponding LGPL-3.0 text is included in `licenses/libheif-js-LGPL-3.0.txt`. The decoder is loaded separately and is not intentionally modified. Before distribution, verify all LGPL obligations for the exact browser build and its included libheif/libde265 components. |
+| libheif-js | Historical integration, no longer loaded by the app | 1.23.7, LGPL-3.0 | License text retained in `licenses/libheif-js-LGPL-3.0.txt` for historical reference. |
 
 ## Unverified — do not treat as cleared for redistribution
 
@@ -21,8 +21,8 @@ This inventory distinguishes what can be verified from the current repository sn
 | OCR dictionary | `ocr/dict.txt` | Exact upstream source/version and license; confirm it is covered by the same model distribution terms before redistribution. |
 | Barcode helper | `ocr/zx.js` | Code resembles a bundled ZXing-family implementation, but exact package, version, build provenance and applicable license have not been established from repository evidence. |
 | App icons | `icon-192.png`, `icon-512.png` | Original author/source and confirmation that all embedded artwork is original or properly licensed. |
-| Optional Gemini API integration | `index.html` — user supplies and stores their own Google API key; image and prompt are sent to `generativelanguage.googleapis.com` when online AI scanning is used | Not bundled as a local SDK and not called unless a key is supplied and the user invokes the feature. It is still subject to Google's API terms, account eligibility, regional availability, data-use rules and changing quotas/pricing. A free tier is not a lifetime no-cost guarantee; linking billing can make usage chargeable. Do not represent this integration as guaranteed free or suitable for confidential equipment/customer data without a separate review. |
-| Optional Supabase cloud reporting | `index.html` — user supplies a Supabase project URL, publishable key and account credentials; report data is sent to that project only after sign-in and explicit report-send action | Not configured by default and not required for offline use. It creates a separate service-account relationship and acceptance of Supabase's binding Terms of Service. The current terms specify California governing law, individual arbitration, and for customers located in Asia an ICC arbitration seat in Singapore; commercial customers may be responsible for ICC/arbitrator fees. The Free plan has quotas and inactivity pauses; paid plans and usage charges exist. No FieldKit Pro subscription is embedded, but this is not a zero-contract, zero-jurisdiction or guaranteed-zero-cost option. Hosting region and cross-border data flows depend on project configuration. |
+| Gemini API | Historical integration, removed from the current app | No runtime integration |
+| Supabase | Historical integration, removed from the current app | No runtime integration |
 
 ## Release gates
 

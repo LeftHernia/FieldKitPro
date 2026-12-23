@@ -16,41 +16,7 @@ function isHeif(file){
   return brands.some(function(x){return BRANDS.indexOf(x)>=0});
  }).catch(function(){return false});
 }
-function decode(file,lib,env){
- env=env||root;
- if(!file||typeof file.arrayBuffer!=="function")return Promise.reject(new Error("Invalid HEIC/HEIF file."));
- if(file.size>MAX_FILE_BYTES)return Promise.reject(new Error("HEIC/HEIF photo exceeds the 50 MiB safety limit."));
- lib=lib||env.libheif;
- if(!lib||typeof lib.HeifDecoder!=="function")return Promise.reject(new Error("HEIC decoder is not loaded."));
- return file.arrayBuffer().then(function(buffer){
-  var images;
-  try{images=new lib.HeifDecoder().decode(new Uint8Array(buffer))}catch(e){throw new Error("HEIC/HEIF decoding failed: "+((e&&e.message)||String(e)))}
-  if(!images||!images.length)throw new Error("No decodable primary image was found in this HEIC/HEIF file.");
-  var image=images[0],width=Number(image.get_width()),height=Number(image.get_height());
-  if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)throw new Error("HEIC/HEIF image dimensions are invalid.");
-  if(width*height>MAX_PIXELS)throw new Error("HEIC/HEIF image exceeds the 24-megapixel processing limit. Resize it and retry.");
-  var canvas=env.document.createElement("canvas");
-  canvas.width=width;canvas.height=height;
-  var ctx=canvas.getContext("2d");
-  if(!ctx)throw new Error("Canvas is unavailable for HEIC/HEIF conversion.");
-  var pixels=ctx.createImageData(width,height);
-  return new Promise(function(resolve,reject){
-   var settled=false,timer=env.setTimeout(function(){finish(new Error("HEIC/HEIF decoder timed out."))},45000);
-   function finish(error){
-    if(settled)return;settled=true;env.clearTimeout(timer);
-    if(image&&typeof image.free==="function")try{image.free()}catch(e){}
-    if(error)reject(error);else resolve(canvas);
-   }
-   try{
-    image.display(pixels,function(result){
-     if(!result){finish(new Error("HEIC/HEIF decoder could not render the primary image."));return}
-     try{ctx.putImageData(pixels,0,0);finish()}catch(e){finish(new Error("Could not convert HEIC/HEIF pixels to a browser image: "+((e&&e.message)||String(e))))}
-    });
-   }catch(e){finish(new Error("HEIC/HEIF rendering failed: "+((e&&e.message)||String(e))))}
-  });
- });
-}
-var api={isHeif:isHeif,decode:decode,maxFileBytes:MAX_FILE_BYTES,maxPixels:MAX_PIXELS};
+var api={isHeif:isHeif};
 root.FieldKitHEIC=api;
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
