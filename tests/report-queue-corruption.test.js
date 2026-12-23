@@ -31,7 +31,7 @@ function load(storage) {
 }
 
 // Malformed JSON must be preserved and must never be silently replaced by [].
-const malformedRaw = "{\\"reports\\":[";
+const malformedRaw = "{\"reports\":[";
 const corruptStorage = makeStorage({ fk_reports: malformedRaw });
 const corrupt = load(corruptStorage);
 assert.deepEqual(Array.from(corrupt.readReports()), []);
