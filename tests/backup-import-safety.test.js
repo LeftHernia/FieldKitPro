@@ -17,7 +17,7 @@ assert.equal(sandbox.safeBackupImage('data:image/jpeg;base64,"><svg onload=alert
 const legacy=sandbox.normalizeBackupDatabase({units:[{id:"u1"}],calls:[]},ok);
 assert.equal(legacy.units.length,1);
 assert.deepEqual(JSON.parse(JSON.stringify(legacy.jobs)),[],"legacy backup import receives an empty jobs collection");
-assert.equal(legacy.dataSchemaVersion,1,"legacy backup import receives the current data schema marker");
+assert.equal(legacy.dataSchemaVersion,2,"legacy backup import receives the current data schema marker");
 const modern=sandbox.normalizeBackupDatabase({units:[{id:"u2",img:"data:image/jpeg;base64,QUJD"}],calls:[{id:"c1",unit:"u2",jobId:"job1"}],hvacAudits:[{id:"h1",jobId:"job1"}],equipmentAudits:[{id:"e1",jobId:"job1"}],jobs:[{id:"job1",unitId:"u2",serviceCallId:"c1",inspectionRefs:[{kind:"hvac",id:"h1"},{kind:"equipment",id:"e1"}],attachmentRefs:[{id:"att1",key:"jobimg_1_att1",store:"i"}]}],futureCollection:[{id:"future"}]},ok);
 assert.equal(modern.hvacAudits[0].id,"h1");
 assert.equal(modern.equipmentAudits[0].id,"e1");
@@ -44,5 +44,5 @@ assert.match(html,/reportimg_/,"older backups preserve current report attachment
 
 assert.match(html,/\(safeBackupImage\(u\.img\)&&u\.img\?/,"untrusted images are not rendered");
 assert.match(html,/DB=imported;/,"import retains all validated database collections");
-assert.match(html,/version:47,exportedAt/,"backup format version is updated to the integrated build");
+assert.match(html,/version:48,exportedAt/,"backup format version is updated to the integrated build");
 console.log("Backup import safety tests passed: IDs, image URLs, audit/future collection preservation and render guard.");

@@ -4,20 +4,24 @@ const fs=require("node:fs");
 const Schema=require("../job-schema.js");
 
 function freshJob(id,status){
- return {id:id,status:status||"in_progress",unitId:"u1",inspectionRefs:[],serviceCallId:null};
+ return {id:id,status:status||"in_progress",unitId:"u1",complaint:{reported:"No cooling"},diagnosis:"",workPerformed:"",revision:1,inspectionRefs:[],serviceCallId:null};
 }
 const db={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_1")]};
 assert.equal(Schema.setActiveJob(db,"job_1"),"job_1");
 assert.equal(Schema.getActiveJobId(db),"job_1");
 const callLink=Schema.linkServiceCall(db,"job_1","call_1");
 assert.equal(db.jobs[0].serviceCallId,"call_1");
+assert.equal(db.jobs[0].revision,2,"service-call linking increments the job revision");
 assert.throws(()=>Schema.linkServiceCall(db,"job_1","call_2"),/already has a linked service call/);
 Schema.rollbackServiceCall(callLink);
 assert.equal(db.jobs[0].serviceCallId,null,"failed service-call save restores the prior job link");
+assert.equal(db.jobs[0].revision,1,"failed service-call save restores the prior job revision");
 const inspectionLink=Schema.linkInspection(db,"job_1",{kind:"hvac",id:"hva_1",checklistVersion:"1.0.0"});
 assert.deepEqual(db.jobs[0].inspectionRefs,[{kind:"hvac",id:"hva_1",checklistVersion:"1.0.0"}]);
+assert.equal(db.jobs[0].revision,2,"inspection linking increments the job revision");
 Schema.rollbackInspection(inspectionLink);
 assert.deepEqual(db.jobs[0].inspectionRefs,[],"failed audit save restores the prior inspection references");
+assert.equal(db.jobs[0].revision,1,"failed audit save restores the prior job revision");
 assert.throws(()=>Schema.linkInspection(db,"job_1",{kind:"other",id:"x"}),/valid inspection reference/);
 assert.throws(()=>Schema.setActiveJob(db,"missing"),/no longer exists/);
 db.jobs.push(freshJob("job_done","completed"));
@@ -49,6 +53,7 @@ function runAuditModule(modulePath,kind,typeField,typeValue,siteField,techField,
  assert.equal(global.DB.jobs[0].inspectionRefs.length,1);
  assert.equal(global.DB.jobs[0].inspectionRefs[0].kind,kind);
  assert.equal(global.DB.jobs[0].inspectionRefs[0].id,collection[0].id);
+ assert.equal(global.DB.jobs[0].revision,2,kind+" audit increments the job revision");
 
  global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
  Schema.setActiveJob(global.DB,"job_audit");
@@ -57,6 +62,7 @@ function runAuditModule(modulePath,kind,typeField,typeValue,siteField,techField,
  assert.equal(module.save(),false,kind+" audit reports a failed save");
  assert.equal(kind==="hvac"?global.DB.hvacAudits.length:global.DB.equipmentAudits.length,0);
  assert.deepEqual(global.DB.jobs[0].inspectionRefs,[],"failed "+kind+" save rolls back the job reference");
+ assert.equal(global.DB.jobs[0].revision,1,"failed "+kind+" save rolls back the job revision");
  Schema.clearActiveJob();
  global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
  global.save=()=>true;
@@ -88,9 +94,16 @@ function runServiceCallSave(saveResult){
   assert.equal(callDb.calls.length,1,"service call saves");
   assert.equal(callDb.calls[0].jobId,"job_call");
   assert.equal(callDb.jobs[0].serviceCallId,"call_ui");
+  assert.equal(callDb.jobs[0].diagnosis,"Box temperature high");
+  assert.equal(callDb.jobs[0].workPerformed,"Inspected unit");
+  assert.equal(callDb.jobs[0].complaint.reported,"No cooling");
+  assert.equal(callDb.jobs[0].revision,2,"service-call save increments the job revision once");
  }else{
   assert.equal(callDb.calls.length,0,"failed service-call save is rolled back");
   assert.equal(callDb.jobs[0].serviceCallId,null,"failed service-call save rolls back the job link");
+  assert.equal(callDb.jobs[0].diagnosis,"","failed service-call save rolls back diagnosis changes");
+  assert.equal(callDb.jobs[0].workPerformed,"","failed service-call save rolls back work changes");
+  assert.equal(callDb.jobs[0].revision,1,"failed service-call save restores the prior revision");
  }
  Schema.clearActiveJob();
 }
@@ -108,9 +121,11 @@ function runServiceCallDelete(saveResult){
  if(saveResult){
   assert.equal(callDb.calls.length,0,"linked service call is deleted");
   assert.equal(callDb.jobs[0].serviceCallId,null,"deleting a service call clears its canonical job link");
+  assert.equal(callDb.jobs[0].revision,2,"deleting a linked call increments the job revision");
  }else{
   assert.equal(callDb.calls.length,1,"failed service-call delete restores the call");
   assert.equal(callDb.jobs[0].serviceCallId,"call_delete","failed delete restores the canonical job link");
+  assert.equal(callDb.jobs[0].revision,1,"failed delete restores the prior job revision");
  }
 }
 runServiceCallDelete(true);
@@ -122,5 +137,13 @@ require("node:vm").runInNewContext(deleteSource,closedContext);
 closedContext.delCall("call_closed");
 assert.equal(closedDb.calls.length,1,"closed job service call is retained");
 assert.equal(closedDb.jobs[0].serviceCallId,"call_closed");
-assert.match(closedMessage,/reopen the closed job/);
+assert.match(closedMessage,/reopen the job or start a corrected report revision/);
+const correctionDb={units:[{id:"u1"}],calls:[{id:"call_correction",unit:"u1",jobId:"job_correction"}],jobs:[Object.assign(freshJob("job_correction","completed"),{serviceCallId:"call_correction",report:{snapshot:null,correctionReason:"Correct a service-call entry",history:[]}})]};
+const correctionContext={DB:correctionDb,confirm:()=>true,save:()=>true,view:()=>{},alert:()=>{}};
+require("node:vm").runInNewContext(deleteSource,correctionContext);
+correctionContext.delCall("call_correction");
+assert.equal(correctionDb.calls.length,0,"explicit report correction permits linked call removal");
+assert.equal(correctionDb.jobs[0].serviceCallId,null);
+assert.equal(correctionDb.jobs[0].revision,2);
+
 console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");

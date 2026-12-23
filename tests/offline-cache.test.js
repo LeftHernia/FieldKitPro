@@ -11,7 +11,7 @@ new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html in
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("if(o&&window.FieldKitReportQueue)window.FieldKitReportQueue.sync()"), "initial online sync waits until the IndexedDB-backed queue module is loaded");
 assert(html.includes("fieldkit-pro-v41-offline-ocr"), "readiness checks retain the existing cache namespace");
-assert(html.includes("FieldKit Pro v47 offline OCR readiness"), "app identifies integrated v47 build");
+assert(html.includes("FieldKit Pro v48 offline OCR readiness"), "app identifies integrated v48 build");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
 assert(html.includes("job-workspace.js"), "job workspace is loaded by the application shell");
 assert(html.includes("ocr/libheif.js"), "HEIC decoder is an optional offline asset");
@@ -113,7 +113,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v47-technician-job-workspace", "offline status identifies the app build independently from the preserved cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v48-technician-job-workspace", "offline status identifies the app build independently from the preserved cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;
