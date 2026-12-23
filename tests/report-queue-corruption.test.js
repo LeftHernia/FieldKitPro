@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const getStart = html.lastIndexOf("function _getReports(){");
 const saveStart = html.indexOf("function _saveReports(", getStart);
-const saveEnd = html.indexOf("\nfunction collectUnitReport", saveStart);
+const saveEnd = html.indexOf("\nfunction syncQueuedReports", saveStart);
 assert(getStart >= 0 && saveStart > getStart && saveEnd > saveStart, "report storage helpers must be present");
 const helpers = html.slice(getStart, saveEnd);
 
