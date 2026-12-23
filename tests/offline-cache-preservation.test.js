@@ -7,7 +7,7 @@ const handlers={};
 const store=new Map();
 const calls=[];
 const scope="https://fieldkitpro.mechanictomediabuyer.com/";
-const cacheName="fieldkit-pro-v41-offline-ocr";
+const cacheName="fieldkit-pro-v47-notice-shell";
 const oldAssets=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
 oldAssets.forEach(path=>store.set(scope+path,new Response("previously-prepared:"+path,{status:200})));
 const cache={
@@ -55,7 +55,8 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  const done=messages.find(x=>x.type==="complete");
  assert.ok(done,"offline preparation completes");
  assert.equal(done.failed.length,0,"reused cache plus new HEIC decoder prepares cleanly");
- assert.equal(done.cached.length,22,"all v46 core and OCR assets are accounted for");
+ assert.equal(done.cached.length,23,"all v46 core and OCR assets are accounted for");
+ assert.ok(store.has(scope+"licenses/onnxruntime-MIT.txt"),"ONNX Runtime MIT notice remains available in the offline cache");
  for(const path of oldAssets)assert.equal(calls.filter(x=>x===scope+path).length,0,path+" must not be downloaded again");
  assert.ok(calls.includes("https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js"),"only new HEIC codec is downloaded from CDN");
  const status=await cache.match(scope+"__offline-assets-status.json");

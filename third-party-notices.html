@@ -1,18 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FieldKit Pro — Third-party notices</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:850px;margin:32px auto;padding:0 18px;color:#152238}h1,h2{line-height:1.2}code{overflow-wrap:anywhere}a{color:#0759a5}</style></head>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:850px;margin:32px auto;padding:0 18px;color:#152238}h1,h2{line-height:1.2}code{overflow-wrap:anywhere}a{color:#0759a5}.notice{padding:12px 14px;border-left:4px solid #b45309;background:#fff7ed}li{margin:.35em 0}</style></head>
 <body>
 <h1>Third-party software notices</h1>
+<p class="notice"><strong>License inventory incomplete.</strong> The items below are identified from the current repository bundle. The OCR adapter, model weights, dictionary, barcode helper and app-icon provenance still require verification. This page is not legal clearance for commercial release.</p>
+
+<h2>ONNX Runtime Web 1.31.1</h2>
+<p>The bundled OCR JavaScript contains an embedded license notice identifying ONNX Runtime Web 1.31.1, copyright Microsoft Corporation, under the MIT License.</p>
+<ul>
+<li>Project: <a href="https://github.com/microsoft/onnxruntime">Microsoft ONNX Runtime</a></li>
+<li>License: MIT</li>
+<li>Included license text: <a href="licenses/onnxruntime-MIT.txt">licenses/onnxruntime-MIT.txt</a></li>
+</ul>
+<p>The exact build provenance of the companion WASM artifacts should be retained with this runtime version. Preserve the copyright and permission notice in distributions.</p>
+
 <h2>libheif-js 1.23.7</h2>
-<p>FieldKit Pro uses the unmodified browser build of <code>libheif-js</code> to decode HEIC/HEIF photographs when the browser does not provide native decoding. It is loaded as a separate script, on demand, from the pinned npm CDN URL below and may be cached locally for offline use.</p>
+<p>FieldKit Pro uses the unmodified browser build of <code>libheif-js</code> to decode HEIC/HEIF photographs when the browser does not provide native decoding. It is loaded as a separate, pinned script and may be cached locally for offline use.</p>
 <ul>
 <li>Project: <a href="https://github.com/catdad-experiments/libheif-js">catdad-experiments/libheif-js</a></li>
 <li>Package: <a href="https://www.npmjs.com/package/libheif-js/v/1.23.7">libheif-js 1.23.7</a></li>
 <li>Source package file: <a href="https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif/libheif.js">libheif/libheif.js</a></li>
 <li>License: GNU Lesser General Public License v3.0 (LGPL-3.0). A copy is included in <a href="licenses/libheif-js-LGPL-3.0.txt">licenses/libheif-js-LGPL-3.0.txt</a>.</li>
 </ul>
-<p>The decoder is a separate, replaceable component. FieldKit Pro application code does not modify the decoder library. The HEIC/HEIF file is decoded locally in the browser; the decoder itself does not upload the photo. If the optional online AI second opinion is enabled, the app's separately disclosed AI workflow may transmit the converted JPEG as described in the app's privacy information.</p>
-<p>HEIC/HEIF offline decoding requires the decoder to be downloaded and cached while connected using the app's Prepare offline OCR files action. JPEG and PNG do not require this additional codec.</p>
-<p>For licensing questions, review the included license and upstream source distribution.</p>
+<p>The decoder is a separate, replaceable component and is not intentionally modified by FieldKit Pro. Verify all obligations for the exact browser build and its included libheif/libde265 components before commercial distribution. HEIC/HEIF offline decoding requires the decoder to be downloaded and cached while connected using the app's Prepare offline OCR files action. JPEG and PNG do not require this additional codec.</p>
+
+<h2>Components pending provenance review</h2>
+<p>The source/version/license of the OCR adapter, detection and recognition models, OCR dictionary, barcode helper and app icons has not yet been established from authoritative repository evidence. Their presence in the repository is not proof of permission for commercial redistribution. See <a href="THIRD_PARTY_NOTICES.md">the detailed component inventory and release gates</a>.</p>
+
+<h2>Optional online services (not required for offline use)</h2>
+<p>The app contains optional BYOK Google Gemini image analysis and optional user-configured Supabase cloud reporting. Neither is configured by default. Using Gemini requires acceptance of Google's API Terms and Gemini Additional Terms. Under the current unpaid-tier terms, prompts, images/files and responses may be used to improve Google products and may be reviewed by humans; Google says not to submit sensitive, confidential or personal information to unpaid services. Paid-tier access can be billed when the Google Cloud project has active billing.</p>
+<p>Using Supabase requires acceptance of its binding Terms of Service. The current terms specify California governing law, individual arbitration and, for customers located in Asia, an ICC arbitration seat in Singapore; commercial customers may be responsible for ICC/arbitrator fees. Supabase's Free plan has limits and inactivity pauses; paid plans and usage charges also exist. These optional services are not a zero-contract, zero-jurisdiction or guaranteed-zero-cost option.</p>
+<p>Neither service is required for offline operation. For a release intended to avoid third-party account contracts, data-use terms, foreign dispute forums or possible charges, these integrations must be disabled/removed rather than merely labelled optional.</p>
+<p><strong>Cost note:</strong> MIT and LGPL licenses do not themselves require subscription payments, but they impose license conditions. No paid API, subscription, royalty or recurring third-party fee may be introduced into the FieldKit Pro product without the user's explicit approval.</p>
 </body></html>

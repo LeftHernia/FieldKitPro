@@ -417,7 +417,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
 var IMG="";
 function checkOfflineOCR(){
  var out=$("ocrReady");if(!out)return;
- var cacheName="fieldkit-pro-v41-offline-ocr";
+ var cacheName="fieldkit-pro-v47-notice-shell";
  var requiredFiles=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/heic-image.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
  var heicPath="ocr/libheif.js";
  out.textContent="Checking FieldKit Pro v46 offline OCR readiness…";
@@ -447,7 +447,7 @@ function prepareOfflineOCR(){
  if(!("caches" in window)){out.textContent="Cache Storage is unavailable in this browser; offline OCR cannot be prepared.";out.style.color="#b45309";return}
  out.textContent="Preparing FieldKit Pro v46 offline OCR and HEIC decoder. Existing cached OCR models will be reused; keep the app open and connected…";out.style.color="#b45309";
  var estimate=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate().catch(function(){return null}):Promise.resolve(null);
- var cacheName="fieldkit-pro-v41-offline-ocr",assetPaths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/libheif.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
+ var cacheName="fieldkit-pro-v47-notice-shell",assetPaths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/libheif.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
  var missingAssets=caches.open(cacheName).then(function(cache){return Promise.all(assetPaths.map(function(path){return cache.match(new URL(path,document.baseURI).href).then(function(hit){return hit?null:path})})).then(function(paths){return paths.filter(Boolean)})}).catch(function(){return assetPaths.slice()});
  Promise.all([estimate,navigator.serviceWorker.ready,missingAssets]).then(function(values){
   var st=values[0],reg=values[1],missing=values[2],sw=navigator.serviceWorker.controller||reg.active;
