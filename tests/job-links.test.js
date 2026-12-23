@@ -1,0 +1,76 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const Schema=require("../job-schema.js");
+
+function freshJob(id,status){
+ return {id:id,status:status||"in_progress",inspectionRefs:[],serviceCallId:null};
+}
+const db={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_1")]};
+assert.equal(Schema.setActiveJob(db,"job_1"),"job_1");
+assert.equal(Schema.getActiveJobId(db),"job_1");
+const callLink=Schema.linkServiceCall(db,"job_1","call_1");
+assert.equal(db.jobs[0].serviceCallId,"call_1");
+assert.throws(()=>Schema.linkServiceCall(db,"job_1","call_2"),/already has a linked service call/);
+Schema.rollbackServiceCall(callLink);
+assert.equal(db.jobs[0].serviceCallId,null,"failed service-call save restores the prior job link");
+const inspectionLink=Schema.linkInspection(db,"job_1",{kind:"hvac",id:"hva_1",checklistVersion:"1.0.0"});
+assert.deepEqual(db.jobs[0].inspectionRefs,[{kind:"hvac",id:"hva_1",checklistVersion:"1.0.0"}]);
+Schema.rollbackInspection(inspectionLink);
+assert.deepEqual(db.jobs[0].inspectionRefs,[],"failed audit save restores the prior inspection references");
+assert.throws(()=>Schema.linkInspection(db,"job_1",{kind:"other",id:"x"}),/valid inspection reference/);
+assert.throws(()=>Schema.setActiveJob(db,"missing"),/no longer exists/);
+db.jobs.push(freshJob("job_done","completed"));
+assert.throws(()=>Schema.setActiveJob(db,"job_done"),/completed or cancelled/);
+Schema.clearActiveJob();
+assert.equal(Schema.getActiveJobId(db),"");
+
+function runAuditModule(modulePath,kind,typeField,typeValue,siteField,techField,dateField){
+ const module=require(modulePath);
+ const fields={};
+ fields[typeField]={value:typeValue};
+ fields[siteField]={value:"Plant room"};
+ fields[techField]={value:"Field technician"};
+ fields[dateField]={value:"2026-12-22"};
+ const target={innerHTML:""};
+ fields[kind==="hvac"?"hva-checklist":"eka-checklist"]=target;
+ global.document={getElementById:id=>fields[id]||null,querySelector:()=>null};
+ global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
+ global.FieldKitJobSchema=Schema;
+ global.save=()=>true;
+ global.view=()=>{};
+ global.alert=()=>{};
+ Schema.setActiveJob(global.DB,"job_audit");
+ module.build();
+ assert.equal(module.save(),true,kind+" audit saves with an active job");
+ const collection=kind==="hvac"?global.DB.hvacAudits:global.DB.equipmentAudits;
+ assert.equal(collection.length,1);
+ assert.equal(collection[0].jobId,"job_audit");
+ assert.equal(global.DB.jobs[0].inspectionRefs.length,1);
+ assert.equal(global.DB.jobs[0].inspectionRefs[0].kind,kind);
+ assert.equal(global.DB.jobs[0].inspectionRefs[0].id,collection[0].id);
+
+ global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
+ Schema.setActiveJob(global.DB,"job_audit");
+ global.save=()=>false;
+ module.build();
+ assert.equal(module.save(),false,kind+" audit reports a failed save");
+ assert.equal(kind==="hvac"?global.DB.hvacAudits.length:global.DB.equipmentAudits.length,0);
+ assert.deepEqual(global.DB.jobs[0].inspectionRefs,[],"failed "+kind+" save rolls back the job reference");
+ Schema.clearActiveJob();
+ global.DB={units:[{id:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[freshJob("job_audit")]};
+ global.save=()=>true;
+ module.build();
+ assert.equal(module.save(),true,kind+" legacy save remains supported");
+ const legacy=kind==="hvac"?global.DB.hvacAudits[0]:global.DB.equipmentAudits[0];
+ assert.equal(Object.prototype.hasOwnProperty.call(legacy,"jobId"),false,"legacy audit remains unlinked outside a job");
+ assert.deepEqual(global.DB.jobs[0].inspectionRefs,[]);
+}
+runAuditModule("../hvac-audit.js","hvac","hva-type","rtu","hva-site","hva-tech","hva-date");
+runAuditModule("../equipment-audit.js","equipment","eka-type",require("../equipment-audit.js").getFamilies()[0].id,"eka-site","eka-tech","eka-date");
+
+const index=fs.readFileSync("index.html","utf8");
+assert.match(index,/call\.jobId=activeJobId/,"job-created service calls carry the stable job ID");
+assert.match(index,/linkServiceCall\(DB,activeJobId,call\.id\)/,"service calls update the canonical job link");
+assert.match(index,/rollbackServiceCall\(jobLink\)/,"failed service-call saves roll back the job link");
+console.log("Technician job-link tests passed: active context, service-call link safety, HVAC/equipment audit links, rollback and legacy compatibility.");
