@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict");
+const R=require("../equipment-recognition.js");
+assert.equal(R.classify({brand:"HOONVED",model:"HT150",serial:"12345678"}),"Hood Type Dishwasher");
+assert.equal(R.classify({brand:"HOONVED",model:"HT 150",serial:"12345678"}),"Hood Type Dishwasher");
+assert.equal(R.classify({brand:"HOONVED",model:"HT150",serial:""}),"","serial is required before automatic type selection");
+assert.equal(R.classify({brand:"HOONVED",model:"HT150",serial:"HT150"}),"","model is not a serial number");
+assert.equal(R.classify({brand:"HOONVED",model:"HT120",serial:"12345678"}),"","unknown model must not be guessed");
+assert.equal(R.classify({brand:"HOBART",model:"HT150",serial:"12345678"}),"","manufacturer must match");
+assert.equal(R.normalizeCurrentOCR("CURRENT A A. 63.9\nVOLTAGE 230 V"),"CURRENT A 63.9\nVOLTAGE 230 V");
+assert.equal(R.normalizeCurrentOCR("A A 12.5"),"A 12.5");
+assert.equal(R.normalizeCurrentOCR("RLA 12.5 A"),"RLA 12.5 A","component ratings must remain unchanged");
+console.log("Equipment recognition tests passed: Hoonved HT150 requires a distinct validated serial; duplicate A OCR token is normalized only in the parser input.");
