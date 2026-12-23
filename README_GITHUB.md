@@ -1,81 +1,100 @@
-# FieldKit Pro v46 — Offline-First HVACR, Refrigeration, Kitchen & Laundry Field Toolkit
+# FieldKit Pro — Technician-First Offline Field Toolkit
 
-FieldKit Pro is an offline-first Progressive Web App for HVACR, refrigeration, commercial kitchen, industrial food-production and laundry maintenance technicians.
+FieldKit Pro is a local-first Progressive Web App for field technicians working across HVACR, commercial refrigeration, commercial kitchen equipment and commercial laundry.
 
-## Current app functions
+**Primary objective:** reduce time spent identifying equipment, capturing nameplates and readings, completing inspections, documenting repairs and producing service reports—without sacrificing accuracy, safety, traceability or offline reliability.
 
-- Equipment register with manual asset identity, nameplate photo capture/upload and technician-reviewed values.
-- PaddleOCR-based local nameplate recognition; parser safety rules prevent arbitrary tokens, capacity values and component-current values from being guessed into unrelated fields.
-- Verbatim raw OCR transcript retained separately from normalized/extracted notes.
-- PNG/JPEG support plus HEIC/HEIF decoding through native browser support or the optional libheif-js decoder.
-- Offline HEIC support requires the decoder to be cached. JPEG/PNG offline OCR does not depend on that optional codec.
-- HVAC Audit: 20 equipment families with generic equipment-specific PM tasks, evidence and local audit records.
-- Refrigeration, kitchen and laundry Equipment Audit: 29 equipment families across eight groups, including industrial food-production lines.
-- Service log, PM scheduler, calculators, printing, local backup and restore.
-- Backup v46 preserves HVAC and Equipment Audit collections, unknown future database collections, report queue metadata and IndexedDB photo attachments; imported identifiers and image data are validated before use.
-- Queued report images are stored in IndexedDB rather than localStorage; report sync supports duplicate guards, in-flight locks, retry and 204 acknowledgements.
-- Local-first data storage. Equipment, service and audit records remain on the device unless the user explicitly uses a configured cloud feature.
+The product is designed around a single service workflow, not a collection of disconnected utilities or a cloud-first service-management platform.
 
-## Offline cache and upgrade behavior
+## Product scope
 
-- The v45 feature release intentionally retains the existing fieldkit-pro-v41-offline-ocr cache namespace so prepared OCR model files are not unnecessarily downloaded again.
-- New core-shell modules are cached during service-worker installation.
-- The universal nameplate interpreter refreshes online and falls back to the last cached copy offline.
-- The optional HEIC decoder is downloaded from the pinned libheif-js@1.23.7 CDN source when prepared or first needed online, then cached under the same-origin OCR path.
-- Offline preparation reuses already cached OCR models and reports the remaining missing assets. Do not clear site data or uninstall the PWA to resolve ordinary update issues.
+- **HVACR:** packaged units, split systems, chillers, heat pumps and air handlers.
+- **Commercial refrigeration:** walk-in coolers/freezers, reach-ins, ice machines, racks and condensing units.
+- **Commercial kitchen:** cooking, holding, warewashing and related commercial equipment.
+- **Commercial laundry:** washers, extractors, dryers and ironers.
 
-## Cloud and AI status
+Industrial food-production process control, enterprise cloud service management and speculative AI features are outside the approved scope unless separately authorized.
 
-Cloud reporting is not production-connected. The Supabase report intake, RLS, private storage and report-analysis worker remain an unmerged draft in PR #12. Do not assume a Supabase project, Edge Function, database webhook, secrets or production auth are deployed.
+## Core technician workflow
 
-The current optional manual Gemini BYOK flow is still browser-side and stores the supplied key in local browser storage. This does not meet the approved target architecture of server-side-only Gemini access. Treat secure AI proxy migration, server-side rate limiting and production privacy/retention controls as release blockers before commercial deployment. Never commit API keys or service-role credentials.
+1. Identify site and equipment once; reuse saved assets and history.
+2. Open an existing job or create a service record.
+3. Record complaint, symptoms and initial operating condition.
+4. Capture nameplate photos, raw OCR, readings and evidence.
+5. Run the correct equipment-specific inspection and safety checks.
+6. Record diagnosis, work performed, parts, labor/time, restrictions and follow-up.
+7. Generate the service report from the same record.
+8. Save offline with verified write completion; reopen, export, back up and restore without data loss or duplication.
 
-## Files
+## Four architecture domains
 
-- index.html — active PWA entry point.
-- sw.js — offline cache and service-worker routes.
-- manifest.json — PWA manifest.
-- ocr/ — OCR runtime, models, dictionary and image helpers.
-- hvac-audit.js — HVAC equipment audit module.
-- equipment-audit.js — refrigeration, foodservice and laundry audit module.
-- third-party-notices.html and licenses/ — third-party notices and libheif-js license.
-- docs/ — audit scope, safety boundaries and source-reference indexes.
-- privacy.html, terms.html — draft legal pages; publisher identity, jurisdiction, retention and legal review remain incomplete.
-- fieldkit_pro.html — legacy alternate HTML; index.html is the active PWA entry point.
+The governing architecture has four domains: **Frontend**, **Backend/local runtime**, **AI & OCR**, and **Database & Recovery**. Quality, documentation, privacy, security, licensing and release governance are cross-cutting controls. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for responsibilities, boundaries and release gates.
 
-## Validation
+## Current implementation inventory
 
-GitHub Actions runs the universal nameplate, parser provenance, HEIC conversion, HVAC Audit, Equipment Audit, backup migration/import-safety, service-worker lifecycle, parser refresh and cache-preservation tests. You can run the tests locally with Node.js 20:
+The current repository snapshot includes:
 
-    node tests/universal-nameplate.test.js
-    node tests/fieldkit-v43-parser.test.js
-    node tests/heic-image.test.js
-    node tests/hvac-audit.test.js
-    node tests/equipment-audit.test.js
-    node tests/backup-migration.test.js
-    node tests/backup-import-safety.test.js
-    node tests/report-queue.test.js
-    node tests/offline-cache.test.js
-    node tests/offline-cache-preservation.test.js
-    node --check ocr/heic-image.js
-    node --check hvac-audit.js
-    node --check equipment-audit.js
-    node --check sw.js
+- Static PWA entry point at `index.html`, manifest, icons and Service Worker.
+- Equipment register with manual identity fields, nameplate photo capture/upload and technician-reviewed values.
+- Local OCR runtime, detection/recognition models, dictionary and barcode helper under `ocr/`.
+- HVAC Audit and separate refrigeration/kitchen/laundry Equipment Audit modules.
+- Service log, PM scheduler, calculators, printing, local backup/restore and report queue.
+- IndexedDB-backed report-image attachments and regression tests for OCR, audits, backup safety, report queues and offline cache behavior.
 
-Automated tests and mock fixtures do not prove OEM compliance, actual recognition accuracy, browser/device compatibility, safe live equipment operation, penetration-test results, cloud deployment or legal compliance.
+This inventory describes code currently present; it is not a claim that every function has passed real-device or production acceptance testing.
 
-## Android / installed-PWA field validation
+## Known release blockers — current source is not yet target-compliant
 
-1. Export a backup before an app update.
-2. Open the installed app while online and allow the service worker to update.
-3. Check offline OCR readiness. If only the HEIC decoder is missing, JPEG/PNG OCR may still be ready.
-4. Run Prepare offline OCR files while connected; already cached OCR models should be reused.
-5. Test JPEG, PNG and a real HEIC/HEIF camera photo; verify orientation and actual plate text.
-6. Test airplane mode after preparation.
-7. Save an equipment record and both audit types; close/reopen and verify persistence.
-8. Export and restore a backup containing units, service calls, HVAC audits, Equipment Audits and nameplate photos.
-9. Report failures with exact device/browser, file format, online/offline state, error text and non-sensitive test data.
+The current source still contains optional/legacy pathways that are **not approved target dependencies**:
 
-## Safety and privacy boundaries
+- Browser-side Gemini BYOK, including API-key storage in local browser storage.
+- Supabase cloud reporting/configuration and related remote-service code.
+- A third-party libheif-js CDN fallback for HEIC/HEIF decoding.
 
-OCR and AI values are assistive only. Verify critical electrical, refrigerant, pressure, gas, steam, chemical, sanitation and process values against the physical nameplate, exact OEM documentation and approved site procedures. Generic audit checklists are not OEM-issued or OEM-approved. Qualified human review is mandatory. Do not submit site-sensitive information or equipment photos unless authorised.
+The target is local-first operation without third-party API contracts, recurring service costs, external CDN runtimes or remote transmission of customer/site evidence. Remove or replace these pathways in isolated, reviewable changes while preserving local reporting, export, backup and recovery. Do not interpret their presence in this snapshot as approval, production connectivity or legal clearance.
+
+JPEG and PNG are the dependable baseline formats. Native browser HEIC/HEIF support may be used only where verified on target devices; otherwise provide a clear JPEG/PNG conversion fallback rather than silently depending on a third-party decoder.
+
+Third-party OCR/runtime/model/dictionary/barcode/icon provenance remains incomplete in the notice inventory. Commercial redistribution is not cleared until exact source versions, licenses, notices and model redistribution rights are verified. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [third-party-notices.html](third-party-notices.html).
+
+## Data integrity and safety rules
+
+- Never invent, infer or auto-fill OCR/nameplate readings.
+- Preserve original photos and raw OCR separately from edited fields.
+- Keep total/nameplate current, MCA, RLA, FLA, LRA, motor current and heater current distinct.
+- Never silently overwrite technician-confirmed or safety-critical values.
+- Confirm transactional durable storage before showing save success.
+- Preserve records and photo blobs during migration, retry, export, import and restore.
+- Treat OCR and checklists as assistive; verify safety-critical work against the physical equipment, exact OEM documentation and approved site procedures.
+- Generic checklists are not OEM-issued or OEM-approved. FieldKit Pro does not replace permits, competent-person judgment or applicable law.
+
+## Quality and release validation
+
+Automated tests are necessary but do not establish field readiness. Release validation must include:
+
+1. Real, imperfect nameplate photos and measured field-level OCR accuracy.
+2. Supported image formats on actual target devices.
+3. Airplane-mode startup, capture, save, close and cold restart.
+4. Android installed-PWA update and hard refresh without data loss.
+5. Save → close → reopen → export → full backup including photo blobs → restore.
+6. Complete service workflow, equipment-specific inspection and report correctness.
+7. Privacy, security, licensing/provenance and legal-notice review.
+8. Measured technician task-time comparison. The 20% median-time reduction is a target, not a verified claim.
+
+See [docs/PRODUCT_PURPOSE_AND_STANDARDS.md](docs/PRODUCT_PURPOSE_AND_STANDARDS.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Repository map
+
+- `index.html`, `fieldkit_pro.html`, `manifest.json`, `sw.js` — PWA shell and frontend.
+- `report-queue.js`, `hvac-audit.js`, `equipment-audit.js` — local runtime, report queue and equipment audit logic.
+- `ai-review.js`, `ocr/` — local OCR and review.
+- `db-recovery.js`, IndexedDB/localStorage schemas and backup/restore — database and recovery.
+- `tests/`, `.github/workflows/`, `docs/`, `licenses/`, third-party notices — verification and governance.
+
+## Project and repository discipline
+
+- The GitHub repository `LeftHernia/FieldKitPro` on `main` is the source of truth.
+- Keep changes isolated in branches and reviewable pull requests.
+- Do not modify `main`, merge, close or retarget existing pull requests, or deploy without explicit approval.
+- Preserve user data and existing approved work.
+- Do not add frameworks, bundlers, cloud backends, paid APIs, external CDN runtimes or third-party assets without explicit approval and provenance review.
