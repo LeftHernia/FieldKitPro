@@ -4,7 +4,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
 const start=html.indexOf("function safeBackupId(v){");
-const end=html.indexOf("function exp(){iall().then(function(photos){",start);
+const end=html.indexOf("function exp(){",start);
 assert(start>=0&&end>start,"backup safety helpers exist");
 const sandbox={};vm.createContext(sandbox);
 vm.runInContext(html.slice(start,end)+"\nthis.normalizeBackupDatabase=normalizeBackupDatabase;this.normalizeBackupReports=normalizeBackupReports;this.safeBackupId=safeBackupId;this.safeBackupImage=safeBackupImage;",sandbox);
