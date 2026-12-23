@@ -39,7 +39,7 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  if(!markStaging(key))throw new Error("Could not reserve this attachment safely in local storage. Check available browser storage and retry.");
  var staged=false;
  try{
-  await root.iput(key,data);staged=true;
+  staged=true;await root.iput(key,data);
   var verified=await root.iget(key);
   if(verified!==data)throw new Error("The staged photo could not be verified after writing.");
   var old=j,index=db.jobs.indexOf(j);if(index<0||findJob(db,jobId)!==j)throw new Error("The job changed while the photo was being prepared. Retry the attachment.");var next=JSON.parse(JSON.stringify(j));
