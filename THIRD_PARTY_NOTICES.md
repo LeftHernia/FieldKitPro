@@ -21,7 +21,8 @@ This inventory distinguishes what can be verified from the current repository sn
 | OCR dictionary | `ocr/dict.txt` | Exact upstream source/version and license; confirm it is covered by the same model distribution terms before redistribution. |
 | Barcode helper | `ocr/zx.js` | Code resembles a bundled ZXing-family implementation, but exact package, version, build provenance and applicable license have not been established from repository evidence. |
 | App icons | `icon-192.png`, `icon-512.png` | Original author/source and confirmation that all embedded artwork is original or properly licensed. |
-| Optional cloud / AI code | Draft or unmerged backend work only | Not part of the confirmed current offline OCR distribution. Any future deployed service, SDK or model must receive a separate cost, privacy, security and license review before activation. |
+| Optional Gemini API integration | `index.html` — user supplies and stores their own Google API key; image and prompt are sent to `generativelanguage.googleapis.com` when online AI scanning is used | Not bundled as a local SDK and not called unless a key is supplied and the user invokes the feature. It is still subject to Google's API terms, account eligibility, regional availability, data-use rules and changing quotas/pricing. A free tier is not a lifetime no-cost guarantee; linking billing can make usage chargeable. Do not represent this integration as guaranteed free or suitable for confidential equipment/customer data without a separate review. |
+| Optional Supabase cloud reporting | `index.html` — user supplies a Supabase project URL, publishable key and account credentials; report data is sent to that project only after sign-in and explicit report-send action | Not configured by default and not required for offline use. It creates a separate service-account relationship and acceptance of Supabase terms. Free plan quotas and inactivity pauses apply; paid plans and overages exist. No FieldKit Pro subscription is embedded, but no-cost operation cannot be guaranteed if a user upgrades or exceeds limits. Hosting region and cross-border data flows depend on project configuration. |
 
 ## Release gates
 
@@ -33,6 +34,6 @@ This inventory distinguishes what can be verified from the current repository sn
 6. Record original authorship and permissions for FieldKit Pro code, UI, icons, diagrams and written content.
 7. Re-run this inventory whenever a bundled asset or dependency changes.
 
-**Cost rule:** no paid API, subscription, royalty or recurring third-party fee may be introduced without the user's explicit approval. The identified MIT and LGPL licenses do not themselves require a subscription payment; this inventory does not certify that any optional hosted service is free.
+**Cost rule:** no paid API, subscription, royalty or recurring third-party fee may be introduced without the user's explicit approval. The identified MIT and LGPL licenses do not themselves require a subscription payment, but they do impose license conditions. Optional Gemini and Supabase integrations are not guaranteed to remain free and require separate third-party terms/account acceptance. The current app does not automatically configure or pay for these services; users can nevertheless incur charges if they activate billing, upgrade plans or exceed applicable quotas.
 
 An absent license file does not prove infringement, but it also does not prove permission to redistribute. Do not claim the product is copyright-clear until the unverified items and release gates above are resolved.
