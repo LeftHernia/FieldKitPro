@@ -1,6 +1,13 @@
 "use strict";
 const assert=require("node:assert/strict");
 const Review=require("../ai-review.js");
+const fs=require("node:fs");
+const path=require("node:path");
+const app=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+assert.match(app,/function aiSuggestionPanel\(u\)/,"the UI renderer called by equipment cards must exist");
+assert.match(app,/Use suggestion/,"AI proposals require an explicit acceptance action");
+assert.match(app,/Dismiss/,"AI proposals require a dismissal action");
+assert.match(app,/esc\(s\.value\)/,"untrusted AI proposal values must be escaped before rendering");
 const unit={id:"u1",brand:"Copeland",model:"ZB45",serial:"SERIAL-1",v:"400 V",a:"RLA 12 A",type:"Compressor",notes:"Original technician note"};
 const added=Review.stage(unit,{brand:"Other Brand",model:"ZB99",serial:"SERIAL-2",v:"230 V",a:"MCA 20 A",rla:"13 A",type:"Condenser",notes:"New OCR note"},"2026-12-22T00:00:00.000Z");
 assert.equal(added,8);
