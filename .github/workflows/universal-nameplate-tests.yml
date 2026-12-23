@@ -14,6 +14,7 @@ on:
       - "ocr/**"
       - "hvac-audit.js"
       - "equipment-audit.js"
+      - "job-*.js"
       - "report-queue.js"
       - "tests/**"
       - "docs/**"
@@ -69,8 +70,6 @@ jobs:
         run: node --check job-records.js
       - name: Compile job workspace module
         run: node --check job-workspace.js
-      - name: Compile job attachment helper
-        run: node --check job-attachments.js
       - name: Compile job attachment helper
         run: node --check job-attachments.js
       - name: Compile HVAC Audit module

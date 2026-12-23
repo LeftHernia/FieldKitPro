@@ -37,6 +37,9 @@ assert.throws(()=>Records.linkRecord(db,{id:"x",unit:"u2"},"serviceCall","j1"),/
 assert.throws(()=>Records.linkRecord(db,{id:"x",unit:"u1"},"serviceCall","missing"),/no longer exists/);
 assert.throws(()=>Records.linkRecord({jobs:[{id:"closed",unitId:"u1",status:"completed"}]},{id:"x",unit:"u1"},"serviceCall","closed"),/closed/);
 assert.throws(()=>Records.linkRecord({jobs:[{id:"draft",status:"draft"}]},{id:"x",unit:"u1"},"serviceCall","draft"),/Link the draft job/);
+assert.throws(()=>Records.linkRecord(db,{id:"missing-asset"},"serviceCall","j1"),/must identify its asset/);
+assert.throws(()=>Records.linkRecord(db,{id:"bad-kind",unit:"u1"},"unknown","j1"),/Unsupported job record type/);
+assert.throws(()=>Records.linkRecord(db,{id:"bad id",unit:"u1"},"serviceCall","j1"),/invalid identifier/);
 assert.equal(Records.linkRecord(db,{id:"legacy",unit:"u1"},"serviceCall",null) instanceof Function,true,"legacy path receives a no-op rollback");
 const ctx=global.FieldKitJobContext;
 ctx.setActiveJob("j1",db);assert.equal(ctx.getActiveJobId(),"j1");assert.equal(local.fkp_active_job,"j1","active job persists locally");

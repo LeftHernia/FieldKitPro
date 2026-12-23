@@ -8,10 +8,13 @@ function linkRecord(db,record,kind,jobId,now){
  if(!isRecord(db)||!Array.isArray(db.jobs)||!isRecord(record))throw new Error("Job record context is unavailable.");
  var job=findJob(db,jobId);
  if(!job)throw new Error("The active job no longer exists. Select the job again.");
+ if(["serviceCall","hvac","equipment"].indexOf(kind)<0)throw new Error("Unsupported job record type.");
+ if(typeof record.id!=="string"||!/^[A-Za-z0-9_-]{1,80}$/.test(record.id))throw new Error("The linked record has an invalid identifier.");
  if(["completed","cancelled"].indexOf(job.status)>=0)throw new Error("This job is closed and cannot accept new records.");
  var unitId=record.unitId!=null?record.unitId:record.unit;
- if(job.unitId&&unitId&&String(job.unitId)!==String(unitId))throw new Error("The selected asset does not match the active job.");
- if(!job.unitId&&unitId)throw new Error("Link the draft job to its asset before saving service records.");
+ if(!job.unitId)throw new Error("Link the draft job to its asset before saving service records.");
+ if(!unitId)throw new Error("The linked record must identify its asset.");
+ if(String(job.unitId)!==String(unitId))throw new Error("The selected asset does not match the active job.");
  var oldJobId=record.jobId,hadJobId=Object.prototype.hasOwnProperty.call(record,"jobId");
  var oldServiceCallId=job.serviceCallId,hadServiceCallId=Object.prototype.hasOwnProperty.call(job,"serviceCallId");
  var oldRefs=job.inspectionRefs,hadRefs=Object.prototype.hasOwnProperty.call(job,"inspectionRefs");

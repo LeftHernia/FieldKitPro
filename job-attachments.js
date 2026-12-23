@@ -20,6 +20,10 @@ function readDataUrl(file){
 function listOrphans(){try{var v=JSON.parse(root.localStorage.getItem(ORPHAN_KEY)||"[]");return Array.isArray(v)?v.filter(function(k){return typeof k==="string"&&/^jobimg_[A-Za-z0-9_-]{1,160}$/.test(k)}):[]}catch(e){return[]}}
 function saveOrphans(items){try{root.localStorage.setItem(ORPHAN_KEY,JSON.stringify(items));return true}catch(e){return false}}
 function markOrphan(key){var items=listOrphans();if(items.indexOf(key)<0)items.push(key);saveOrphans(items)}
+function stagingKey(key){return "fkp_job_attachment_staging_"+key}
+function markStaging(key){try{var marker=String(Date.now());root.localStorage.setItem(stagingKey(key),marker);return root.localStorage.getItem(stagingKey(key))===marker}catch(e){return false}}
+function isStaging(key){try{return root.localStorage.getItem(stagingKey(key))!==null}catch(e){return true}}
+function clearStaging(key){try{root.localStorage.removeItem(stagingKey(key))}catch(e){}}
 async function removeStaged(key){try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(key);return true}catch(e){markOrphan(key);return false}}
 async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  var j=findJob(db,jobId);if(!j)throw new Error("Job not found.");
@@ -32,9 +36,10 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  var key="jobimg_"+jobId+"_"+attachmentId;if(key.length>80)throw new Error("Attachment key exceeds the backup identity limit.");if(isReferenced(db,key))throw new Error("This attachment identity is already in use.");
  var data=await (readFn?readFn(file):readDataUrl(file)),prefix="data:"+file.type+";base64,";
  if(typeof data!=="string"||data.length>12*1024*1024||data.indexOf(prefix)!==0||!/^[A-Za-z0-9+/]+={0,2}$/.test(data.slice(prefix.length)))throw new Error("The selected photo could not be prepared safely.");
+ if(!markStaging(key))throw new Error("Could not reserve this attachment safely in local storage. Check available browser storage and retry.");
  var staged=false;
  try{
-  await root.iput(key,data);staged=true;
+  staged=true;await root.iput(key,data);
   var verified=await root.iget(key);
   if(verified!==data)throw new Error("The staged photo could not be verified after writing.");
   var old=j,index=db.jobs.indexOf(j);if(index<0||findJob(db,jobId)!==j)throw new Error("The job changed while the photo was being prepared. Retry the attachment.");var next=JSON.parse(JSON.stringify(j));
@@ -49,16 +54,30 @@ async function add(db,jobId,file,purpose,attachmentId,now,saveFn,readFn){
  }catch(error){
   if(staged)await removeStaged(key);
   throw error;
- }
+ }finally{clearStaging(key)}
 }
 async function cleanupOrphans(db){
- var pending=listOrphans(),remaining=[],removed=0,retained=0;
+ var pending=listOrphans(),remaining=[],removed=0,retained=0,seen=Object.create(null),scanComplete=false;
  for(var i=0;i<pending.length;i++){
-  var key=pending[i],referenced=isReferenced(db,key);
-  if(referenced){retained++;continue}
+  var key=pending[i];seen[key]=1;
+  if(isStaging(key)){retained++;remaining.push(key);continue}
+  if(isReferenced(db,key)){retained++;continue}
   try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(key);removed++}catch(e){remaining.push(key)}
  }
- saveOrphans(remaining);return{removed:removed,retained:retained,pending:remaining.length};
+ if(typeof root.iall==="function"){
+  try{
+   var photos=await root.iall();scanComplete=true;
+   for(var n=0;n<photos.length;n++){
+    var photoKey=photos[n]&&String(photos[n].key||"");
+    if(!/^jobimg_[A-Za-z0-9_-]{1,160}$/.test(photoKey)||seen[photoKey])continue;
+    seen[photoKey]=1;
+    if(isStaging(photoKey))continue;
+    if(isReferenced(db,photoKey))continue;
+    try{if(typeof root.idel!=="function")throw new Error("Photo delete function unavailable.");await root.idel(photoKey);removed++}catch(e){remaining.push(photoKey)}
+   }
+  }catch(e){scanComplete=false}
+ }
+ saveOrphans(remaining);return{removed:removed,retained:retained,pending:remaining.length,scanComplete:scanComplete};
 }
 root.FieldKitJobAttachments={add:add,get:function(key){return typeof root.iget==="function"?root.iget(key):Promise.reject(new Error("Photo storage unavailable."))},listOrphans:listOrphans,cleanupOrphans:cleanupOrphans};
 if(typeof module!=="undefined"&&module.exports)module.exports=root.FieldKitJobAttachments;

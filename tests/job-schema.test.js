@@ -43,12 +43,16 @@ assert.equal(Schema.validateReferences(linked),linked,"valid reciprocal job link
 assert.throws(()=>Schema.validateReferences({units:[],jobs:[],calls:[{id:"c1",jobId:"missing"}]}),/missing job/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1",serviceCallId:"c2"}],calls:[],hvacAudits:[],equipmentAudits:[]}),/service-call reference/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",unit:"u2",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/asset mismatch/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/missing its asset/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"bad id",unitId:"u1"}],calls:[],hvacAudits:[],equipmentAudits:[]}),/Backup job identity is invalid/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1",inspectionRefs:[{kind:"hvac",id:"bad id"}]}],calls:[],hvacAudits:[],equipmentAudits:[]}),/Job inspection reference is invalid/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/Service-call job link is not reciprocal/);
+assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:"u1"}],calls:[],hvacAudits:[{id:"h1",unitId:"u1",jobId:"j1"}],equipmentAudits:[]}),/Inspection job link is not reciprocal/);
 assert.throws(()=>Schema.validateReferences({units:[{id:"u1"}],jobs:[{id:"j1",unitId:null}],calls:[{id:"c1",unit:"u1",jobId:"j1"}],hvacAudits:[],equipmentAudits:[]}),/before an asset is selected/);
 const withAttachment={units:[],jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"jobimg_j1_a1",mediaType:"image/jpeg",purpose:"nameplate",capturedAt:"2026-12-22T12:00:00.000Z",fileName:"plate.jpg",sizeBytes:100}]}],calls:[],hvacAudits:[],equipmentAudits:[]};
 assert.equal(Schema.validateAttachments(withAttachment,[{key:"jobimg_j1_a1",value:"data:image/jpeg;base64,QUJD"}]),withAttachment);
 withAttachment.jobs[0].report={snapshot:{attachmentRefs:withAttachment.jobs[0].attachmentRefs},history:[{snapshot:{attachmentRefs:withAttachment.jobs[0].attachmentRefs}}]};
 assert.equal(Schema.validateAttachments(withAttachment,[{key:"jobimg_j1_a1",value:"data:image/jpeg;base64,QUJD"}]),withAttachment,"current and historical report photos are validated");
-assert.throws(()=>Schema.validateAttachments(withAttachment,[]),/photo is missing/);
 assert.throws(()=>Schema.validateAttachments(withAttachment,[]),/photo is missing/);
 assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",attachmentRefs:[{id:"a1",store:"i",key:"bad key",mediaType:"image/jpeg",purpose:"other",capturedAt:"now",fileName:"evidence.jpg",sizeBytes:100}]}]},[]),/reference is invalid/);
 assert.throws(()=>Schema.validateAttachments({jobs:[{id:"j1",report:"invalid"}]},[]),/report data is invalid/);
