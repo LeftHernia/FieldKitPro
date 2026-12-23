@@ -85,7 +85,7 @@ function createReportQueue(deps){
     created.push(thumbnailKey);changed=true;
     chain=chain.then(function(){return put(thumbnailKey,thumbnailValue).then(function(){report.thumbnailRef=thumbnailKey;delete report.thumbnailDataUrl;});});
    }
-   if(report.status==="queued")report.status="saved";
+   if(report.status==="queued"){report.status="saved";changed=true;}
   });
   if(!changed){migrationPromise=Promise.resolve(false);return migrationPromise;}
   migrationPromise=chain.then(function(){if(!save(list))throw new Error("Could not persist migrated local reports.");count(list);return true;}).catch(function(error){return cleanup(created).then(function(){if(deps.log)deps.log("Legacy local report migration deferred:",error);return false;});});
