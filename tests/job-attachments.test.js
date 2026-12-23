@@ -32,6 +32,7 @@ const reader=async()=> "data:image/jpeg;base64,QUJD";
  global.iget=async key=>{await A.cleanupOrphans(db);return store.get(key)};
  const protectedRef=await A.add(raceCleanupDb,"job_race_cleanup",file,"condition","att_cleanup","2026-12-22T12:01:45.000Z",()=>true,reader);
  global.iget=originalGet;
+ db.jobs.push(raceCleanupDb.jobs[0]);
  assert.ok(store.has(protectedRef.key),"orphan cleanup must not delete an attachment while its database reference is being committed");
  assert.equal(raceCleanupDb.jobs[0].attachmentRefs[0].key,protectedRef.key,"the committed job must retain its staged photo reference");
  assert.equal(local["fkp_job_attachment_staging_"+protectedRef.key],undefined,"staging marker is removed after commit");
