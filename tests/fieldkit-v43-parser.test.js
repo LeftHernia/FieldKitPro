@@ -29,6 +29,18 @@ assert.strictEqual(parsed.type, "Rice cooker", "equipment type suggestion");
 assert(/Batch number P0-000296/.test(parsed.notes || ""), "batch number preserved in notes");
 
 assert.strictEqual(parsed.phase || "", "", "phase must remain unknown when absent from the plate");
+const fixStart = html.indexOf("function fix(o){");
+const fixEnd = html.indexOf("\nfunction formatPlateNotes", fixStart);
+assert(fixStart >= 0 && fixEnd > fixStart, "fix normalizer must be present");
+vm.runInContext(html.slice(fixStart, fixEnd) + "\nthis.__fix = fix;", sandbox);
+const manufacturerFallback = sandbox.__fix({mfr:"Northstar Commercial"});
+assert.strictEqual(manufacturerFallback.brand, "Northstar Commercial", "explicit manufacturer should populate empty brand field");
+assert(manufacturerFallback.notes.includes("Manufacturer printed: Northstar Commercial"), "manufacturer provenance remains in notes");
+const powerRange = sandbox.__fix({kwx:"1.85–2.20"});
+assert.strictEqual(powerRange.kwx, "1.85–2.20", "maximum input power range must remain intact");
+const powerRangeWithUnit = sandbox.__fix({kwx:"1.85–2.20 kW"});
+assert.strictEqual(powerRangeWithUnit.kwx, "1.85–2.20", "explicit kW suffix should normalize without losing the range");
+
 const noteStart = html.indexOf("function formatPlateNotes(raw){");
 const noteEnd = html.indexOf("\nfunction organisePlateNotes", noteStart);
 assert(noteStart >= 0 && noteEnd > noteStart, "formatPlateNotes function must be present");

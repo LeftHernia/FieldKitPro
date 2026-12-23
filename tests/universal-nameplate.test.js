@@ -25,6 +25,21 @@ const tests=[
     expected:{model:"QX-450",serial:"A123456789",volts:"208/230",phase:"3",hz:"60",maxAmp:"18 A"}
   },
   {
+    name:"Manufacturer and complete wattage range",
+    raw:"ACME KITCHEN EQUIPMENT CO.\nMODEL NO: RC-001\nINPUT 1850W-2200W\n208-240V",
+    expected:{brand:"ACME KITCHEN EQUIPMENT",model:"RC-001",volts:"208-240",powerKWRange:"1.85–2.20 kW"}
+  },
+  {
+    name:"Kilowatt input range preserves decimal precision",
+    raw:"INPUT POWER: 1.875 kW – 2.125 kW",
+    expected:{powerKWRange:"1.875–2.125 kW"}
+  },
+  {
+    name:"Explicit manufacturer label",
+    raw:"MANUFACTURER: NORTHSTAR COMMERCIAL SYSTEMS\nMODEL: NS-400",
+    expected:{brand:"NORTHSTAR COMMERCIAL SYSTEMS",model:"NS-400"}
+  },
+  {
     name:"Do not confuse max current with RLA",
     raw:"MODEL: X100\nMAX AMPS 18 A",
     expected:{maxAmp:"18 A"}
@@ -44,5 +59,7 @@ assert.strictEqual(geo.phase.value,"3","geometry / phase");
 assert.strictEqual(geo.hz.value,"60","geometry / frequency");
 assert.strictEqual(geo.maxAmp.value,"18 A","geometry / max current");
 assert.strictEqual(geo.unclassifiedPowerKW.value,"11 kW","geometry / power");
+assert(Array.isArray(geo.readableLines)&&geo.readableLines.length===1,"geometry should reconstruct a readable plate line");
+assert(geo.readableLines[0].includes("220/380 VAC 3 PH 60 HZ"),"reconstructed line should preserve reading order");
 
 console.log("Universal Nameplate Interpreter tests passed: "+tests.length+" text fixtures + geometry fixture");
