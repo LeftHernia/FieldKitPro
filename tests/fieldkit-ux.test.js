@@ -1,6 +1,8 @@
 "use strict";
 const assert=require("node:assert/strict");
 const UX=require("../fieldkit-ux.js");
+const fs=require("node:fs");
+const html=fs.readFileSync(require.resolve("../index.html"),"utf8");
 const categories={
  HVAC:["Rooftop / split HVAC"],Refrigeration:["Walk-in cooler / freezer"],Cooking:["Fryer (electric)"],Laundry:["Commercial washer / laundry"]
 };
@@ -31,8 +33,17 @@ assert.equal(new Set(pm.map(items=>items.join("|"))).size,4,"PM items differ acr
 const byType=UX.pmItems({type:types[0]},categories,{[types[0]]:["OEM HVAC task"]});
 assert.deepEqual(byType,["OEM HVAC task"],"known equipment-specific PM checklist is preserved");
 const asset={a:"80",mca:"120",mop:"150",rla:"90",fla:"100",lra:"300",am:"8.4",ah:"12"};
-assert.equal(UX.currentSummary(asset),"80 A / FLA 100 A","summary displays total current and FLA");
+assert.equal(UX.currentSummary(asset),"80 A / MCA 120 A / MOP/MOCP 150 A / RLA 90 A / FLA 100 A","summary formats recognized electrical ratings while retaining distinct fields");
 const details=UX.renderElectricalDetails(asset,x=>String(x));
 ["Total current","MCA","MOP/MOCP","RLA","FLA","LRA","Motor current","Heater current"].forEach(label=>assert.ok(details.includes(label),label+" remains distinct in details"));
 assert.equal(UX.detailRows,undefined,"structured detail helper is not exposed as a mutation API");
-console.log("Field UI checklist tests passed: four domains, tailored PM lists, family routing and distinct electrical summary.");
+assert(html.includes("function vHome(){")&&html.includes("return r+vUnits()"),"Equipment Register is rendered on Dashboard");
+assert(html.includes("function vDevices(){return '<h2>Devices &amp; Calculator</h2>'+vDev()+vCalculator()}"),"Devices & Calculator contains hardware and calculators without the register");
+assert(!html.includes("Works offline after OCR files are prepared. HEIC/HEIF photos need the optional decoder"),"obsolete HEIC disclaimer is removed");
+assert(!html.includes('F("mca","MCA (A)")')&&!html.includes('F("mop","MOP / MOCP (A)")')&&!html.includes('F("rla","RLA (A)")')&&!html.includes('F("fla","FLA (A)")'),"separate electrical input boxes are removed");
+["f_mca","f_mop","f_rla","f_fla"].forEach(id=>assert(html.includes('id="'+id+'" type="hidden"'),id+" remains preserved as a hidden structured field"));
+["fm_suction","fm_satsh","fm_satsc","fm_liquid","fm_return","fm_supply","fm_btu","fm_capamps","fm_capvolts","fm_v","fm_i","fm_r","fm_w"].forEach(id=>assert(html.includes('id="'+id+'"'),id+" calculator field exists"));
+assert(html.includes("navigator.bluetooth")&&html.includes("window.print()"),"hardware pairing and browser print fallback exist");
+["function gateView()","function acceptLegal()","function saveTechnician()","function signOutLocal()","technicianEmail:tech.email"].forEach(x=>assert(html.includes(x),x+" local legal/profile flow exists"));
+assert(html.includes("function vTroubleshooting()"),"More troubleshooting guides are practical and structured");
+console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
