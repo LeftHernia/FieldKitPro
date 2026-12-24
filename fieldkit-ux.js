@@ -30,5 +30,5 @@ function amp(v){var s=text(v);if(!s)return"";if(/\sA$/i.test(s))return s;if(/A$/
 function currentSummary(unit){var a=amp(unit&&unit.a),f=amp(unit&&unit.fla),parts=[];if(a)parts.push(a);if(f)parts.push("FLA "+f);return parts.join(" / ")||"No current rating recorded"}
 function currentDetails(unit){return detailRows(unit).map(function(x){return x[0]+": "+amp(x[1])}).join(" · ")}
 function renderElectricalDetails(unit,escape){var rows=detailRows(unit);if(!rows.length)return"";return'<details class="electrical-ratings"><summary>Detailed Nameplate Ratings</summary><dl>'+rows.map(function(x){return'<dt>'+escape(x[0])+'</dt><dd>'+escape(amp(x[1]))+'</dd>'}).join("")+'</dl></details>'}
-root.FieldKitUX={domains:DOMAINS,pmItems:pmItems,domainForUnit:groupFor,inspectionMenu:inspectionMenu,inspectionFamily:family,selectAuditFamily:selectAuditFamily,currentSummary:currentSummary,currentDetails:currentDetails,renderElectricalDetails:renderElectricalDetails};
+var api={domains:DOMAINS,pmItems:pmItems,domainForUnit:groupFor,inspectionMenu:inspectionMenu,inspectionFamily:family,selectAuditFamily:selectAuditFamily,currentSummary:currentSummary,currentDetails:currentDetails,renderElectricalDetails:renderElectricalDetails};root.FieldKitUX=api;if(typeof module!=="undefined"&&module.exports)module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
