@@ -12,7 +12,7 @@ const labels=["Inspect electrical connections","Clean condenser coil","Verify op
 const checks=labels.map((label,index)=>({dataset:{pmAsset:"asset-1",pmIndex:String(index)},checked:true}));
 const sandbox={
  unit:id=>id==="asset-1"?asset:null,
- CHK:{HVAC:labels},GEN:[],
+ CHK:{HVAC:labels},CAT:{},GEN:[],
  window:{FieldKitUX:{pmItems:(unit,categories,checklists)=>checklists[unit.type]||[]}},
  document:{querySelectorAll:()=>checks},
  alert:message=>alerts.push(String(message)),
