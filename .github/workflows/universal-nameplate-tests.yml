@@ -90,6 +90,12 @@ jobs:
         run: node tests/ocr-form-preservation.test.js
       - name: Field UI checklist and electrical summary tests
         run: node tests/fieldkit-ux.test.js
+      - name: Local technician email gate behavior tests
+        run: node tests/email-gate.test.js
+      - name: Durable asset raw OCR reload and backup tests
+        run: node tests/raw-ocr-asset-persistence.test.js
+      - name: Interrupted backup restore journal recovery tests
+        run: node tests/restore-journal.test.js
       - name: PM interval safety tests
         run: node tests/pm-interval-safety.test.js
       - name: PM UI persistence tests
