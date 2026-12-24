@@ -6,7 +6,7 @@ const vm=require("node:vm");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 const match=html.match(/function nextPM\(u\)\{[^}]*\}/);
 assert(match,"production nextPM() must exist");
-const sandbox={Date,Number};
+const sandbox={Date,Number,dateKey:function(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}};
 vm.runInNewContext(match[0]+";this.nextPM=nextPM;",sandbox);
 assert.equal(sandbox.nextPM({}),"","a new asset without an OEM/site interval must not be assigned a due date");
 assert.equal(sandbox.nextPM({lastPM:"2026-01-01",int:0}),"","a completed PM without an approved interval must remain unscheduled");
