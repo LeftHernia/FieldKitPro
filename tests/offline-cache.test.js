@@ -11,6 +11,10 @@ new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html in
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("FieldKitReportQueue"), "local report queue is integrated");
 assert(html.includes("Find saved asset"), "Assets exposes a local asset search");
+assert(html.includes("function vHome()"), "Dashboard is a rendered primary view");
+assert(html.includes("Devices &amp; Calculator"), "assets and calculators share one view");
+assert(html.includes("function vSettings()"), "settings has one dedicated view");
+assert(html.includes("Detailed Nameplate Ratings"), "electrical detail remains available on asset cards");
 assert(html.includes("function assetHistory(id)"), "Assets exposes direct service-history lookup");
 assert(html.includes("function pmDone(i)"), "PM completion persists a checklist record");
 assert(html.includes("Technician-entered asset interval"), "next-due tracking states its interval basis");
@@ -18,7 +22,8 @@ assert(html.includes("f_pmIntervalVerified"), "PM intervals require explicit OEM
 assert(html.includes("u.pmIntervalVerified!==true"), "unverified legacy intervals never create a due date");
 assert(!html.includes("int:+formSnapshot.int||90"), "new assets do not receive an invented 90-day PM interval");
 assert(source.includes('"job-workspace.js"'), "job workspace remains part of the existing offline core shell");
-assert(html.includes("fieldkit-pro-v53-backup-report-status-validation"), "readiness checks retain the existing cache namespace");
+assert(source.includes('"fieldkit-ux.js"'), "equipment checklist and electrical summary UI is part of the offline core shell");
+assert(html.includes("fieldkit-pro-v54-ui-dashboard-devices-checklists"), "readiness checks retain the existing cache namespace");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
 assert(source.includes('"ocr/photo-evidence.js"'), "original photo evidence helper is part of the offline core shell");
@@ -104,7 +109,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 28, "twenty core shell resources plus eight OCR assets should be cached");
+  assert.strictEqual(done.cached.length, 29, "twenty-one core shell resources plus eight OCR assets should be cached");
   assert(done.cached.includes("licenses/onnxruntime-MIT.txt"), "ONNX Runtime MIT notice is included in the offline cache");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/licenses/onnxruntime-MIT.txt"), "ONNX Runtime MIT notice is retrievable from the offline cache");
   const progress = messages.filter(x => x.type === "progress");
@@ -123,7 +128,7 @@ assert(!store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/libheif.js")
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v53-backup-report-status-validation", "offline status identifies the current app build independently from the cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v54-ui-dashboard-devices-checklists", "offline status identifies the current app build independently from the cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;

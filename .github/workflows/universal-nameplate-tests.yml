@@ -87,6 +87,8 @@ jobs:
         run: node tests/ocr-electrical-isolation.test.js
       - name: OCR form preservation tests
         run: node tests/ocr-form-preservation.test.js
+      - name: Field UI checklist and electrical summary tests
+        run: node tests/fieldkit-ux.test.js
       - name: PM interval safety tests
         run: node tests/pm-interval-safety.test.js
       - name: PM UI persistence tests
@@ -103,6 +105,8 @@ jobs:
         run: node tests/job-backup-roundtrip.test.js
       - name: Equipment photo save race regression test
         run: node tests/equipment-photo-save-race.test.js
+      - name: Compile Field UI helper
+        run: node --check fieldkit-ux.js
       - name: Compile HEIC helper
         run: node --check ocr/heic-image.js
       - name: Compile HVAC Audit module
