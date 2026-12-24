@@ -87,6 +87,8 @@ jobs:
         run: node tests/ocr-electrical-isolation.test.js
       - name: OCR form preservation tests
         run: node tests/ocr-form-preservation.test.js
+      - name: PM interval safety tests
+        run: node tests/pm-interval-safety.test.js
       - name: Draft job schema tests
         run: node tests/job-schema.test.js
       - name: Draft job record tests
