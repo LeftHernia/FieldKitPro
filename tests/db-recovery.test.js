@@ -19,4 +19,11 @@ assert.match(app,/function exp\(\)\{if\(DB_LOAD_ERROR\)/,"backup export must not
 assert.match(app,/Download raw recovery copy/,"the UI offers the original raw database for recovery");
 assert.match(app,/save\(true\)/,"a validated user-selected backup can recover the local database");
 assert.match(app,/prevRawRecovery/,"failed recovery import restores the original unreadable database when available");
+assert.match(app,/function loadBackupFile\(input\)/,"backup restore accepts a directly selected JSON file");
+assert.match(app,/Choose backup JSON file/,"backup screen exposes a file picker instead of requiring manual paste");
+assert.match(app,/No backup JSON is loaded/,"empty import input gives actionable guidance before JSON parsing");
+assert.match(app,/Backup JSON is incomplete or invalid/,"truncated backup JSON gets a clear integrity error");
+assert.match(app,/IMG=u\.img\|\|FULL\|\|/,"editing an asset falls back to its stored preview blob when the database preview field is absent");
+assert.match(app,/Saved nameplate preview loaded for this asset/,"editing an asset redraws its saved photo preview");
+assert.match(app,/iget\(u\.originalPhotoKey\)/,"editing an asset verifies the separately retained original photo Blob");
 console.log("Database recovery tests passed: legacy and future collections preserved; malformed JSON, root and collections rejected with raw source retained; normal writes blocked; explicit backup recovery and rollback guarded.");

@@ -32,5 +32,11 @@ assert.match(html,/reportimg_/,"older backups preserve current report attachment
 
 assert.match(html,/\(safeBackupImage\(u\.img\)&&u\.img\?/,"untrusted images are not rendered");
 assert.match(html,/DB=imported;/,"import retains all validated database collections");
+assert.match(html,/function loadBackupFile\(input\)/,"a backup file can be selected directly for restore");
+assert.match(html,/FileReader/,"backup file selection reads the complete JSON file locally");
+assert.match(html,/No backup JSON is loaded/,"empty import is rejected with instructions before parsing");
+assert.match(html,/Backup JSON is incomplete or invalid/,"truncated JSON is reported as a damaged backup, not an unexplained parser error");
+assert.match(html,/u\.originalPhotoKey&&!photoKeys\[u\.originalPhotoKey\]/,"restore refuses to proceed if an asset original-photo Blob is absent");
+assert.match(html,/u\.img&&!photoKeys\[u\.id\]/,"restore refuses to proceed if an asset preview is absent");
 assert.match(html,/version:46,exportedAt/,"backup format version is updated to the integrated build");
 console.log("Backup import safety tests passed: IDs, image URLs, audit/future collection preservation and render guard.");
