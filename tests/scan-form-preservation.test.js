@@ -93,7 +93,7 @@ async function runFailureTests() {
   }
 }
 
-assert(clearFormSource.includes('if(!preserveScanData){FULL="";IMG="";PEND=false}'), "ordinary clearForm() must still reset scan metadata");
+assert(clearFormSource.includes('if(!preserveScanData){FULL="";IMG="";PEND=false;') && clearFormSource.includes('window.LASTRAW=""'), "ordinary clearForm() resets scan metadata and transcript");
 const liveCapture = html.match(/function captureLiveScan\(\)[\s\S]*?setTimeout\(_showInstBar/);
 assert(liveCapture, "live camera capture path must remain present");
 assert(!liveCapture[0].includes("clearForm()"), "live camera capture must not clear the form before image preparation succeeds");
