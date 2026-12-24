@@ -7,7 +7,7 @@ assert.match(html,/if\(!preserveScanData\).*window\.LASTRAW=""/,"clearing a new 
 assert.match(html,/rawOcr:\(typeof window!=="undefined"&&window\.LASTRAW\)\|\|String\(/,"service report includes the transcript with a saved-asset fallback");
 assert.match(html,/database:DB,photos:photos/,"full backup serializes asset raw OCR with database records");
 const at=html.indexOf("function normalizeBackupDatabase("),end=html.indexOf("\n",at);assert(at>=0&&end>at);
-const ctx={Object,Array,Error};vm.createContext(ctx);vm.runInContext(html.slice(at,end),ctx);
+const ctx={Object,Array,Error,safeBackupId:v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(v),safeBackupImage:v=>v==null||v===""||typeof v==="string"};vm.createContext(ctx);vm.runInContext(html.slice(at,end),ctx);
 const source={units:[{id:"asset_a",site:"Kitchen",rawOcr:"MODEL X\nFLA 12 A",mca:"15 A",fla:"12 A"}],calls:[]};
 const restored=ctx.normalizeBackupDatabase(JSON.parse(JSON.stringify(source)),x=>!!x&&typeof x==="object");
 assert.equal(restored.units[0].rawOcr,source.units[0].rawOcr,"backup round trip retains exact transcript");
