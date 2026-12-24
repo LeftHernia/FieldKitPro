@@ -63,5 +63,5 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  assert.ok(!calls.some(x=>(x.includes("jsdelivr")||x.endsWith("/ocr/libheif.js"))),"no external decoder is fetched");
  const status=await cache.match(scope+"__offline-assets-status.json");
  assert.equal((await status.json()).appBuild,"v53-backup-report-status-validation");
- console.log("Offline cache upgrade preservation tests passed: v52 cache activation, prepared OCR model reuse, core-shell install and unrelated-cache preservation.");
+ console.log("Offline cache upgrade preservation tests passed: v53 cache activation, prepared OCR model reuse, core-shell install and unrelated-cache preservation.");
 })().catch(e=>{console.error(e);process.exitCode=1});
