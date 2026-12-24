@@ -20,6 +20,7 @@ on:
       - "job-schema.js"
       - "job-records.js"
       - "job-workspace.js"
+      - "fieldkit-ux.js"
       - "THIRD_PARTY_NOTICES.md"
       - "privacy.html"
       - "terms.html"
