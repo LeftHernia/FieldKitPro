@@ -1,4 +1,4 @@
-/* FieldKit Pro v46 report queue release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
+/* FieldKit Pro v51 native image and spatial OCR release. Preserve previously prepared OCR models during cache upgrade. */
 "use strict";
 const CACHE = "fieldkit-pro-v51-native-image-spatial-ocr";
 const PREVIOUS_CACHE = "fieldkit-pro-v50-job-workspace";
@@ -61,7 +61,7 @@ self.addEventListener("install", event => {
     const cache = await caches.open(CACHE);
     // Copy prepared OCR assets without modifying the active worker's cache.
     const keys = await caches.keys();
-    const previous = keys.includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : keys.includes("fieldkit-pro-v47-notice-shell") ? await caches.open("fieldkit-pro-v47-notice-shell") : keys.includes("fieldkit-pro-v41-offline-ocr") ? await caches.open("fieldkit-pro-v41-offline-ocr") : null;
+    const previous = keys.includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : keys.includes("fieldkit-pro-v48-local-only") ? await caches.open("fieldkit-pro-v48-local-only") : keys.includes("fieldkit-pro-v47-notice-shell") ? await caches.open("fieldkit-pro-v47-notice-shell") : keys.includes("fieldkit-pro-v41-offline-ocr") ? await caches.open("fieldkit-pro-v41-offline-ocr") : null;
     if (previous) {
       for (const path of OCR_ASSETS.concat(["licenses/onnxruntime-MIT.txt"])) {
         const url = new URL(path, self.registration.scope).href;
