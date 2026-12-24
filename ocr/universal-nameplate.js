@@ -52,6 +52,9 @@
     match(/\bRLA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"rla");
     match(/\bFLA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"fla");
     match(/\bLRA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"lra");
+    match(/\b(?:MOP|MOCP|MAX(?:IMUM)?\s+OVERCURRENT\s+PROTECTION)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"mop",function(v){return v+" A";});
+    match(/\bMOTOR\s*(?:CURRENT|AMPS?|AMPERAGE)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"motorCurrent",function(v){return v+" A";});
+    match(/\b(?:HEATER|HEATING\s+ELEMENT)\s*(?:CURRENT|AMPS?|AMPERAGE)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"heaterCurrent",function(v){return v+" A";});
     // Distinguish explicitly labelled MAX AMPS from generic running current.
     match(/\b(?:MAX(?:IMUM)?\s*(?:AMP(?:S|ERE)?|CURRENT)|AMP(?:S|ERE)?\s*MAX)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"maxAmp",function(v){return v+" A";});
     if(!out.maxAmp)match(/\b(?:TOTAL\s*CURRENT|CURRENT\s*DRAW|AMPERAGE|AMP(?:S|ERE)?(?:\s*PER\s*(?:LINE|PHASE))?)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A\b/,"amps",function(v){return v+" A";});
@@ -65,6 +68,14 @@
     match(/\b(?:INPUT\s*POWER|POWER\s*INPUT|RATED\s*POWER|TOTAL\s*POWER)\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"powerKW",function(v){return v+" kW";});
     if(!out.powerKW)match(/\b(\d{1,3}(?:[.,]\d+)?)\s*KW\b/,"unclassifiedPowerKW",function(v){return v+" kW";});
     // Brand/manufacturer requires explicit label or a corporate suffix.
+    // A standalone manufacturer label may be followed by a company name on the next line.
+    // Reject numeric identifiers and other field labels rather than guessing.
+    for(var li=0;li+1<lines.length&&!out.brand;li++){
+      if(!/^(?:MANUFACTURER|MANUFACTURED BY|MADE BY|BRAND)\s*[:=#-]?$/.test(lines[li]))continue;
+      var next=lines[li+1];
+      if(/^[A-Z][A-Z &' .-]{2,48}$/.test(next)&&!/\b(?:MODEL|SERIAL|TYPE|VOLTAGE|PHASE|POWER|INPUT|CURRENT|MCA|RLA|FLA|LRA|MADE|COUNTRY)\b/.test(next))
+        add(out,"brand",next,"manufacturer-next-line");
+    }
     lines.forEach(function(line){
       var B=clean(line),bm=B.match(/\b(?:MANUFACTURER|MANUFACTURED\s*BY|MADE\s*BY|BRAND)\s*[:=#-]?\s*([A-Z][A-Z0-9&.' -]{1,48}?)(?=\s+(?:MODEL|MOD\.?|SERIAL|S\/N|MADE\s*IN|COUNTRY)|$)/);
       if(!bm)bm=B.match(/^([A-Z][A-Z0-9&.' -]{2,42}?)\s+(?:CORP(?:ORATION)?\.?|COMPANY|CO\.?|LTD\.?|LIMITED|INC(?:ORPORATED)?\.?|GMBH|S\.?A\.?|B\.?V\.?)\b/);

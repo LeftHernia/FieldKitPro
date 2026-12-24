@@ -1,0 +1,21 @@
+"use strict";
+const assert=require("node:assert/strict");
+require("../ocr/photo-evidence.js");
+const Evidence=global.FieldKitPhotoEvidence;
+(async()=>{
+ const bytes=new Uint8Array([0,1,2,3,127,128,254,255]);
+ const original=new Blob([bytes],{type:"image/png"});
+ const entries=[{key:"unit-1",value:"data:image/jpeg;base64,AA=="},{key:"original_unit-1",value:original}];
+ const serialized=await Evidence.serializeEntries(entries);
+ const raw=JSON.parse(JSON.stringify(serialized));
+ const restored=Evidence.restoreEntries(raw);
+ assert.equal(restored[1].value.type,"image/png");
+ assert.deepEqual(Array.from(new Uint8Array(await restored[1].value.arrayBuffer())),Array.from(bytes));
+ assert.equal(restored[0].value,entries[0].value,"existing preview data URL remains compatible");
+ const unknown=await Evidence.serializeEntries([{key:"original_unit-unknown",value:new Blob([bytes])}]);
+ const unknownRestored=Evidence.restoreEntries(JSON.parse(JSON.stringify(unknown)));
+ assert.equal(unknown[0].mimeType,"","unknown original MIME remains unknown");
+ assert.equal(unknownRestored[0].value.type,"","restore does not invent a MIME type");
+ assert.throws(()=>Evidence.serializeEntries([{key:"original_unit-2",value:"data:image/png;base64,AA=="}]),/unmodified Blob/);
+ console.log("Original photo backup round-trip passed: exact bytes, MIME type and legacy preview compatibility.");
+})().catch(e=>{console.error(e);process.exitCode=1});

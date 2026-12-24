@@ -1,9 +1,9 @@
-/* FieldKit Pro v46 report queue release. Retain the v41 cache namespace so previously prepared OCR models survive this feature upgrade. */
+/* FieldKit Pro v51 native image and spatial OCR release. Preserve previously prepared OCR models during cache upgrade. */
 "use strict";
-const CACHE = "fieldkit-pro-v50-job-workspace";
-const PREVIOUS_CACHE = "fieldkit-pro-v48-local-only";
+const CACHE = "fieldkit-pro-v51-native-image-spatial-ocr";
+const PREVIOUS_CACHE = "fieldkit-pro-v50-job-workspace";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js", "job-schema.js", "job-records.js", "job-workspace.js"];
+const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/image-prep.js", "ocr/spatial-lines.js", "ocr/photo-evidence.js", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js", "job-schema.js", "job-records.js", "job-workspace.js"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
@@ -30,7 +30,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v46-report-queue-idb",
+    appBuild: "v51-original-photo-electrical-isolation",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
@@ -61,7 +61,7 @@ self.addEventListener("install", event => {
     const cache = await caches.open(CACHE);
     // Copy prepared OCR assets without modifying the active worker's cache.
     const keys = await caches.keys();
-    const previous = keys.includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : keys.includes("fieldkit-pro-v47-notice-shell") ? await caches.open("fieldkit-pro-v47-notice-shell") : keys.includes("fieldkit-pro-v41-offline-ocr") ? await caches.open("fieldkit-pro-v41-offline-ocr") : null;
+    const previous = keys.includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : keys.includes("fieldkit-pro-v48-local-only") ? await caches.open("fieldkit-pro-v48-local-only") : keys.includes("fieldkit-pro-v47-notice-shell") ? await caches.open("fieldkit-pro-v47-notice-shell") : keys.includes("fieldkit-pro-v41-offline-ocr") ? await caches.open("fieldkit-pro-v41-offline-ocr") : null;
     if (previous) {
       for (const path of OCR_ASSETS.concat(["licenses/onnxruntime-MIT.txt"])) {
         const url = new URL(path, self.registration.scope).href;

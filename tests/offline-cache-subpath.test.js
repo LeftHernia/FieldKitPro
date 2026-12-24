@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const sw=fs.readFileSync("sw.js","utf8");
+const html=fs.readFileSync("index.html","utf8");
+const scope="https://owner.github.io/FieldKitPro/";
+assert.match(sw,/new URL\(path, self\.registration\.scope\)\.href/,"Service Worker resolves cache assets from registration scope");
+assert.match(sw,/"ocr\/photo-evidence\.js"/,"photo evidence helper is included in the core shell");
+assert.match(html,/<script src="ocr\/photo-evidence\.js"><\/script>/,"app loads photo evidence helper through a relative path");
+assert.equal(new URL("./",scope).href,scope);
+assert.equal(new URL("index.html",scope).href,scope+"index.html");
+assert.equal(new URL("ocr/photo-evidence.js",scope).href,scope+"ocr/photo-evidence.js");
+console.log("GitHub Pages /FieldKitPro/ relative asset path tests passed.");

@@ -117,6 +117,14 @@ provenance remains incomplete. Commercial redistribution is not
 cleared until authoritative source versions, licenses, attribution
 and redistribution permissions are verified.
 
+## Nameplate evidence and electrical isolation
+
+The unmodified uploaded nameplate File/Blob is stored under a separate original-photo key in the existing IndexedDB object store. The resized OCR preview remains under the asset ID key. This does not change the IndexedDB database version or object-store schema.
+
+Full backup export serializes the original bytes with MIME metadata and filename. Restore reconstructs the Blob/File and validates every asset/report photo reference before replacing existing data. Asset save rollback restores the previous preview and original Blob; explicit asset deletion removes both photo keys only after the record deletion is durably saved. Job HTML report export embeds the original photo bytes and MIME metadata alongside the preview.
+
+Electrical nameplate/operating fields remain separate: total current, MCA, MOP/MOCP, RLA, FLA, LRA, motor current and heater current. OCR fills blank fields only and flags disagreements. AI suggestions for populated fields are shown as conflicts and cannot overwrite technician-confirmed values.
+
 ## Release acceptance gates
 
 A passing CI run is necessary but insufficient. Before controlled release, verify:
