@@ -77,6 +77,8 @@ jobs:
         run: node tests/job-workspace-integration.test.js
       - name: Job backup and photo rollback tests
         run: node tests/job-backup-roundtrip.test.js
+      - name: PM interval safety tests
+        run: node tests/pm-interval-safety.test.js
       - name: Compile HEIC helper
         run: node --check ocr/heic-image.js
       - name: Compile HVAC Audit module
