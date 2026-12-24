@@ -15,6 +15,8 @@ assert(html.includes("Find saved asset"), "Assets exposes a local asset search")
 assert(html.includes("function assetHistory(id)"), "Assets exposes direct service-history lookup");
 assert(html.includes("function pmDone(i)"), "PM completion persists a checklist record");
 assert(html.includes("Technician-entered asset interval"), "next-due tracking states its interval basis");
+assert(html.includes("f_pmIntervalVerified"), "PM intervals require explicit OEM/site-plan verification");
+assert(html.includes("u.pmIntervalVerified!==true"), "unverified legacy intervals never create a due date");
 assert(!html.includes("int:+formSnapshot.int||90"), "new assets do not receive an invented 90-day PM interval");
 assert(source.includes('"job-workspace.js"'), "job workspace remains part of the existing offline core shell");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");

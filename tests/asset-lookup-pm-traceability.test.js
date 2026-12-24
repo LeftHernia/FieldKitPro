@@ -2,7 +2,7 @@
 const assert=require("node:assert/strict");
 const storage={};
 global.localStorage={getItem:key=>storage[key]||null,setItem:(key,value)=>{storage[key]=String(value)},removeItem:key=>{delete storage[key]}};
-global.DB={units:[{id:"asset-a",site:"Kitchen",brand:"OEM",model:"Model-A",serial:"SN-A",int:30,lastPM:""},{id:"asset-b",site:"Roof",brand:"OEM",model:"Model-B",serial:"SN-B",int:"",lastPM:""}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
+global.DB={units:[{id:"asset-a",site:"Kitchen",brand:"OEM",model:"Model-A",serial:"SN-A",int:30,pmIntervalVerified:true,lastPM:""},{id:"asset-b",site:"Roof",brand:"OEM",model:"Model-B",serial:"SN-B",int:"",lastPM:""}],calls:[],hvacAudits:[],equipmentAudits:[],jobs:[]};
 let sequence=0;
 global.uid=()=>"test-"+(++sequence);
 global.save=()=>true;
@@ -25,6 +25,10 @@ assert.equal(global.FieldKitJobSchema.validateJobLinks(global.DB),true,"PM links
 assert.equal(W.exportReportJSON instanceof Function,true,"JSON report export is exposed");
 assert.equal(W.render().includes("Find asset history"),true,"Work view exposes direct local asset-history lookup");
 assert.equal(W.render().includes("work_asset_search"),true,"Work view exposes the local asset search input");
+const unscheduled=W.recordPM({id:"pm-b",unit:"asset-b",type:"PM",date:"2026-12-24",work:"PM visit"},{lastCompletedAt:"2026-12-24",intervalDays:null,nextDueDate:null,intervalBasis:"Not scheduled: interval not verified"});
+assert.equal(unscheduled.pmSchedule.nextDueDate,null,"PM without a verified interval remains unscheduled");
+assert.equal(global.DB.units[1].lastPM,"2026-12-24","unscheduled PM completion still records its completion date");
+assert.notEqual(global.DB.units[1].pmIntervalVerified,true,"PM completion does not silently verify an asset interval");
 const before=JSON.stringify(global.DB);
 global.save=()=>false;
 assert.throws(()=>W.recordPM({id:"pm-fail",unit:"asset-b",type:"PM",date:"2026-12-24"},{lastCompletedAt:"2026-12-24"}),/durably saved/);
