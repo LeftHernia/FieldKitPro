@@ -71,8 +71,22 @@ jobs:
         run: node tests/offline-cache.test.js
       - name: Offline cache upgrade preservation tests
         run: node tests/offline-cache-preservation.test.js
+      - name: GitHub Pages subpath cache path tests
+        run: node tests/offline-cache-subpath.test.js
       - name: Offline notice cache transition tests
         run: node tests/offline-notice-transition.test.js
+      - name: Native image preprocessing tests
+        run: node tests/image-prep.test.js
+      - name: Spatial OCR line reconstruction tests
+        run: node tests/spatial-lines.test.js
+      - name: Original photo evidence serialization tests
+        run: node tests/photo-evidence.test.js
+      - name: Original photo save rollback tests
+        run: node tests/original-photo-rollback.test.js
+      - name: Electrical field isolation and OCR non-overwrite tests
+        run: node tests/ocr-electrical-isolation.test.js
+      - name: OCR form preservation tests
+        run: node tests/ocr-form-preservation.test.js
       - name: Draft job schema tests
         run: node tests/job-schema.test.js
       - name: Draft job record tests

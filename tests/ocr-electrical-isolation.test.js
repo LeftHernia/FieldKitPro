@@ -1,0 +1,14 @@
+"use strict";
+const assert=require("node:assert/strict");
+const Parser=require("../ocr/universal-nameplate.js");
+const raw="TOTAL CURRENT: 8.2 A\nMCA: 12 A\nMOCP: 25 A\nRLA: 6.5 A\nFLA: 7.1 A\nLRA: 32 A\nMOTOR CURRENT: 3.2 A\nHEATER CURRENT: 2.0 A";
+const out=Parser.extract(raw,[]);
+assert.equal(out.amps&&out.amps.value,"8.2 A","total/nameplate current is independent");
+assert.equal(out.mca&&out.mca.value,"12","MCA is independent");
+assert.equal(out.mop&&out.mop.value,"25 A","MOP/MOCP is independent");
+assert.equal(out.rla&&out.rla.value,"6.5","RLA is independent");
+assert.equal(out.fla&&out.fla.value,"7.1","FLA is independent");
+assert.equal(out.lra&&out.lra.value,"32","LRA is independent");
+assert.equal(out.motorCurrent&&out.motorCurrent.value,"3.2 A","motor current is independent");
+assert.equal(out.heaterCurrent&&out.heaterCurrent.value,"2.0 A","heater current is independent");
+console.log("Electrical OCR isolation passed: total current, MCA, MOP/MOCP, RLA, FLA, LRA, motor and heater current remain distinct.");

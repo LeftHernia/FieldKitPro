@@ -19,30 +19,35 @@ const fields = {
   ph: "", hz: "", int: "90"
 };
 const button = { disabled: false, textContent: "" };
+const alerts = [];
 const sandbox = {
   DB: { units: [{ id: "unit-1", site: "Test site", img: "old-thumb" }] },
   EDIT_ID: "unit-1",
   FULL: "photo-present-when-save-started",
   IMG: "thumb-present-when-save-started",
   PEND: false,
+  ORIGINAL_FILE: null,
+  ORIGINAL_MIME: "",
+  ORIGINAL_NAME: "",
   $: id => id === "addUnitBtn" ? button :
     id.startsWith("f_") ? { value: fields[id.slice(2)] || "" } : null,
   uid: () => "new-unit",
-  iget: () => lookup,
+  iget: () => { sandbox.FULL = "photo-from-a-second-scan"; return lookup; },
   iput: async (id, photo) => { assert.strictEqual(id, "unit-1"); writtenPhoto = photo; },
   idel: async () => {},
   save: () => true,
   view: () => {},
-  alert: message => { throw new Error(message); },
+  alert: message => { alerts.push(message); },
   Promise
 };
 vm.runInNewContext(match[0], sandbox, { filename: "index.html:addUnit" });
 const saving = sandbox.addUnit();
-sandbox.FULL = "photo-from-a-second-scan";
 releaseLookup(null);
 saving.then(() => {
   assert.strictEqual(writtenPhoto, "photo-present-when-save-started",
     "a scan arriving while the prior-photo lookup is pending must not replace the photo being saved");
+  assert.match(alerts[0],/New scan or form changes made during saving remain in the form/,"the newer scan is retained for a separate record");
+  assert.strictEqual(sandbox.FULL,"photo-from-a-second-scan","the newer scan is not cleared by the prior save");
   console.log("Equipment photo save race regression test passed.");
 }).catch(error => {
   console.error(error);

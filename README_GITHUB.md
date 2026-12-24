@@ -104,3 +104,10 @@ See [docs/PRODUCT_PURPOSE_AND_STANDARDS.md](docs/PRODUCT_PURPOSE_AND_STANDARDS.m
 - Do not modify `main`, merge, close or retarget existing pull requests, or deploy without explicit approval.
 - Preserve user data and existing approved work.
 - Do not add frameworks, bundlers, cloud backends, paid APIs, external CDN runtimes or third-party assets without explicit approval and provenance review.
+
+## Nameplate evidence and electrical isolation
+
+- The unmodified uploaded nameplate File/Blob is stored separately from the resized OCR preview in the existing IndexedDB object store, using an original-photo key for the asset. No IndexedDB object-store/version migration is required.
+- Full backup export serializes original bytes and MIME metadata; restore reconstructs the Blob/File and validates that every asset photo reference exists before replacing local data. Failed saves/imports retain prior photo evidence.
+- Job HTML report export includes the original nameplate image bytes and MIME metadata alongside the preview.
+- Total current, MCA, MOP/MOCP, RLA, FLA, LRA, motor current and heater current are distinct fields in the form, equipment record, reports and CSV. OCR fills blank fields only; conflicts are flagged and AI cannot replace a technician-entered value.
