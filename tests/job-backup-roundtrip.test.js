@@ -17,7 +17,7 @@ async function run(fail){
  let disk=clone(old),store=new Map([["old",image]]),staged=new Map(),reports=[],alerts=[],attempt=0;
  const local={};
  const input={value:JSON.stringify({database:incoming,photos:[{key:"u1",value:image}],reports:[]})};
- const ctx={DB:clone(old),DB_LOAD_ERROR:"",DB_RAW_RECOVERY:null,KEY:"fkp1",FieldKitJobSchema:schema,FieldKitPhotoEvidence:global.FieldKitPhotoEvidence,
+ const ctx={DB:clone(old),DB_LOAD_ERROR:"",DB_RAW_RECOVERY:null,KEY:"fkp1",uid:()=>"restore_test",FieldKitJobSchema:schema,FieldKitPhotoEvidence:global.FieldKitPhotoEvidence,
   localStorage:{getItem:k=>local[k]||null,setItem:(k,v)=>local[k]=String(v),removeItem:k=>delete local[k]},
   $:()=>input,_getReports:()=>clone(reports),_saveReports:r=>{reports=clone(r);return true;},
   save(){disk=clone(ctx.DB);local.fkp1=JSON.stringify(ctx.DB);return true;},
