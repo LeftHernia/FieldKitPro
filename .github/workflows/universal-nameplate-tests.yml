@@ -112,6 +112,10 @@ jobs:
         run: node tests/job-backup-roundtrip.test.js
       - name: Equipment photo save race regression test
         run: node tests/equipment-photo-save-race.test.js
+      - name: Asset lookup and PM traceability tests
+        run: node tests/asset-lookup-pm-traceability.test.js
+      - name: Scan form preservation tests
+        run: node tests/scan-form-preservation.test.js
       - name: Compile Field UI helper
         run: node --check fieldkit-ux.js
       - name: Compile HEIC helper
