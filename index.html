@@ -127,7 +127,7 @@ var CAT=Object.create(null),CHK=Object.create(null);[
 ["Food prep","Vacuum packer","Check pump oil and seal bar|Check gaskets and lid|Check vacuum level and controls"],
 ["Laundry","Commercial washer / laundry","Check door lock, seal and bearings|Check water inlet valves and drain pump|Verify drive motor amps and belt|Check heating elements and thermostat|Inspect electrical connections and grounding"]
 ].forEach(function(t){(CAT[t[0]]=CAT[t[0]]||[]).push(t[1]);CHK[t[1]]=t[2].split("|")});
-var OTH="Other (type your own)",GEN=["Inspect for damage, leaks and wear","Check electrical connections and cord","Clean per manufacturer","Check safety devices and controls","Record readings and operation against normal"];
+var OTH="Other (type your own)";
 function typeSel(){return '<option value="">— Select equipment type —</option>'+Object.keys(CAT).map(function(g){return '<optgroup label="'+g+'">'+CAT[g].map(function(k){return "<option>"+k+"</option>"}).join("")+'</optgroup>'}).join("")+"<option>"+OTH+"</option>"}
 var CALC=[
 ["Superheat / Subcooling",["Line temp (F)","Saturation temp from your gauge or PT chart (F)"],function(a){var d=a[0]-a[1];return d.toFixed(1)+" F (superheat if suction line, subcooling if liquid line: use sat. minus line temp for subcooling)"}],
