@@ -5,7 +5,7 @@ const sw=fs.readFileSync("sw.js","utf8");
 const html=fs.readFileSync("index.html","utf8");
 const scope="https://owner.github.io/FieldKitPro/";
 assert.match(sw,/new URL\(path, self\.registration\.scope\)\.href/,"Service Worker resolves cache assets from registration scope");
-assert.match(sw,/fieldkit-pro-v54-ui-dashboard-devices-checklists/,"Service Worker uses the v54 cache namespace");
+assert.match(sw,/fieldkit-pro-v55-true-dashboard-devices-calc-checklists/,"Service Worker uses the v54 cache namespace");
 assert.ok(sw.includes('"fieldkit-ux.js"'),"checklist helper is included in the offline core shell");
 assert.ok(html.includes('<script src="fieldkit-ux.js"></script>'),"checklist helper loads from a relative path");
 assert.match(sw,/appBuild: "v54-ui-dashboard-devices-checklists"/,"offline status reports the v54 app build");
