@@ -46,6 +46,13 @@ const tests=[
   }
 ];
 tests.forEach(t=>{const got=values(t.raw);Object.keys(t.expected).forEach(k=>assert.strictEqual(got[k],t.expected[k],t.name+" / "+k));});
+
+{
+  const eighty=values("MODEL: INDUSTRIAL-80\\nFREQUENCY: 80 HZ");
+  assert.strictEqual(eighty.hz,"80","explicitly labelled 80 Hz must not be rewritten or discarded");
+  const range=values("FREQUENCY: 50/60 HZ");
+  assert.strictEqual(range.hz,"50/60","dual-frequency nameplate values must remain intact");
+}
 const rice=values("Rice Cooker 1.8 L\nModel No.:RC-001\n220-240V~/50/60Hz/700W\nBatch No:P0-000296");assert.strictEqual(rice.serial,undefined,"batch must not be serial");assert.strictEqual(rice.amps,undefined,"capacity must not be current");
 
 const boxes=[
