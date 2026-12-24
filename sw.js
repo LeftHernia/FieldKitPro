@@ -1,9 +1,9 @@
-/* FieldKit Pro v54 unified technician UI and checklist update. Preserve verified OCR assets during cache upgrade. */
+/* FieldKit Pro v55 dashboard, devices, calculators and technician workflow. Preserve verified OCR assets during cache upgrade. */
 "use strict";
-const CACHE = "fieldkit-pro-v54-ui-dashboard-devices-checklists";
-const PREVIOUS_CACHE = "fieldkit-pro-v53-backup-report-status-validation";
+const CACHE = "fieldkit-pro-v55-true-dashboard-devices-calc-checklists";
+const PREVIOUS_CACHE = "fieldkit-pro-v54-ui-dashboard-devices-checklists";
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/image-prep.js", "ocr/spatial-lines.js", "ocr/photo-evidence.js", "ocr/heic-image.js", "third-party-notices.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js", "job-schema.js", "job-records.js", "job-workspace.js", "fieldkit-ux.js"];
+const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "ocr/image-prep.js", "ocr/spatial-lines.js", "ocr/photo-evidence.js", "ocr/heic-image.js", "third-party-notices.html", "terms.html", "privacy.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js", "job-schema.js", "job-records.js", "job-workspace.js", "fieldkit-ux.js"];
 const OCR_ASSETS = [
   "ocr/paddle.js",
   "ocr/universal-nameplate.js",
@@ -30,7 +30,7 @@ async function putVerified(cache, url, response) {
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v54-ui-dashboard-devices-checklists",
+    appBuild: "v55-true-dashboard-devices-calc-checklists",
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
