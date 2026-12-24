@@ -40,8 +40,9 @@ assert.equal(UX.detailRows,undefined,"structured detail helper is not exposed as
 assert(html.includes("function vHome(){")&&html.includes("return r+vUnits()"),"Equipment Register is rendered on Dashboard");
 assert(html.includes("function vDevices(){return '<h2>Devices &amp; Calculator</h2>'+vDev()+vCalculator()}"),"Devices & Calculator contains hardware and calculators without the register");
 assert(!html.includes("Works offline after OCR files are prepared. HEIC/HEIF photos need the optional decoder"),"obsolete HEIC disclaimer is removed");
-assert(!html.includes('F("mca","MCA (A)")')&&!html.includes('F("mop","MOP / MOCP (A)")')&&!html.includes('F("rla","RLA (A)")')&&!html.includes('F("fla","FLA (A)")'),"separate electrical input boxes are removed");
-["f_mca","f_mop","f_rla","f_fla"].forEach(id=>assert(html.includes('id="'+id+'" type="hidden"'),id+" remains preserved as a hidden structured field"));
+const detailStart=html.indexOf("<summary>Detailed Nameplate Ratings</summary>");const detailEnd=html.indexOf("</details>",detailStart);const detailUI=html.slice(detailStart,detailEnd);
+['F("mca","MCA (A)")','F("mop","MOP / MOCP (A)")','F("rla","RLA (A)")','F("fla","FLA (A)")','F("lra","LRA (A)")','F("am","Motor current (A)")','F("ah","Heater current (A)")'].forEach(field=>assert(detailUI.includes(field),field+" remains individually viewable and editable inside Detailed Nameplate Ratings"));
+assert(detailStart>=0&&detailEnd>detailStart,"detailed ratings are separated from the compact primary electrical form");
 ["fm_suction","fm_satsh","fm_satsc","fm_liquid","fm_return","fm_supply","fm_btu","fm_capamps","fm_capvolts","fm_v","fm_i","fm_r","fm_w"].forEach(id=>assert(html.includes('id="'+id+'"'),id+" calculator field exists"));
 assert(html.includes("navigator.bluetooth")&&html.includes("window.print()"),"hardware pairing and browser print fallback exist");
 ["function gateView()","function acceptLegal()","function saveTechnician()","function signOutLocal()","technicianEmail:tech.email"].forEach(x=>assert(html.includes(x),x+" local legal/profile flow exists"));
