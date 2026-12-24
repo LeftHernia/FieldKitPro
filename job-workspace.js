@@ -65,12 +65,21 @@ function newAsset(){
  root.FK_JOB_ROUTE="units";root.tab="units";root.view();
 }
 function back(){root.FK_JOB_ROUTE="";root.tab="work";root.view()}
-function inspectView(){return '<h2>Inspect</h2><div class="c"><button class="g" onclick="FieldKitJobWorkspace.inspect(&quot;hvacAudit&quot;)">HVAC inspection</button><button class="g" onclick="FieldKitJobWorkspace.inspect(&quot;equipmentAudit&quot;)">Refrigeration, kitchen or laundry inspection</button></div>'}
-function prepareInspection(kind){
+function inspectView(){return root.FieldKitUX?root.FieldKitUX.inspectionMenu():"<h2>Inspect</h2>"}
+function inspectDomain(domain){
+ if(!root.FieldKitUX||!root.FieldKitUX.domains[domain])return;
+ var kind=domain==="hvacr"?"hvacAudit":"equipmentAudit",j=active(),asset=j?unit(j.unitId):null,actual=asset?root.FieldKitUX.domainForUnit(asset,root.CAT):"";
+ if(actual&&actual!==domain){root.alert("The active job asset belongs to "+root.FieldKitUX.domains[actual].label+". Select that inspection domain or choose the matching job.");return}
+ var fromJob=root.FK_JOB_ROUTE==="inspect";root.FK_INSPECTION_DOMAIN=domain;root.FK_JOB_ROUTE=fromJob?"inspect":"";root.tab=kind;root.view();
+ root.FieldKitUX.selectAuditFamily(domain,asset&&asset.type,root.document,asset&&asset.id);
+ if(fromJob)prepareInspection(kind,domain)
+}
+function prepareInspection(kind,domain){
  var j=active();if(!j||root.FK_JOB_ROUTE!=="inspect")return;
+ domain=domain||root.FK_INSPECTION_DOMAIN|| (kind==="hvacAudit"?"hvacr":"kitchen");
  root.FK_JOB_ROUTE=kind;
- var prefix=kind==="hvacAudit"?"hva":"eka",sel=root.document.getElementById(prefix+"-unit");
- if(sel){sel.value=j.unitId;var api=kind==="hvacAudit"?root.FieldKitHVACAudit:root.FieldKitEquipmentAudit;if(api)api.unitChanged()}
+ var asset=unit(j.unitId);
+ if(root.FieldKitUX&&root.FieldKitUX.selectAuditFamily)root.FieldKitUX.selectAuditFamily(domain,asset&&asset.type,root.document,j.unitId);else{var prefix=kind==="hvacAudit"?"hva":"eka",sel=root.document.getElementById(prefix+"-unit"),api=kind==="hvacAudit"?root.FieldKitHVACAudit:root.FieldKitEquipmentAudit;if(sel){sel.value=j.unitId;if(api&&api.unitChanged)api.unitChanged()}}
 }
 function link(kind,record){
  var route=root.FK_JOB_ROUTE,expected=kind==="serviceCall"?(record.type==="PM"?"pm":"log"):kind==="hvac"?"hvacAudit":"equipmentAudit";
@@ -94,8 +103,9 @@ async function exportReport(id,format){
   var calls=(root.DB.calls||[]).filter(function(x){return String(x.jobId||"")===String(j.id)});
   var inspections=(root.DB.hvacAudits||[]).concat(root.DB.equipmentAudits||[]).filter(function(x){return String(x.jobId||"")===String(j.id)});
   var payload={format:"FieldKitProJobReport",generatedAt:new Date().toISOString(),job:clone(j),asset:clone(u),serviceCalls:clone(calls),inspections:clone(inspections),nameplatePhoto:originalPhoto||photo||null,nameplatePreviewPhoto:photo||null,originalPhotoMimeType:u.originalPhotoMimeType||"",originalPhotoName:u.originalPhotoName||""};
+  payload.asset.electricalSummary=root.FieldKitUX?root.FieldKitUX.currentSummary(u):"";
   var image=typeof (photo||originalPhoto)==="string"&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(photo||originalPhoto)?'<img alt="Nameplate evidence preview" style="max-width:100%" src="'+esc(photo||originalPhoto)+'">':"";
-  var html='<!doctype html><html lang="en"><meta charset="utf-8"><title>FieldKit Pro service report</title><h1>Service report</h1><p>Job '+esc(j.id)+' · '+esc(payload.generatedAt)+'</p><h2>Job details</h2><pre>'+esc(JSON.stringify(payload.job,null,2))+'</pre><h2>Asset</h2><pre>'+esc(JSON.stringify(payload.asset,null,2))+'</pre>'+image+'<h2>Service calls</h2><pre>'+esc(JSON.stringify(payload.serviceCalls,null,2))+'</pre><h2>Inspections</h2><pre>'+esc(JSON.stringify(payload.inspections,null,2))+'</pre><h2>Report data</h2><pre>'+esc(JSON.stringify(payload,null,2))+'</pre></html>';
+  var html='<!doctype html><html lang="en"><meta charset="utf-8"><title>FieldKit Pro service report</title><h1>Service report</h1><p>Job '+esc(j.id)+' · '+esc(payload.generatedAt)+'</p><h2>Job details</h2><pre>'+esc(JSON.stringify(payload.job,null,2))+'</pre><h2>Asset</h2><h3>Electrical summary</h3><p>'+esc(payload.asset.electricalSummary)+'</p>'+(root.FieldKitUX?root.FieldKitUX.renderElectricalDetails(u,esc):"")+'<pre>'+esc(JSON.stringify(payload.asset,null,2))+'</pre>'+image+'<h2>Service calls</h2><pre>'+esc(JSON.stringify(payload.serviceCalls,null,2))+'</pre><h2>Inspections</h2><pre>'+esc(JSON.stringify(payload.inspections,null,2))+'</pre><h2>Report data</h2><pre>'+esc(JSON.stringify(payload,null,2))+'</pre></html>';
   var isJson=format==="json",blob=new Blob([isJson?JSON.stringify(payload,null,2):html],{type:isJson?"application/json":"text/html"}),url=URL.createObjectURL(blob),a=root.document.createElement("a");
   a.href=url;a.download="fieldkit-job-"+j.id+(isJson?".json":".html");a.click();setTimeout(function(){URL.revokeObjectURL(url)},1500);
  }catch(e){root.alert("Report export failed: "+(e.message||String(e)))}
@@ -122,6 +132,6 @@ function recordPM(record,schedule){
 }
 function more(){return '<h2>More</h2><div class="c">'+[["home","Dashboard"],["log","Service log"],["tools","Calculators / settings"],["dev","Devices"],["sym","Symbols"],["ai","AI prompts"]].map(function(x){return '<button class="g" data-section="'+x[0]+'" onclick="FieldKitJobWorkspace.section(this.dataset.section)">'+esc(x[1])+'</button>'}).join("")+"</div>"}
 function section(t){if(["home","log","tools","dev","sym","ai"].indexOf(t)<0)return;root.FK_JOB_ROUTE="";root.tab=t;root.view()}
-var api={more:more,section:section,newAsset:newAsset,inspect:inspect,inspectView:inspectView,back:back,exportReport:exportReport,exportReportJSON:exportReportJSON,render:render,open:open,newJob:newJob,save:save,route:route,prepareInspection:prepareInspection,link:link,recordPM:recordPM,filterAssets:filterAssets,assetHistory:assetHistory,complete:complete,report:report,active:active};
+var api={more:more,section:section,newAsset:newAsset,inspect:inspect,inspectDomain:inspectDomain,inspectView:inspectView,back:back,exportReport:exportReport,exportReportJSON:exportReportJSON,render:render,open:open,newJob:newJob,save:save,route:route,prepareInspection:prepareInspection,link:link,recordPM:recordPM,filterAssets:filterAssets,assetHistory:assetHistory,complete:complete,report:report,active:active};
 root.FieldKitJobWorkspace=api;
 })(typeof window!=="undefined"?window:globalThis);
