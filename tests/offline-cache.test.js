@@ -10,7 +10,7 @@ assert(scriptStart >= 0 && scriptEnd > scriptStart, "application inline script e
 new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html inline script" });
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("FieldKitReportQueue"), "local report queue is integrated");
-assert(html.includes("fieldkit-pro-v50-job-workspace"), "readiness checks retain the existing cache namespace");
+assert(html.includes("fieldkit-pro-v51-native-image-spatial-ocr"), "readiness checks retain the existing cache namespace");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
 assert(!source.includes("ocr/libheif.js"), "no third-party HEIC decoder is cached");
@@ -77,6 +77,8 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/db-recovery.js"), "database recovery helper is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/report-queue.js"), "report queue module is cached in the offline core shell");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/heic-image.js"), "HEIC helper is cached in the offline core shell");
+  assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/image-prep.js"), "native image preprocessing helper is cached in the offline core shell");
+  assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/spatial-lines.js"), "spatial line reconstruction helper is cached in the offline core shell");
 
   let activationPromise;
   handlers.activate({ waitUntil(p) { activationPromise = p; } });
@@ -95,7 +97,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 25, "fourteen core shell resources plus eight OCR assets should be cached");
+  assert.strictEqual(done.cached.length, 27, "fourteen core shell resources plus eight OCR assets should be cached");
   assert(done.cached.includes("licenses/onnxruntime-MIT.txt"), "ONNX Runtime MIT notice is included in the offline cache");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/licenses/onnxruntime-MIT.txt"), "ONNX Runtime MIT notice is retrievable from the offline cache");
   const progress = messages.filter(x => x.type === "progress");
