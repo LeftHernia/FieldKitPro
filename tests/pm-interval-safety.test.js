@@ -14,5 +14,5 @@ assert.equal(sandbox.nextPM({lastPM:"2026-01-01",int:30}),"","an unverified inte
 assert.equal(sandbox.nextPM({lastPM:"2026-01-01",int:30,pmIntervalVerified:true}),"2026-01-31","an explicitly verified 30-day interval must be applied");
 assert.match(html,/int:formSnapshot\.int\?Number\(formSnapshot\.int\):""/,"blank PM interval must remain unset rather than default to 90 days");
 assert.doesNotMatch(html,/int:\+g\("int"\)\|\|90/,"the app must not silently insert a 90-day interval");
-assert.match(html,/Not scheduled — enter the interval from the exact OEM manual or approved site plan/);
+assert.match(html,/Not scheduled — no valid interval and last-PM date/);
 console.log("PM interval safety tests passed: no implicit interval, no invented due date, explicit interval calculation preserved.");
