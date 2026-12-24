@@ -28,7 +28,7 @@ global.FieldKitEquipmentAudit={familyChanged:()=>calls.push("equipment-family"),
 const pm=types.map(type=>UX.pmItems({type},categories,{}));
 assert(pm.every(items=>items.length>=4),"each equipment domain has a structured PM list");
 assert.equal(new Set(pm.map(items=>items.join("|"))).size,4,"PM items differ across all four equipment domains");
-const byType=UX.pmItems({type:types[0]},categories,{[types[0]}:["OEM HVAC task"]});
+const byType=UX.pmItems({type:types[0]},categories,{[types[0]]:["OEM HVAC task"]});
 assert.deepEqual(byType,["OEM HVAC task"],"known equipment-specific PM checklist is preserved");
 const asset={a:"80",mca:"120",mop:"150",rla:"90",fla:"100",lra:"300",am:"8.4",ah:"12"};
 assert.equal(UX.currentSummary(asset),"80 A / FLA 100 A","summary displays total current and FLA");
