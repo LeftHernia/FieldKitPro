@@ -29,8 +29,8 @@ async function run(fail){
  vm.runInContext(html.slice(journalStart,start)+html.slice(start,end)+"\nthis.runImport=imp;",ctx);
  await ctx.runImport();
  const photos=Array.from(store,([key,value])=>({key,value}));
- if(fail){assert.deepEqual(disk,old,"failed IndexedDB replacement rolls the record set back");assert.deepEqual(photos,[{key:"old",value:image}],"original photo store is rolled back");assert(alerts.some(x=>x.includes("Import failed")));}
- else{assert.deepEqual(disk,incoming,"successful journal commits imported records");assert.deepEqual(photos,[{key:"u1",value:image}],"successful journal replaces photo set");assert.equal(schema.validateJobLinks(disk),true);}
+ if(fail){assert.deepEqual(disk,old,"failed IndexedDB replacement rolls the record set back; alerts="+JSON.stringify(alerts));assert.deepEqual(photos,[{key:"old",value:image}],"original photo store is rolled back");assert(alerts.some(x=>x.includes("Import failed")));}
+ else{assert.deepEqual(disk,incoming,"successful journal commits imported records; alerts="+JSON.stringify(alerts));assert.deepEqual(photos,[{key:"u1",value:image}],"successful journal replaces photo set");assert.equal(schema.validateJobLinks(disk),true);}
  assert.equal(local.fkp_restore_journal,undefined,"journal clears after verified commit or rollback");
 }
 (async()=>{await run(false);await run(true);console.log("Job backup restore and photo-write rollback tests passed.");})().catch(e=>{console.error(e);process.exitCode=1;});
