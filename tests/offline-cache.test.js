@@ -18,7 +18,7 @@ assert(html.includes("f_pmIntervalVerified"), "PM intervals require explicit OEM
 assert(html.includes("u.pmIntervalVerified!==true"), "unverified legacy intervals never create a due date");
 assert(!html.includes("int:+formSnapshot.int||90"), "new assets do not receive an invented 90-day PM interval");
 assert(source.includes('"job-workspace.js"'), "job workspace remains part of the existing offline core shell");
-assert(html.includes("fieldkit-pro-v52-asset-photo-backup-recovery"), "readiness checks retain the existing cache namespace");
+assert(html.includes("fieldkit-pro-v53-backup-report-status-validation"), "readiness checks retain the existing cache namespace");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
 assert(source.includes('"ocr/photo-evidence.js"'), "original photo evidence helper is part of the offline core shell");
@@ -123,7 +123,7 @@ assert(!store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/libheif.js")
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v52-asset-photo-backup-recovery", "offline status identifies the current app build independently from the cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v53-backup-report-status-validation", "offline status identifies the current app build independently from the cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;
