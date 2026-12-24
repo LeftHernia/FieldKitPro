@@ -97,13 +97,25 @@ The user interface should feel like one workflow. Equipment-specific engineering
 - **Cost and vendor exposure:** Avoid subscriptions, paid APIs, recurring services, external CDN runtimes, royalties and unnecessary provider contracts.
 - **Scope discipline:** Every feature must reduce field time, improve accuracy/safety/traceability, or close a release blocker. Defer decorative dashboards, speculative AI and enterprise/cloud features.
 
-## Current snapshot versus approved target
+## Removed integrations and remaining release blockers
 
-The current repository snapshot is not yet fully compliant with this target. The current app source still contains optional Gemini BYOK, Supabase reporting/configuration and a third-party libheif-js CDN fallback. The current bundled OCR/runtime/model/icon provenance is also incomplete. These are known gaps, not approved target dependencies and not evidence of production readiness.
+PR #57 removed Gemini BYOK, Supabase cloud reporting and the
+third-party libheif-js runtime decoder from the active application.
 
-Do not describe these pathways as approved, secure, production-connected or legally cleared. Remove or replace them only in isolated, reviewable changes that preserve local reporting, export, backup and recovery. Do not add a replacement cloud service by default.
+The current application uses local reporting, local export,
+local backup/restore and native browser image decoding.
 
-The uploaded v46 archive also contains a root `ARCHITECTURE.md` describing authenticated cloud sync and server-side AI as architecture layers. That document is not authoritative for this project and must not override this four-domain architecture.
+The HEIC/HEIF detector does not decode images. Where native browser
+support is unavailable, technicians must retain the source image and
+convert it locally to JPEG or PNG.
+
+Historical third-party notices are retained for provenance.
+They do not indicate an active runtime dependency.
+
+Third-party OCR wrapper, model, dictionary, barcode helper and icon
+provenance remains incomplete. Commercial redistribution is not
+cleared until authoritative source versions, licenses, attribution
+and redistribution permissions are verified.
 
 ## Release acceptance gates
 

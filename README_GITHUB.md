@@ -43,19 +43,25 @@ The current repository snapshot includes:
 
 This inventory describes code currently present; it is not a claim that every function has passed real-device or production acceptance testing.
 
-## Known release blockers — current source is not yet target-compliant
+## Removed integrations and remaining release blockers
 
-The current source still contains optional/legacy pathways that are **not approved target dependencies**:
+PR #57 removed Gemini BYOK, Supabase cloud reporting and the
+third-party libheif-js runtime decoder from the active application.
 
-- Browser-side Gemini BYOK, including API-key storage in local browser storage.
-- Supabase cloud reporting/configuration and related remote-service code.
-- A third-party libheif-js CDN fallback for HEIC/HEIF decoding.
+The current application uses local reporting, local export,
+local backup/restore and native browser image decoding.
 
-The target is local-first operation without third-party API contracts, recurring service costs, external CDN runtimes or remote transmission of customer/site evidence. Remove or replace these pathways in isolated, reviewable changes while preserving local reporting, export, backup and recovery. Do not interpret their presence in this snapshot as approval, production connectivity or legal clearance.
+The HEIC/HEIF detector does not decode images. Where native browser
+support is unavailable, technicians must retain the source image and
+convert it locally to JPEG or PNG.
 
-JPEG and PNG are the dependable baseline formats. Native browser HEIC/HEIF support may be used only where verified on target devices; otherwise provide a clear JPEG/PNG conversion fallback rather than silently depending on a third-party decoder.
+Historical third-party notices are retained for provenance.
+They do not indicate an active runtime dependency.
 
-Third-party OCR/runtime/model/dictionary/barcode/icon provenance remains incomplete in the notice inventory. Commercial redistribution is not cleared until exact source versions, licenses, notices and model redistribution rights are verified. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [third-party-notices.html](third-party-notices.html).
+Third-party OCR wrapper, model, dictionary, barcode helper and icon
+provenance remains incomplete. Commercial redistribution is not
+cleared until authoritative source versions, licenses, attribution
+and redistribution permissions are verified.
 
 ## Data integrity and safety rules
 
