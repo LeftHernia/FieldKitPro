@@ -30,6 +30,7 @@ const sandbox = {
   ORIGINAL_MIME: "",
   ORIGINAL_NAME: "",
   $: id => id === "addUnitBtn" ? button :
+    id === "f_pmIntervalVerified" ? { checked: true } :
     id.startsWith("f_") ? { value: fields[id.slice(2)] || "" } : null,
   uid: () => "new-unit",
   iget: () => { sandbox.FULL = "photo-from-a-second-scan"; return lookup; },
