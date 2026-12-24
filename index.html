@@ -35,6 +35,8 @@ input.warn{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac)}</sty
 <header><div class="hb"><div><b>FIELDKIT</b> PRO</div><span id="st" class="pill"></span></div><nav id="nv"></nav></header>
 <div id="instBar" style="display:none;background:#13294b;border-bottom:1px solid #26406b;padding:8px 14px;align-items:center;justify-content:space-between;gap:8px;font-size:13px"><span><b>Install FieldKit Pro</b> on your phone for quick offline access</span><div style="display:flex;gap:6px;flex-shrink:0"><button class="b" style="padding:6px 12px;margin:0;font-size:13px" onclick="installApp()">Install</button><button class="g" style="padding:6px 9px;margin:0;font-size:13px" onclick="dismissInst()" aria-label="Dismiss">✕</button></div></div>
 <main id="v"></main>
+<script src="ocr/image-prep.js"></script>
+<script src="ocr/spatial-lines.js"></script>
 <script src="ocr/universal-nameplate.js"></script>
 <script src="ocr/heic-image.js"></script>
 <script src="hvac-audit.js"></script>
@@ -413,7 +415,7 @@ function checkOfflineOCR(){
  out.textContent="Checking local OCR assets…";
  if(!("caches" in window)){out.textContent="Cache Storage is unavailable.";return}
  var paths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
- caches.open("fieldkit-pro-v50-job-workspace").then(function(cache){
+ caches.open("fieldkit-pro-v51-native-image-spatial-ocr").then(function(cache){
   return Promise.all(paths.map(function(p){return cache.match(new URL(p,document.baseURI).href).then(function(hit){return hit?null:p})}));
  }).then(function(missing){
   missing=missing.filter(Boolean);
@@ -523,7 +525,15 @@ function formatPlateNotes(raw){
 }
 function organisePlateNotes(){var e=$("f_notes");if(e&&e.value.trim())e.value=formatPlateNotes(e.value)}
 function put(o){return put0(fix(o))}
-function put0(o){var n=0,KEYS=["brand","model","serial","ref","chg","hp","clim","amb","v","ph","hz","kwm","kwh","kwx","ip","wpm","wpx","notes"],ALI={ref:"refrigerant",chg:"charge",v:"volts",ph:"phase"};KEYS.forEach(function(k){var e=$("f_"+k);if(!e)return;e.classList.remove("warn");var v=o[k]||o[ALI[k]];if(v!==undefined&&v!==null&&String(v).trim()!==""){e.value=k==="notes"?formatPlateNotes(String(v)):String(v).trim();n++}});var ratings=[];function rating(label,val){if(val!==undefined&&val!==null&&String(val).trim())ratings.push(label+": "+String(val).trim())}rating("Total current",o.a||o.current||o.totalCurrent);rating("MCA",o.mca);rating("RLA",o.rla);rating("FLA",o.fla);rating("LRA",o.lra);rating("Motor current",o.am||o.motorCurrent);rating("Heater current",o.ah||o.heaterCurrent);if(ratings.length){var ce=$("f_a");if(ce){ce.value=ratings.join("\n");ce.classList.remove("warn");n++}}if(o.type){var tp=$("f_type"),ct=$("f_ctype");if(tp){if(CHK[o.type])tp.value=o.type;else{tp.value=OTH;if(ct)ct.value=o.type}}}var an=((o.brand||"")+" "+(o.model||"")).trim();(o.chk||[]).forEach(function(k){var e=$("f_"+k);if(e)e.classList.add("warn")});var nm=$("f_name");if(nm&&an&&(!nm.value||nm.value==AN)){nm.value=an;AN=an}return n}
+function put0(o){
+ var n=0,KEYS=["brand","model","serial","ref","chg","hp","clim","amb","v","ph","hz","kwm","kwh","kwx","ip","wpm","wpx","notes"],ALI={ref:"refrigerant",chg:"charge",v:"volts",ph:"phase"};
+ KEYS.forEach(function(k){var e=$("f_"+k);if(!e)return;var v=o[k]||o[ALI[k]];if(v===undefined||v===null||!String(v).trim())return;var incoming=k==="notes"?formatPlateNotes(String(v)):String(v).trim();if(String(e.value||"").trim()){if(String(e.value).trim()!==incoming)e.classList.add("warn");return;}e.classList.remove("warn");e.value=incoming;n++;});
+ var ratings=[];function rating(label,val){if(val!==undefined&&val!==null&&String(val).trim())ratings.push(label+": "+String(val).trim());}
+ rating("Total current",o.a||o.current||o.totalCurrent);rating("MCA",o.mca);rating("RLA",o.rla);rating("FLA",o.fla);rating("LRA",o.lra);rating("Motor current",o.am||o.motorCurrent);rating("Heater current",o.ah||o.heaterCurrent);
+ if(ratings.length){var ce=$("f_a"),ratingText=ratings.join("\n");if(ce){if(String(ce.value||"").trim()){if(String(ce.value).trim()!==ratingText)ce.classList.add("warn");}else{ce.value=ratingText;ce.classList.remove("warn");n++;}}}
+ if(o.type){var tp=$("f_type"),ct=$("f_ctype"),typeValue=CHK[o.type]?o.type:OTH,customValue=CHK[o.type]?"":String(o.type);if(tp){if(!String(tp.value||"").trim()){tp.value=typeValue;if(ct&&customValue)ct.value=customValue;n++;}else if(tp.value!==typeValue||(ct&&customValue&&String(ct.value||"").trim()!==customValue)){tp.classList.add("warn");if(ct&&String(ct.value||"").trim()&&String(ct.value).trim()!==customValue)ct.classList.add("warn");}}}
+ var an=((o.brand||"")+" "+(o.model||"")).trim(),nm=$("f_name");(o.chk||[]).forEach(function(k){var e=$("f_"+k);if(e)e.classList.add("warn");});if(nm&&an){if(!String(nm.value||"").trim()||nm.value===AN){nm.value=an;AN=an;}else if(nm.value!==an)nm.classList.add("warn");}return n;
+}
 function _getReports(){var raw=null;try{raw=localStorage.getItem("fk_reports");if(raw===null)return[];var parsed=JSON.parse(raw);if(!Array.isArray(parsed))throw new Error("Report queue is not an array.");if(localStorage.getItem("fk_reports_corrupt")==="1"){localStorage.removeItem("fk_reports_corrupt");localStorage.removeItem("fk_reports_corrupt_raw")}return parsed}catch(e){try{if(raw!==null&&localStorage.getItem("fk_reports_corrupt_raw")===null)localStorage.setItem("fk_reports_corrupt_raw",raw);localStorage.setItem("fk_reports_corrupt","1")}catch(storageError){}window.FK_REPORT_QUEUE_CORRUPT=true;return[]}}
 function _saveReports(a){try{if(window.FK_REPORT_QUEUE_CORRUPT||localStorage.getItem("fk_reports_corrupt")==="1"||!Array.isArray(a))return false;localStorage.setItem("fk_reports",JSON.stringify(a));return true}catch(e){return false}}
 function collectUnitReport(){var g=function(k){var e=$("f_"+k);return e?String(e.value||"").trim():""};var sc=$("sc");var id="rep_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);return{id:id,createdAt:new Date().toISOString(),appVersion:(window.FKStorage&&window.FKStorage.version )||"v46",online:!!navigator.onLine,status:"queued",reportType:"complete_equipment_interface",unit:{site:g("site"),type:g("type"),customType:g("ctype"),pmIntervalDays:g("int"),brand:g("brand"),model:g("model"),serial:g("serial"),voltage:g("v"),phase:g("ph"),frequency:g("hz"),totalCurrentAndNameplateRatings:g("a"),motorPowerKW:g("kwm"),heaterPowerKW:g("kwh"),maximumInputPowerKW:g("kwx"),refrigerant:g("ref"),refrigerantCharge:g("chg"),compressorHP:g("hp"),climateClass:g("clim"),ambientTemperature:g("amb"),waterPressureMinimum:g("wpm"),waterPressureMaximum:g("wpx"),otherNotes:g("notes")},ocrStatus:sc?(sc.textContent||"").slice(0,1000):"",rawOcr:window.LASTRAW||"",nameplateImageDataUrl:FULL||null,thumbnailDataUrl:IMG||null,notifyByEmail:!!($("reportNotifyEmail")&&$("reportNotifyEmail").checked)};}
@@ -777,7 +787,17 @@ function inferElecSymbols(its,c){
  if(!G)G={};
  if(window.FKUniversalNameplate&&typeof window.FKUniversalNameplate.extract==="function"){
   try{
-   var UN=window.FKUniversalNameplate.extract(text,items||[]),uv=function(k){return UN[k]&&UN[k].value||""};
+   var parserText=String(text||"");
+   if(window.FieldKitSpatialLines&&typeof window.FieldKitSpatialLines.reconstructLines==="function"&&Array.isArray(items)){
+    try{
+     var spatialItems=items.map(function(item){return{text:item&&item.t,box:item&&item.p,confidence:item&&item.m}});
+     var spatialLines=window.FieldKitSpatialLines.reconstructLines(spatialItems);
+     var rawLines=parserText.split(/\r?\n/);
+     var additions=spatialLines.filter(function(line){return line&&rawLines.indexOf(line)<0});
+     if(additions.length)parserText+=(parserText?"\n":"")+additions.join("\n");
+    }catch(spatialError){console.warn("Spatial OCR reconstruction skipped:",spatialError);}
+   }
+   var UN=window.FKUniversalNameplate.extract(parserText,items||[]),uv=function(k){return UN[k]&&UN[k].value||""};
    ["model","serial","volts","phase","hz","mca","rla","fla","lra","amps"].forEach(function(k){if(uv(k)&&!G[k])G[k]=uv(k)});
    var extra=[];
    if(UN.readableLines&&UN.readableLines.length)extra.push("Reconstructed plate text:\n"+UN.readableLines.join("\n"));
@@ -816,9 +836,11 @@ function scan(inp){
   try{c=prep(img)}catch(e){FULL=priorScanState.full;IMG=priorScanState.img;PEND=priorScanState.pend;HI=priorScanState.hi;throw e}
   finally{if(img&&typeof img.close==="function")try{img.close()}catch(e){}}
   PEND=false;
-  clearForm(true);
   var bp=bcDecode().then(function(a){showBC(a);return a});
-  ocr(c,"",bp);
+  var prepared=window.FieldKitImagePrep&&typeof window.FieldKitImagePrep.prepareNameplateCanvas==="function"
+   ?window.FieldKitImagePrep.prepareNameplateCanvas(f).catch(function(e){console.warn("Enhanced image preprocessing skipped; using original-resolution preprocessing:",e);return c})
+   :Promise.resolve(c);
+  return prepared.then(function(ocrCanvas){ocr(ocrCanvas||c,"",bp)});
  }).catch(function(e){
   var msg=(e&&e.message)||String(e);
   sc.innerHTML='<span class="bad">Image could not be prepared: '+esc(msg)+'</span><p class="m">Keep the original photo and try a JPEG or PNG. HEIC/HEIF requires browser support.</p>';
