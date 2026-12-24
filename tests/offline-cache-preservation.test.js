@@ -7,7 +7,7 @@ const handlers={};
 const store=new Map();
 const calls=[];
 const scope="https://fieldkitpro.mechanictomediabuyer.com/";
-const cacheName="fieldkit-pro-v52-asset-photo-backup-recovery";
+const cacheName="fieldkit-pro-v53-backup-report-status-validation";
 const oldAssets=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
 oldAssets.forEach(path=>store.set(scope+path,new Response("previously-prepared:"+path,{status:200})));
 const cache={
@@ -17,7 +17,7 @@ const cache={
 const deleted=[];
 const caches={
  async open(){return cache},
- async keys(){return[cacheName,"fieldkit-pro-v40-old","unrelated-app-cache"]},
+ async keys(){return[cacheName,"fieldkit-pro-v52-asset-photo-backup-recovery","fieldkit-pro-v40-old","unrelated-app-cache"]},
  async delete(key){deleted.push(key);return true}
 };
 async function fakeFetch(input){
@@ -48,6 +48,7 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  assert.ok(oldAssets.every(p=>store.has(scope+p)),"previously prepared OCR assets remain in the cache");
  assert.ok(!deleted.includes(cacheName),"active cache namespace is retained");
  assert.ok(deleted.includes("fieldkit-pro-v40-old"),"obsolete FieldKit cache is cleaned up");
+ assert.ok(deleted.includes("fieldkit-pro-v52-asset-photo-backup-recovery"),"previous v52 cache is cleaned after v53 core shell verification");
  assert.ok(!deleted.includes("unrelated-app-cache"),"unrelated origin caches are preserved");
  const messages=[];let message;
  const port={postMessage(x){messages.push(x)}};
@@ -61,6 +62,6 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  for(const path of oldAssets)assert.equal(calls.filter(x=>x===scope+path).length,0,path+" must not be downloaded again");
  assert.ok(!calls.some(x=>(x.includes("jsdelivr")||x.endsWith("/ocr/libheif.js"))),"no external decoder is fetched");
  const status=await cache.match(scope+"__offline-assets-status.json");
- assert.equal((await status.json()).appBuild,"v52-asset-photo-backup-recovery");
- console.log("Offline cache upgrade preservation tests passed: v52 cache activation, prepared OCR model reuse, core-shell install and unrelated-cache preservation.");
+ assert.equal((await status.json()).appBuild,"v53-backup-report-status-validation");
+ console.log("Offline cache upgrade preservation tests passed: v53 cache activation, prepared OCR model reuse, core-shell install and unrelated-cache preservation.");
 })().catch(e=>{console.error(e);process.exitCode=1});

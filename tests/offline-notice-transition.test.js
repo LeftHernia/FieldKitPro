@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync("sw.js", "utf8");
-const oldName = "fieldkit-pro-v51-native-image-spatial-ocr";
-const newName = "fieldkit-pro-v52-asset-photo-backup-recovery";
+const oldName = "fieldkit-pro-v52-asset-photo-backup-recovery";
+const newName = "fieldkit-pro-v53-backup-report-status-validation";
 const license = "licenses/onnxruntime-MIT.txt";
 const model = "ocr/det.onnx";
 
