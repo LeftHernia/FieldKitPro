@@ -87,6 +87,8 @@ jobs:
         run: node tests/ocr-electrical-isolation.test.js
       - name: OCR form preservation tests
         run: node tests/ocr-form-preservation.test.js
+      - name: Asset lookup and PM job traceability tests
+        run: node tests/asset-lookup-pm-traceability.test.js
       - name: Draft job schema tests
         run: node tests/job-schema.test.js
       - name: Draft job record tests
