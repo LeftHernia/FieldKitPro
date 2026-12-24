@@ -89,6 +89,8 @@ jobs:
         run: node tests/ocr-form-preservation.test.js
       - name: PM interval safety tests
         run: node tests/pm-interval-safety.test.js
+      - name: PM UI persistence tests
+        run: node tests/pm-ui-persistence.test.js
       - name: Draft job schema tests
         run: node tests/job-schema.test.js
       - name: Draft job record tests
