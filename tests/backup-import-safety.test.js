@@ -48,4 +48,4 @@ assert.match(html,/Backup JSON is incomplete or invalid/,"truncated JSON is repo
 assert.match(html,/u\.originalPhotoKey&&!photoKeys\[u\.originalPhotoKey\]/,"restore refuses to proceed if an asset original-photo Blob is absent");
 assert.match(html,/u\.img&&!photoKeys\[u\.id\]/,"restore refuses to proceed if an asset preview is absent");
 assert.match(html,/version:46,exportedAt/,"backup format version is updated to the integrated build");
-console.log("Backup import safety tests passed: IDs, image URLs, audit/future collection preservation and render guard.");
+console.log("Backup import safety tests passed: saved and legacy report statuses, IDs, image URLs, audit/future collection preservation and render guard.");
