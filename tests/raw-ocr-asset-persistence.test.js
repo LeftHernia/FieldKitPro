@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 assert.match(html,/window\.LASTRAW=String\(u\.rawOcr\|\|""\)/,"asset edit reloads its separate transcript");
 assert.match(html,/rawOcr:rawOcrSnapshot\|\|String\(oldRec&&oldRec\.rawOcr\|\|""\)/,"asset save preserves existing raw transcript when no new scan exists");
 assert.match(html,/if\(!preserveScanData\).*window\.LASTRAW=""/,"clearing a new form cannot leak transcript to a different asset");
-assert.match(html,/rawOcr:window\.LASTRAW\|\|String\(/,"service report includes the transcript");
+assert.match(html,/rawOcr:\(typeof window!=="undefined"&&window\.LASTRAW\)\|\|String\(/,"service report includes the transcript with a saved-asset fallback");
 assert.match(html,/database:DB,photos:photos/,"full backup serializes asset raw OCR with database records");
 const at=html.indexOf("function normalizeBackupDatabase("),end=html.indexOf("\n",at);assert(at>=0&&end>at);
 const ctx={Object,Array,Error};vm.createContext(ctx);vm.runInContext(html.slice(at,end),ctx);
