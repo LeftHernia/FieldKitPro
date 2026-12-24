@@ -67,6 +67,12 @@ jobs:
         run: node tests/offline-cache-preservation.test.js
       - name: Offline notice cache transition tests
         run: node tests/offline-notice-transition.test.js
+      - name: Native image preprocessing tests
+        run: node tests/image-prep.test.js
+      - name: Spatial OCR line reconstruction tests
+        run: node tests/spatial-lines.test.js
+      - name: OCR form preservation tests
+        run: node tests/ocr-form-preservation.test.js
       - name: Draft job schema tests
         run: node tests/job-schema.test.js
       - name: Draft job record tests
