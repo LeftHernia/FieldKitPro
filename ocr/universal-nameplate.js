@@ -46,8 +46,9 @@
     }
     match(/(?:^|\b)(?:PHASES?|PH)\s*[:=#-]?\s*([13])\s*(?:PH(?:ASES?)?)?\b/m,"phase");
     if(!out.phase){match(/\b([13])\s*PH(?:ASES?)?\b/,"phase");}
-    match(/(?:FREQUENCY|HERTZ|HZ)\s*[:=#-]?\s*(50\s*[\/-]\s*60|60\s*[\/-]\s*50|50|60|400)\s*(?:HZ)?\b/,"hz",function(v){return v.replace(/\s+/g,"");});
-    if(!out.hz)match(/\b(50\s*[\/-]\s*60|60\s*[\/-]\s*50|50|60|400)\s*(?:HZ|HERTZ)\b/,"hz",function(v){return v.replace(/\s+/g,"");});
+    match(/(?:FREQUENCY|HERTZ)\s*[:=#-]?\s*(\d{2,3}\s*[-/]\s*\d{2,3}|\d{2,3})\s*(?:HZ)?\b/,"hz",function(v){return v.replace(/\s+/g,"");});
+    if(!out.hz)match(/\b(\d{2,3}\s*[-/]\s*\d{2,3}|\d{2,3})\s*(?:HZ|HERTZ)\b/,"hz",function(v){return v.replace(/\s+/g,"");});
+    if(!out.hz)match(/\bHZ\s*[:=#-]?\s*(\d{2,3}\s*[-/]\s*\d{2,3}|\d{2,3})\b/,"hz",function(v){return v.replace(/\s+/g,"");});
     match(/\bMCA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"mca");
     match(/\bRLA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"rla");
     match(/\bFLA\s*[:=#-]?\s*(\d{1,3}(?:[.,]\d+)?)\s*A?\b/,"fla");
