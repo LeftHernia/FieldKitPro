@@ -49,6 +49,18 @@ tests.forEach(t=>{const got=values(t.raw);Object.keys(t.expected).forEach(k=>ass
 assert.strictEqual(values("MANUFACTURER:\nNORTHSTAR COMMERCIAL").brand,"NORTHSTAR COMMERCIAL","standalone manufacturer label");
 assert.strictEqual(values("MANUFACTURER:\nMODEL NS-400").brand,undefined,"do not infer a brand from a model label");
 assert.strictEqual(values("MANUFACTURER:\nNS400").brand,undefined,"do not infer a brand from an identifier");
+
+const frequencyCases=[
+  ["dual 50/60 Hz","MODEL: HVAC-5060-A\\nFREQUENCY: 50/60 HZ","50/60"],
+  ["reverse dual 60/50 Hz","MODEL: HVAC-6050-A\\nFREQUENCY: 60/50 HZ","60/50"],
+  ["400 Hz","MODEL: INDUSTRIAL-400\\nFREQUENCY: 400 HZ","400"],
+  ["80 Hz","MODEL: INDUSTRIAL-80\\nFREQUENCY: 80 HZ","80"],
+  ["VFD 30-400 Hz","MODEL: VFD-30-400\\nFREQUENCY: 30-400 HZ","30-400"]
+];
+frequencyCases.forEach(([name,raw,expected])=>assert.strictEqual(values(raw).hz,expected,name+" must preserve its printed frequency"));
+assert.strictEqual(values("MODEL: VFD-30-400").hz,undefined,"model-number range alone must not be interpreted as frequency");
+assert.strictEqual(values("MODEL: ABC-400 REV 2").hz,undefined,"bare model number digits must not be interpreted as frequency");
+
 const rice=values("Rice Cooker 1.8 L\nModel No.:RC-001\n220-240V~/50/60Hz/700W\nBatch No:P0-000296");assert.strictEqual(rice.serial,undefined,"batch must not be serial");assert.strictEqual(rice.amps,undefined,"capacity must not be current");
 
 const boxes=[
