@@ -10,6 +10,14 @@ assert(scriptStart >= 0 && scriptEnd > scriptStart, "application inline script e
 new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html inline script" });
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("FieldKitReportQueue"), "local report queue is integrated");
+assert(html.includes("Find saved asset"), "Assets exposes a local asset search");
+assert(html.includes("function assetHistory(id)"), "Assets exposes direct service-history lookup");
+assert(html.includes("function pmDone(i)"), "PM completion persists a checklist record");
+assert(html.includes("Technician-entered asset interval"), "next-due tracking states its interval basis");
+assert(html.includes("f_pmIntervalVerified"), "PM intervals require explicit OEM/site-plan verification");
+assert(html.includes("u.pmIntervalVerified!==true"), "unverified legacy intervals never create a due date");
+assert(!html.includes("int:+formSnapshot.int||90"), "new assets do not receive an invented 90-day PM interval");
+assert(source.includes('"job-workspace.js"'), "job workspace remains part of the existing offline core shell");
 assert(html.includes("fieldkit-pro-v52-asset-photo-backup-recovery"), "readiness checks retain the existing cache namespace");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");

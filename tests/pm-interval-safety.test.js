@@ -1,0 +1,18 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+const match=html.match(/function nextPM\(u\)\{[^}]*\}/);
+assert(match,"production nextPM() must exist");
+const sandbox={Date,Number,dateKey:function(date){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}};
+vm.runInNewContext(match[0]+";this.nextPM=nextPM;",sandbox);
+assert.equal(sandbox.nextPM({}),"","a new asset without an OEM/site interval must not be assigned a due date");
+assert.equal(sandbox.nextPM({lastPM:"2026-01-01",int:0}),"","a completed PM without an approved interval must remain unscheduled");
+assert.equal(sandbox.nextPM({lastPM:"2026-01-01",int:30}),"","an unverified interval must not schedule PM");
+assert.equal(sandbox.nextPM({lastPM:"2026-01-01",int:30,pmIntervalVerified:true}),"2026-01-31","an explicitly verified 30-day interval must be applied");
+assert.match(html,/int:formSnapshot\.int\?Number\(formSnapshot\.int\):""/,"blank PM interval must remain unset rather than default to 90 days");
+assert.doesNotMatch(html,/int:\+g\("int"\)\|\|90/,"the app must not silently insert a 90-day interval");
+assert.match(html,/Not scheduled — no valid interval and last-PM date/);
+console.log("PM interval safety tests passed: no implicit interval, no invented due date, explicit interval calculation preserved.");
