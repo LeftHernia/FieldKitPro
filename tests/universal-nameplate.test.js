@@ -51,11 +51,11 @@ assert.strictEqual(values("MANUFACTURER:\nMODEL NS-400").brand,undefined,"do not
 assert.strictEqual(values("MANUFACTURER:\nNS400").brand,undefined,"do not infer a brand from an identifier");
 
 const frequencyCases=[
-  ["dual 50/60 Hz","MODEL: HVAC-5060-A\\nFREQUENCY: 50/60 HZ","50/60"],
-  ["reverse dual 60/50 Hz","MODEL: HVAC-6050-A\\nFREQUENCY: 60/50 HZ","60/50"],
-  ["400 Hz","MODEL: INDUSTRIAL-400\\nFREQUENCY: 400 HZ","400"],
-  ["80 Hz","MODEL: INDUSTRIAL-80\\nFREQUENCY: 80 HZ","80"],
-  ["VFD 30-400 Hz","MODEL: VFD-30-400\\nFREQUENCY: 30-400 HZ","30-400"]
+  ["dual 50/60 Hz","MODEL: HVAC-5060-A\nFREQUENCY: 50/60 HZ","50/60"],
+  ["reverse dual 60/50 Hz","MODEL: HVAC-6050-A\nFREQUENCY: 60/50 HZ","60/50"],
+  ["400 Hz","MODEL: INDUSTRIAL-400\nFREQUENCY: 400 HZ","400"],
+  ["80 Hz","MODEL: INDUSTRIAL-80\nFREQUENCY: 80 HZ","80"],
+  ["VFD 30-400 Hz","MODEL: VFD-30-400\nFREQUENCY: 30-400 HZ","30-400"]
 ];
 frequencyCases.forEach(([name,raw,expected])=>assert.strictEqual(values(raw).hz,expected,name+" must preserve its printed frequency"));
 assert.strictEqual(values("MODEL: VFD-30-400").hz,undefined,"model-number range alone must not be interpreted as frequency");
