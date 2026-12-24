@@ -10,7 +10,7 @@ assert(scriptStart >= 0 && scriptEnd > scriptStart, "application inline script e
 new vm.Script(html.slice(scriptStart + 8, scriptEnd), { filename: "index.html inline script" });
 assert(html.includes("function prepareOfflineOCR()"), "app exposes explicit OCR preparation action");
 assert(html.includes("FieldKitReportQueue"), "local report queue is integrated");
-assert(html.includes("fieldkit-pro-v51-native-image-spatial-ocr"), "readiness checks retain the existing cache namespace");
+assert(html.includes("fieldkit-pro-v52-asset-photo-backup-recovery"), "readiness checks retain the existing cache namespace");
 assert(html.includes("Local OCR engine initialized"), "OCR readiness checks the runtime");
 assert(html.includes("ocr/heic-image.js"), "HEIC helper is part of the offline core shell");
 assert(source.includes('"ocr/photo-evidence.js"'), "original photo evidence helper is part of the offline core shell");
@@ -115,7 +115,7 @@ assert(!store.has("https://fieldkitpro.mechanictomediabuyer.com/ocr/libheif.js")
   assert.strictEqual(await (await cache.match(parserUrl)).text(), "asset:" + parserUrl, "fresh parser module replaces stale cached copy");
   const statusResponse = await cache.match("https://fieldkitpro.mechanictomediabuyer.com/__offline-assets-status.json");
   const statusPayload = await statusResponse.json();
-  assert.strictEqual(statusPayload.appBuild, "v51-original-photo-electrical-isolation", "offline status identifies the current app build independently from the cache namespace");
+  assert.strictEqual(statusPayload.appBuild, "v52-asset-photo-backup-recovery", "offline status identifies the current app build independently from the cache namespace");
 
   failParserFetch = true;
   let offlineParserPromise;
