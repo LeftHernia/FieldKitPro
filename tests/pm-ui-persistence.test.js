@@ -13,6 +13,7 @@ const checks=labels.map((label,index)=>({dataset:{pmAsset:"asset-1",pmIndex:Stri
 const sandbox={
  unit:id=>id==="asset-1"?asset:null,
  CHK:{HVAC:labels},GEN:[],
+ FieldKitUX:{pmItems:(unit,categories,checklists)=>checklists[unit.type]||[]},
  document:{querySelectorAll:()=>checks},
  alert:message=>alerts.push(String(message)),
  today:()=>"2026-12-24",
