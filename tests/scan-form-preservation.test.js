@@ -6,7 +6,7 @@ const vm = require("vm");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 const scanStart = html.indexOf("function scan(inp){");
-const scanEnd = html.indexOf("function delUnit", scanStart);
+const scanEnd = html.indexOf("async function delUnit", scanStart);
 assert(scanStart >= 0 && scanEnd > scanStart, "scan() must remain present");
 const scanSource = html.slice(scanStart, scanEnd);
 const clearFormMatch = html.match(/function clearForm\(preserveScanData\)\{[^\n]*\}/);
