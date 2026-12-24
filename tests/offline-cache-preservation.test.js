@@ -7,7 +7,7 @@ const handlers={};
 const store=new Map();
 const calls=[];
 const scope="https://fieldkitpro.mechanictomediabuyer.com/";
-const cacheName="fieldkit-pro-v51-native-image-spatial-ocr";
+const cacheName="fieldkit-pro-v52-asset-photo-backup-recovery";
 const oldAssets=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
 oldAssets.forEach(path=>store.set(scope+path,new Response("previously-prepared:"+path,{status:200})));
 const cache={
@@ -61,6 +61,6 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  for(const path of oldAssets)assert.equal(calls.filter(x=>x===scope+path).length,0,path+" must not be downloaded again");
  assert.ok(!calls.some(x=>(x.includes("jsdelivr")||x.endsWith("/ocr/libheif.js"))),"no external decoder is fetched");
  const status=await cache.match(scope+"__offline-assets-status.json");
- assert.equal((await status.json()).appBuild,"v51-original-photo-electrical-isolation");
- console.log("Offline cache upgrade preservation tests passed: v41 OCR model reuse, v46 core-shell install, optional HEIC codec download and unrelated-cache preservation.");
+ assert.equal((await status.json()).appBuild,"v52-asset-photo-backup-recovery");
+ console.log("Offline cache upgrade preservation tests passed: v52 cache activation, prepared OCR model reuse, core-shell install and unrelated-cache preservation.");
 })().catch(e=>{console.error(e);process.exitCode=1});
