@@ -41,8 +41,8 @@ const first={offsetWidth:1,focus(){active=this;ctx.document.activeElement=this;f
 const dialog={querySelectorAll(){return[first,last]},addEventListener(k,fn){dialogHandlers[k]=fn},contains(node){return node===first||node===last},focus(){active=this}};
 ctx.document={querySelector:()=>dialog,activeElement:null};
 ctx.setupLegalDialog();assert.equal(active,first,"dialog initially focuses first control");
-let prevented=false;active=last;dialogHandlers.keydown({key:"Tab",shiftKey:false,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(active,first,"Tab wraps from last to first");
-prevented=false;active=first;dialogHandlers.keydown({key:"Tab",shiftKey:true,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(active,last,"Shift+Tab wraps from first to last");
+let prevented=false;active=last;ctx.document.activeElement=last;dialogHandlers.keydown({key:"Tab",shiftKey:false,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(active,first,"Tab wraps from last to first");
+prevented=false;active=first;ctx.document.activeElement=first;dialogHandlers.keydown({key:"Tab",shiftKey:true,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(active,last,"Shift+Tab wraps from first to last");
 prevented=false;dialogHandlers.keydown({key:"Escape",preventDefault(){prevented=true}});assert.equal(prevented,true,"Escape cannot dismiss the required legal gate");
 assert.equal(ctx.readLegalRecord("fk_terms_acceptance","termsVersion","termsAcceptedAt","wrong-version"),false,"document version changes require fresh acknowledgement");
 console.log("Optional technician email, email validation, report stamping, separate legal records/versioned ISO timestamps, and legal dialog keyboard focus tests passed.");
