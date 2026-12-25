@@ -45,6 +45,6 @@ const detailStart=html.indexOf("<summary>Detailed Nameplate Ratings</summary>");
 assert(detailStart>=0&&detailEnd>detailStart,"detailed ratings are separated from the compact primary electrical form");
 ["fm_suction","fm_satsh","fm_satsc","fm_liquid","fm_return","fm_supply","fm_btu","fm_capamps","fm_capvolts","fm_v","fm_i","fm_r","fm_w"].forEach(id=>assert(html.includes('id="'+id+'"'),id+" calculator field exists"));
 assert(html.includes("navigator.bluetooth")&&html.includes("window.print()"),"hardware pairing and browser print fallback exist");
-["function gateView()","function acceptLegal()","function saveTechnician()","function signOutLocal()","technicianEmail:tech.email"].forEach(x=>assert(html.includes(x),x+" local legal/profile flow exists"));
+["function gateView()","function acceptLegal()","function saveTechnician()","function signOutLocal()","if(tech.email)report.technicianEmail=tech.email","if(tech.name)report.technicianName=tech.name","fk_terms_acceptance","fk_privacy_acknowledgement","fk_third_party_acknowledgement"].forEach(x=>assert(html.includes(x),x+" local legal/profile flow exists"));
 assert(html.includes("function vTroubleshooting()"),"More troubleshooting guides are practical and structured");
 console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
