@@ -277,6 +277,7 @@
       return String(b.date || "").localeCompare(String(a.date || ""));
     }).slice(0, 8) : [];
     return '<h2>HVAC Audit</h2>' +
+      '<p class="m" role="note">Inspection records are stored only in this browser on this device. Avoid unnecessary personal/customer details in notes.</p>' +
       '<div class="c"><p class="m">Equipment-specific preventive-maintenance audit. Use the exact OEM installation/operation/maintenance manual, approved site plan and applicable regulations for intervals, limits and procedures. This generic checklist is not an OEM substitute.</p>' +
       '<div class="fg2"><label class="m">Equipment family<select id="hva-type" onchange="hvacAuditFamilyChanged()"><option value="">Select equipment family</option>' + familyOptions + '</select></label>' +
       '<label class="m">Registered asset<select id="hva-unit" onchange="hvacAuditUnitChanged()">' + unitOptions + '</select></label>' +
