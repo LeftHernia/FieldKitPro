@@ -21,10 +21,10 @@ assert.equal(store.fk_terms_acceptance,undefined,"all three independent checkbox
 fields.legalTermsCheck.checked=true;fields.legalPrivacyCheck.checked=true;fields.legalThirdPartyCheck.checked=true;
 ctx.acceptLegal();
 const terms=JSON.parse(store.fk_terms_acceptance),privacy=JSON.parse(store.fk_privacy_acknowledgement),third=JSON.parse(store.fk_third_party_acknowledgement);
-assert.equal(terms.version,ctx.LEGAL_DOCUMENT_VERSIONS.terms);
-assert.equal(privacy.version,ctx.LEGAL_DOCUMENT_VERSIONS.privacy);
-assert.equal(third.version,ctx.LEGAL_DOCUMENT_VERSIONS.thirdPartyNotices);
-for(const record of [terms,privacy,third]){assert.equal(typeof record.timestamp,"string");assert.equal(new Date(record.timestamp).toISOString(),record.timestamp);}
+assert.equal(terms.termsVersion,ctx.LEGAL_DOCUMENT_VERSIONS.terms);
+assert.equal(privacy.privacyVersion,ctx.LEGAL_DOCUMENT_VERSIONS.privacy);
+assert.equal(third.thirdPartyNoticesVersion,ctx.LEGAL_DOCUMENT_VERSIONS.thirdPartyNotices);
+for(const [record,field] of [[terms,"termsAcceptedAt"],[privacy,"privacyAcknowledgedAt"],[third,"thirdPartyNoticesAcknowledgedAt"]]){assert.equal(typeof record[field],"string");assert.equal(new Date(record[field]).toISOString(),record[field]);}
 assert.notEqual(store.fk_terms_acceptance,store.fk_privacy_acknowledgement,"Terms and Privacy are persisted separately");
 assert.notEqual(store.fk_privacy_acknowledgement,store.fk_third_party_acknowledgement,"Privacy and Third-Party Notices are persisted separately");
 assert.equal(ctx.legalGate(),false,"profile remains a separate local step");
@@ -44,5 +44,5 @@ ctx.setupLegalDialog();assert.equal(active,first,"dialog initially focuses first
 let prevented=false;active=last;dialogHandlers.keydown({key:"Tab",shiftKey:false,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(active,first,"Tab wraps from last to first");
 prevented=false;active=first;dialogHandlers.keydown({key:"Tab",shiftKey:true,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(active,last,"Shift+Tab wraps from first to last");
 prevented=false;dialogHandlers.keydown({key:"Escape",preventDefault(){prevented=true}});assert.equal(prevented,true,"Escape cannot dismiss the required legal gate");
-assert.equal(ctx.readLegalRecord("fk_terms_acceptance","wrong-version"),false,"document version changes require fresh acknowledgement");
+assert.equal(ctx.readLegalRecord("fk_terms_acceptance","termsVersion","termsAcceptedAt","wrong-version"),false,"document version changes require fresh acknowledgement");
 console.log("Optional technician email, email validation, report stamping, separate legal records/versioned ISO timestamps, and legal dialog keyboard focus tests passed.");
