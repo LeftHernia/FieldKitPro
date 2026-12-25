@@ -885,6 +885,7 @@ function scan(inp){
   var c,priorScanState={full:FULL,img:IMG,pend:PEND,hi:HI};
   try{c=prep(img)}catch(e){FULL=priorScanState.full;IMG=priorScanState.img;PEND=priorScanState.pend;HI=priorScanState.hi;throw e}
   finally{if(img&&typeof img.close==="function")try{img.close()}catch(e){}}
+  clearForm(true);
   PEND=false;
   var bp=bcDecode().then(function(a){showBC(a);return a});
   var prepared=window.FieldKitImagePrep&&typeof window.FieldKitImagePrep.prepareNameplateCanvas==="function"
