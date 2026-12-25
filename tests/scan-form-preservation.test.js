@@ -21,8 +21,9 @@ function makeHarness(load, prepare) {
   const state = { FULL: "old-full", IMG: "old-img", PEND: true, HI: { old: true }, ocrCalls: 0 };
   const sc = { textContent: "", innerHTML: "" }, bc = { innerHTML: "old barcode" };
   const sandbox = {
-    FULL: state.FULL, IMG: state.IMG, PEND: state.PEND, HI: state.HI, AN: "",
+    FULL: state.FULL, IMG: state.IMG, PEND: state.PEND, HI: state.HI, AN: "", EDIT_ID: "",
     navigator: { onLine: false },
+    window: null,
     ls: function() { return ""; },
     Promise, setTimeout,
     $: function(id) {
@@ -33,6 +34,7 @@ function makeHarness(load, prepare) {
       return null;
     },
     loadPhotoForScan: function() { return load(); },
+    FieldKitImagePrep: { prepareNameplateCanvas: function() { return Promise.resolve({ enhanced: true }); } },
     prep: function(img) { return prepare(img, sandbox); },
     bcDecode: function() { return Promise.resolve([]); },
     showBC: function() {},
@@ -40,6 +42,7 @@ function makeHarness(load, prepare) {
     esc: function(s) { return String(s); },
     input: { files: [{ name: "plate.jpg" }], value: "selected" }
   };
+  sandbox.window = sandbox;
   return { sandbox, fields, state, sc, bc };
 }
 const values = fields => Object.fromEntries(Object.entries(fields).filter(([k]) => k !== "name").map(([k,v]) => [k,v.value]));
@@ -76,7 +79,7 @@ async function runFailureTests() {
     assert.strictEqual(closed, true, "decoded image resources must be closed after prep failure");
   }
 
-  // A successful preparation clears old form fields but keeps the new scan payload.
+  // A successful preparation clears old form fields for a NEW asset and keeps the new scan payload.
   {
     const h = makeHarness(() => Promise.resolve({ close() {} }), (img, s) => {
       s.FULL = "new-full"; s.IMG = "new-img"; s.HI = { new: true };
