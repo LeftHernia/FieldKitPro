@@ -47,4 +47,18 @@ assert(detailStart>=0&&detailEnd>detailStart,"detailed ratings are separated fro
 assert(html.includes("navigator.bluetooth")&&html.includes("window.print()"),"hardware pairing and browser print fallback exist");
 ["function gateView()","function acceptLegal()","function saveTechnician()","function signOutLocal()","if(tech.email)report.technicianEmail=tech.email","if(tech.name)report.technicianName=tech.name","fk_terms_acceptance","fk_privacy_acknowledgement","fk_third_party_acknowledgement"].forEach(x=>assert(html.includes(x),x+" local legal/profile flow exists"));
 assert(html.includes("function vTroubleshooting()"),"More troubleshooting guides are practical and structured");
+assert.match(html,/id="lcamModal"[^;]*setAttribute\("role","dialog"\)/,"live camera modal is exposed as a dialog");
+assert.match(html,/setAttribute\("aria-modal","true"\)/,"live camera modal is modal to assistive technology");
+assert.match(html,/setAttribute\("aria-labelledby","lcamTitle"\)/,"live camera modal has an accessible title");
+assert.match(html,/id="lcamCancel"[^;]*focus\(\)/,"live camera modal moves initial focus to Cancel");
+assert.match(html,/target&&target\.isConnected[^;]*target\.focus\(\)/,"live camera modal restores focus to its opener");
+assert.match(html,/m\.addEventListener\("keydown"[^;]*e\.key==="Tab"/,"live camera modal traps keyboard focus");
+assert.match(html,/Service details are stored only in this browser/,"service log explains local-only data use");
+assert.match(html,/PM records are stored only in this browser/,"PM screen explains local-only data use");
+assert.match(html,/captured photos and OCR data stay on this device/,"photo capture explains local storage");
+assert.match(html,/Backups may contain personal\/customer information/,"backup screen warns about sensitive export contents");
+const workspace=require("../job-workspace.js");
+const workspaceHtml=workspace.render.toString();
+assert(workspaceHtml.includes("Job notes are stored only in this browser"),"job workspace explains local-only data use");
+assert(UX.inspectionMenu().includes("Inspection details are stored only in this browser"),"inspection menu explains local-only data use");
 console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
