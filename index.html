@@ -2,12 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FieldKit Pro</title>
-<meta name="claude:search" content="FieldKit Pro is an offline-first technician app for HVACR and commercial kitchen equipment service. It keeps a service log, equipment records, a preventive maintenance scheduler, field calculators and an AI prompt library. Works without internet; online it can send prompts to AI assistants. Similar to a field service notebook.">
+<meta name="claude:search" content="FieldKit Pro is an offline-first HVACR and commercial equipment field-service PWA. The app shell and local record tools work offline after the app is cached. OCR runtime, model and dictionary assets require a separate preparation and caching step before offline OCR is available. AI features are copy-only prompt templates; FieldKit Pro does not connect to an AI provider or send prompts, records or photos to one.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b1f3a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FieldKit Pro"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f1f4f9;--card:#fff;--tx:#0b1f3a;--mut:#5b6b82;--ln:#dde3ee;--ac:#f26b21;--yl:#ffc21a;--ok:#1fa35a;--bad:#d93a2b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#09162b;--card:#13294b;--tx:#f2f5fa;--mut:#9fb0c8;--ln:#26406b}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#09162b;--card:#13294b;--tx:#f2f5fa;--mut:#9fb0c8;--ln:#26406b}
+:root{--bg:#f1f4f9;--card:#fff;--tx:#0b1f3a;--mut:#5b6b82;--ln:#dde3ee;--ac:#a84300;--yl:#ffc21a;--ok:#167a43;--bad:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#09162b;--card:#13294b;--tx:#f2f5fa;--mut:#9fb0c8;--ln:#26406b;--ac:#ff9a62;--ok:#63c98a;--bad:#ff8278}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#09162b;--card:#13294b;--tx:#f2f5fa;--mut:#9fb0c8;--ln:#26406b;--ac:#ff9a62;--ok:#63c98a;--bad:#ff8278}
 *{box-sizing:inherit}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{background:#0b1f3a;color:#fff;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}.hb{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 2px}
 header b{color:var(--yl);letter-spacing:.5px}.pill{font-size:12px;padding:4px 10px;border-radius:99px;font-weight:700}
