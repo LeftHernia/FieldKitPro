@@ -47,12 +47,12 @@ assert(detailStart>=0&&detailEnd>detailStart,"detailed ratings are separated fro
 assert(html.includes("navigator.bluetooth")&&html.includes("window.print()"),"hardware pairing and browser print fallback exist");
 ["function gateView()","function acceptLegal()","function saveTechnician()","function signOutLocal()","if(tech.email)report.technicianEmail=tech.email","if(tech.name)report.technicianName=tech.name","fk_terms_acceptance","fk_privacy_acknowledgement","fk_third_party_acknowledgement"].forEach(x=>assert(html.includes(x),x+" local legal/profile flow exists"));
 assert(html.includes("function vTroubleshooting()"),"More troubleshooting guides are practical and structured");
-assert.match(html,/id="lcamModal"[^;]*setAttribute\("role","dialog"\)/,"live camera modal is exposed as a dialog");
+assert(html.includes('m.id="lcamModal";m.setAttribute("role","dialog")'),"live camera modal is exposed as a dialog");
 assert.match(html,/setAttribute\("aria-modal","true"\)/,"live camera modal is modal to assistive technology");
 assert.match(html,/setAttribute\("aria-labelledby","lcamTitle"\)/,"live camera modal has an accessible title");
-assert.match(html,/id="lcamCancel"[^;]*focus\(\)/,"live camera modal moves initial focus to Cancel");
+assert(html.includes('$("lcamCancel").focus()'),"live camera modal moves initial focus to Cancel");
 assert.match(html,/target&&target\.isConnected[^;]*target\.focus\(\)/,"live camera modal restores focus to its opener");
-assert.match(html,/m\.addEventListener\("keydown"[^;]*e\.key==="Tab"/,"live camera modal traps keyboard focus");
+assert(html.includes('m.addEventListener("keydown",function(e){if(e.key==="Escape")')&&html.includes('if(e.key==="Tab")'),"live camera modal traps keyboard focus and supports Escape");
 assert.match(html,/Service details are stored only in this browser/,"service log explains local-only data use");
 assert.match(html,/PM records are stored only in this browser/,"PM screen explains local-only data use");
 assert.match(html,/captured photos and OCR data stay on this device/,"photo capture explains local storage");
