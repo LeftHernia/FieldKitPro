@@ -57,8 +57,7 @@ assert.match(html,/Service details are stored only in this browser/,"service log
 assert.match(html,/PM records are stored only in this browser/,"PM screen explains local-only data use");
 assert.match(html,/captured photos and OCR data stay on this device/,"photo capture explains local storage");
 assert.match(html,/Backups may contain personal\/customer information/,"backup screen warns about sensitive export contents");
-const workspace=require("../job-workspace.js");
-const workspaceHtml=workspace.render.toString();
+const workspaceHtml=fs.readFileSync(require.resolve("../job-workspace.js"),"utf8");
 assert(workspaceHtml.includes("Job notes are stored only in this browser"),"job workspace explains local-only data use");
 assert(UX.inspectionMenu().includes("Inspection details are stored only in this browser"),"inspection menu explains local-only data use");
 console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
