@@ -123,6 +123,8 @@ jobs:
         run: node tests/asset-service-ocr-regression.test.js
       - name: Equipment registration dual-write integrity tests
         run: node tests/asset-registration-report.test.js
+      - name: Edit Asset tab hydration regression tests
+        run: node tests/edit-unit-tab.test.js
       - name: Scan form preservation tests
         run: node tests/scan-form-preservation.test.js
       - name: Compile Field UI helper
