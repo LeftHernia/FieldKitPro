@@ -20,7 +20,10 @@ assert.equal(info({additionalInformation:"new",otherNotes:"middle",notes:"old"})
 assert.equal(info({otherNotes:"middle",notes:"old"}),"middle");
 assert.equal(info({notes:"old"}),"old");
 assert.match(html,/if\(tab!==\"units\"\|\|!\$\(\"f_site\"\)\)\{tab=\"units\";view\(\);\}/,"editUnit mounts Asset tab before field hydration");
-assert.match(html,/EDIT_ID=id;/,"editUnit sets EDIT_ID");
+assert.match(html,/EDIT_ID=u\.id;/,"editUnit sets EDIT_ID to the selected Asset id");
+const editStart=html.indexOf("function editUnit(id){"),editEnd=html.indexOf("function cancelEdit()",editStart),editSource=html.slice(editStart,editEnd);
+assert(editStart>=0&&editEnd>editStart);
+assert(editSource.indexOf("tab=\"units\";view();")<editSource.indexOf("await iget(id)"),"Edit opens Asset before awaiting photo hydration");
 assert.match(html,/if\(ab\)ab\.textContent="Update equipment record"/,"editing changes the save action label");
 assert.match(html,/e\.value=k==="notes"\?unitAdditionalInformation\(u\):u\[k\]!=null\?String\(u\[k\]\):""/,"editing hydrates fields with the three-way Additional Information fallback");
 assert.match(html,/el\.scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/,"editing scrolls to the Asset form");
@@ -33,7 +36,7 @@ assert(crossStart>=0&&crossEnd>crossStart);
 assert(!html.slice(crossStart,crossEnd).includes("technicianNotes"),"cross-reference logic never writes Technician Note");
 const addStart=html.indexOf("async function addUnit()"),addEnd=html.indexOf("function vHome()",addStart);
 const addSource=html.slice(addStart,addEnd);
-assert(addSource.includes("_saveReports(")&&addSource.includes("collectUnitReport("),"Save equipment writes a linked registration report");
+assert(addSource.includes("_saveReports(")&&addSource.includes("collectUnitReport(rec,true)"),"Save equipment writes a linked registration report from the saved Asset snapshot");
 assert.match(addSource,/reportType="equipment_registration"/,"equipment save creates the required registration report type");
 assert.match(addSource,/equipmentId=id/,"equipment registration report links the saved Asset id");
 assert.match(addSource,/Saved to Assets and Service Reports/,"equipment save confirms both destinations");
@@ -89,4 +92,37 @@ assert.match(html,/cache\.match\(url,\{ignoreSearch:true\}\)/,"OCR readiness use
 assert.match(html,/function getOfflineOCRMissing\(\)[\s\S]*?caches\.open\(window\.FIELDKIT_CACHE_VERSION\)/,"OCR readiness and loader use the shared cache name");
 assert.match(html,/if\(!navigator\.onLine\)[\s\S]*?getOfflineOCRMissing\(\)/,"offline OCR loader verifies the shared seven-file cache before script startup");
 assert.match(html,/if\(existing&&existing!==value\)[\s\S]*?Barcode conflict/,"barcode conflict preserves confirmed values and displays a warning");
-console.log("Asset/service workflow and all eight real OCR records passed.");
+
+async function testEquipmentRegistrationSave(){
+ const addStart=html.indexOf("async function addUnit(){"),addEnd=html.indexOf("function vHome()",addStart);
+ assert(addStart>=0&&addEnd>addStart,"production addUnit() exists");
+ const addSource=html.slice(addStart,addEnd);
+ async function run(failReport){
+  const storage={fkp1:"{}",fk_reports:"[]"},alerts=[];
+  const fields={addUnitBtn:{disabled:false,textContent:""},f_site:{value:"Kitchen 1"},f_brand:{value:"Hoshizaki"},f_model:{value:"DCM-60KE"},f_serial:{value:"H10829B"},f_type:{value:"Ice machine"},f_pmIntervalVerified:{checked:false},startUnitReportBtn:{style:{display:"none"}}};
+  const DB={units:[]};
+  const localStorage={getItem:k=>Object.prototype.hasOwnProperty.call(storage,k)?storage[k]:null,setItem:(k,v)=>{storage[k]=String(v)},removeItem:k=>{delete storage[k]}};
+  const sandbox={DB,KEY:"fkp1",EDIT_ID:"",FULL:"",IMG:"",PEND:false,ORIGINAL_FILE:null,ORIGINAL_MIME:"",ORIGINAL_NAME:"",OCR_STATUS:"",LAST_SAVED_ASSET_ID:"",window:null,navigator:{onLine:false},localStorage,
+   $:id=>fields[id]||null,uid:()=>"asset_001",save:()=>{storage.fkp1=JSON.stringify(DB);return true;},
+   _getReports:()=>JSON.parse(storage.fk_reports||"[]"),_saveReports:items=>{if(failReport)return false;storage.fk_reports=JSON.stringify(items);return true;},
+   collectUnitReport:(rec,preferSource)=>({id:"report_001",equipmentId:null,unit:{brand:rec.brand,model:rec.model},status:"queued",sourceSnapshot:preferSource===true}),
+   alert:m=>alerts.push(m),view:()=>{},Date,Math,JSON,String,Number,Array,Object,Promise};
+  sandbox.window=sandbox;
+  await vm.runInNewContext(addSource+"\\naddUnit();",sandbox,{filename:"addUnit.js"});
+  return {storage,alerts};
+ }
+ const success=await run(false),assetDb=JSON.parse(success.storage.fkp1),reports=JSON.parse(success.storage.fk_reports);
+ assert.equal(assetDb.units.length,1,"Save equipment writes the Asset to fkp1");
+ assert.equal(assetDb.units[0].id,"asset_001");
+ assert.equal(reports.length,1,"Save equipment creates one linked report");
+ assert.equal(reports[0].equipmentId,"asset_001");
+ assert.equal(reports[0].reportType,"equipment_registration");
+ assert.equal(reports[0].unit.brand,"Hoshizaki","registration report contains saved Asset identity");
+ assert.equal(reports[0].unit.model,"DCM-60KE");
+ assert.equal(reports[0].sourceSnapshot,true,"registration report reads the saved Asset snapshot");
+ assert.ok(success.alerts.includes("Saved to Assets and Service Reports"));
+ const failed=await run(true);
+ assert.equal(JSON.parse(failed.storage.fkp1).units.length,0,"failed report write rolls back the Asset key");
+ assert.equal(JSON.parse(failed.storage.fk_reports).length,0,"failed report write leaves Service Reports unchanged");
+}
+testEquipmentRegistrationSave().then(()=>console.log("Asset/service workflow, linked equipment registration, split OCR reset and all eight real plate regressions passed.")).catch(e=>{console.error(e);process.exitCode=1;});
