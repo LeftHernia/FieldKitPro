@@ -218,9 +218,10 @@ self.addEventListener("fetch", event => {
         return response;
       } catch (error) {
         const cache = await caches.open(CACHE);
-        return (await cache.match(event.request, { ignoreSearch: true })) ||
-          (await cache.match(new URL("index.html", self.registration.scope).href)) ||
-          new Response("FieldKit Pro is unavailable offline.", { status: 503 });
+        const requested = await cache.match(event.request, { ignoreSearch: true });
+        if (isVerified(requested)) return requested;
+        const index = await cache.match(new URL("index.html", self.registration.scope).href, { ignoreSearch: true });
+        return isVerified(index) ? index : new Response("FieldKit Pro is unavailable offline.", { status: 503 });
       }
     })());
     return;
@@ -238,7 +239,8 @@ self.addEventListener("fetch", event => {
       } catch (error) {
         // Keep the last verified interpreter available when offline.
       }
-      return (await cache.match(event.request, { ignoreSearch: true })) ||
+      const cachedInterpreter = await cache.match(event.request, { ignoreSearch: true });
+      return isVerified(cachedInterpreter) ? cachedInterpreter :
         new Response("Universal nameplate interpreter unavailable.", {
           status: 503, headers: { "Content-Type": "text/plain" }
         });
@@ -249,7 +251,7 @@ self.addEventListener("fetch", event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(event.request, { ignoreSearch: true });
-    if (hit) return hit;
+    if (isVerified(hit)) return hit;
     try {
       // OCR assets are cached only by the explicit preparation task above.
       // Other same-origin static assets may be cached opportunistically.
