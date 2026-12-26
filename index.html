@@ -451,10 +451,14 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
  function _idCandidate(value,model){
   var v=String(value||"").replace(/^[\s:：#=.-]+|[\s:：#=.-]+$/g,"").replace(/\s+/g," ").trim();
   if(!v)return "";
-  var words=v.split(" ");
-  if(_idHeader.test(words[0].replace(/[^A-Z]/gi,"")))return "";
-  if(model&&words.length>1&&/\d/.test(words[1]))v=words.slice(0,2).join(" ");
-  else v=words[0];
+  var words=v.split(" "),chosen=-1;
+  for(var wi=0;wi<words.length;wi++){
+   var token=words[wi].replace(/[^A-Z0-9]/gi,"");
+   if(/[0-9]/.test(token)&&!_idHeader.test(token)){chosen=wi;break;}
+  }
+  if(chosen<0)return "";
+  if(model&&chosen>0&&!/[0-9]/.test(words[chosen-1])&&!_idHeader.test(words[chosen-1].replace(/[^A-Z]/gi,""))&&words[chosen-1].length<=6)v=words[chosen-1]+" "+words[chosen];
+  else v=words[chosen];
   if(_idHeader.test(v.replace(/[^A-Z]/gi,""))||!/[0-9]/.test(v))return "";
   return v.length<=32?v:"";
  }
@@ -462,7 +466,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
   o.model="";
   var _modelLines=t.split("\n");
   for(var _mi=0;_mi<_modelLines.length&&!o.model;_mi++){
-   var _ml=_modelLines[_mi].match(/^\s*(?:MODEL|MODELE|MODELO|MOD|M\/N|MDL|TYPE)(?:\s*(?:NUMBER|NUM|NO))?\s*[:#=.-]?\s*(.*?)\s*$/i);
+   var _ml=_modelLines[_mi].match(/^\s*(?:MODELNUMBER|MODEL|MODELE|MODELO|MOD|M\/N|MDL|TYPE)(?:\s*(?:NUMBER|NUM|NO))?\s*[:#=.-]?\s*(.*?)\s*$/i);
    if(!_ml)continue;
    var _mc=_idCandidate(_ml[1],true);
    if(!_mc){for(var _mj=_mi+1;_mj<_modelLines.length;_mj++){if(!_modelLines[_mj].trim())continue;_mc=_idCandidate(_modelLines[_mj],true);break;}}
