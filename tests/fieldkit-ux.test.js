@@ -77,9 +77,9 @@ assert(html.includes("Bluetooth printer integration is not implemented")&&html.i
 const inlineScripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).filter(match=>!/<script\b[^>]*\bsrc=/.test(match[0]));
 assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
-const assetTabs=html.match(/var TABS=([\\s\\S]*?);/);
+const assetTabs=html.match(/var TABS=([\s\S]*?);/);
 assert(assetTabs&&assetTabs[1].includes('["units","Asset"]'),"Asset is a dedicated top-level tab");
-assert.match(html,/else if\\(tab==="units"\\)m\\.innerHTML=vUnits\\(\\)/,"Asset tab renders the equipment register");
+assert.match(html,/else if\(tab==="units"\)m\.innerHTML=vUnits\(\)/,"Asset tab renders the equipment register");
 const dashboard=html.slice(html.indexOf("function vHome()"),html.indexOf("function aiPlate()"));
 assert(dashboard&&!dashboard.includes("vUnits()"),"Dashboard stays concise and does not embed the equipment register");
 const more=html.slice(html.indexOf("function vMore()"),html.indexOf("function vTools()"));
