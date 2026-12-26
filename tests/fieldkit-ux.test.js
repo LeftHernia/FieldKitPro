@@ -37,7 +37,7 @@ assert.equal(UX.currentSummary(asset),"80 A / MCA 120 A / MOP/MOCP 150 A / RLA 9
 const details=UX.renderElectricalDetails(asset,x=>String(x));
 ["Total current","MCA","MOP/MOCP","RLA","FLA","LRA","Motor current","Heater current"].forEach(label=>assert.ok(details.includes(label),label+" remains distinct in details"));
 assert.equal(UX.detailRows,undefined,"structured detail helper is not exposed as a mutation API");
-assert(html.includes("function vHome(){")&&html.includes("return r+vUnits()"),"Equipment Register is rendered on Dashboard");
+assert(html.includes("function vUnits(){")&&html.includes("<h2>Asset register</h2>"),"Asset tab contains the equipment register");
 assert(html.includes("function vDevices(){return '<h2>Devices &amp; Calculator</h2>'+vDev()+vCalculator()}"),"Devices & Calculator contains hardware and calculators without the register");
 assert(!html.includes("Works offline after OCR files are prepared. HEIC/HEIF photos need the optional decoder"),"obsolete HEIC disclaimer is removed");
 const detailStart=html.indexOf("<summary>Detailed Nameplate Ratings</summary>");const detailEnd=html.indexOf("</details>",detailStart);const detailUI=html.slice(detailStart,detailEnd);
