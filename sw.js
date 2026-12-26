@@ -1,36 +1,34 @@
-/* FieldKit Pro v57 Asset/service-report workflow and guarded OCR state. Preserve verified OCR assets during cache upgrade. */
+/* FieldKit Pro v58: preserve verified offline OCR assets across worker upgrades and rescans. */
 "use strict";
-const CACHE = "fieldkit-pro-v57-asset-service-ocr-reset";
-const PREVIOUS_CACHE = "fieldkit-pro-v56-asset-mobile-safe-icons";
+importScripts("./cache-version.js");
+const CACHE = FIELDKIT_CACHE_VERSION;
 const CACHE_PREFIX = "fieldkit-pro-";
-const CORE_SHELL = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-192.svg", "icon-maskable-512.svg", "ocr/image-prep.js", "ocr/spatial-lines.js", "ocr/photo-evidence.js", "ocr/heic-image.js", "third-party-notices.html", "terms.html", "privacy.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js", "job-schema.js", "job-records.js", "job-workspace.js", "fieldkit-ux.js"];
-const OCR_ASSETS = [
-  "ocr/paddle.js",
-  "ocr/universal-nameplate.js",
-  "ocr/det.onnx",
-  "ocr/rec.onnx",
-  "ocr/dict.txt",
-  "ocr/zx.js",
-  "ocr/ort-wasm-simd-threaded.mjs",
-  "ocr/ort-wasm-simd-threaded.wasm"
-];
+const CORE_SHELL = ["./", "cache-version.js", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-192.svg", "icon-maskable-512.svg", "ocr/image-prep.js", "ocr/spatial-lines.js", "ocr/photo-evidence.js", "ocr/heic-image.js", "ocr/universal-nameplate.js", "third-party-notices.html", "terms.html", "privacy.html", "licenses/libheif-js-LGPL-3.0.txt", "licenses/onnxruntime-MIT.txt", "hvac-audit.js", "equipment-audit.js", "ai-review.js", "db-recovery.js", "report-queue.js", "job-schema.js", "job-records.js", "job-workspace.js", "fieldkit-ux.js"];
+const OCR_ASSETS = FIELDKIT_OCR_ASSETS.slice();
 const ALL_ASSETS = CORE_SHELL.concat(OCR_ASSETS);
 const STATUS_URL = new URL("./__offline-assets-status.json", self.registration.scope).href;
 
+function isVerified(response) {
+  return !!(response && response.ok && response.status === 200 && response.type !== "opaque");
+}
+
 async function putVerified(cache, url, response) {
-  if (!response || !response.ok || response.status !== 200 || response.type === "opaque") {
+  if (!isVerified(response)) {
     throw new Error("Uncacheable response (HTTP " + (response ? response.status : "no response") + ")");
   }
+  const existing = await cache.match(url, { ignoreSearch: true });
+  if (isVerified(existing)) return Number(existing.headers.get("content-length")) || 0;
+  // A cache entry is replaced only after a verified HTTP 200 response exists.
   await cache.put(url, response.clone());
-  const stored = await cache.match(url);
-  if (!stored) throw new Error("Cache write completed without a retrievable entry");
+  const stored = await cache.match(url, { ignoreSearch: true });
+  if (!isVerified(stored)) throw new Error("Verified cache write is not retrievable");
   return Number(response.headers.get("content-length")) || 0;
 }
 
 async function writeStatus(cache, cached, failed) {
   const payload = {
     version: CACHE,
-    appBuild: "v57-asset-service-ocr-reset",
+    appBuild: FIELDKIT_BUILD_ID,
     checked: ALL_ASSETS.length,
     cachedCount: cached.length,
     cached: cached.slice(),
@@ -50,7 +48,7 @@ async function fetchAndCacheCore(cache, path) {
     await putVerified(cache, url, response);
   } catch (error) {
     if (path !== "licenses/onnxruntime-MIT.txt") throw error;
-    const cached = await cache.match(url);
+    const cached = await cache.match(url, { ignoreSearch: true });
     if (!cached || !cached.ok || cached.status !== 200 || cached.type === "opaque") throw error;
   }
   return url;
@@ -59,16 +57,20 @@ async function fetchAndCacheCore(cache, path) {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    // Copy prepared OCR assets without modifying the active worker's cache.
-    const keys = await caches.keys();
-    const previous = keys.includes(PREVIOUS_CACHE) ? await caches.open(PREVIOUS_CACHE) : keys.includes("fieldkit-pro-v48-local-only") ? await caches.open("fieldkit-pro-v48-local-only") : keys.includes("fieldkit-pro-v47-notice-shell") ? await caches.open("fieldkit-pro-v47-notice-shell") : keys.includes("fieldkit-pro-v41-offline-ocr") ? await caches.open("fieldkit-pro-v41-offline-ocr") : null;
-    if (previous) {
-      for (const path of OCR_ASSETS.concat(["licenses/onnxruntime-MIT.txt"])) {
-        const url = new URL(path, self.registration.scope).href;
-        const response = await previous.match(url);
-        if (response && response.ok && response.status === 200 && response.type !== "opaque") {
-          await putVerified(cache, url, response);
-        }
+    // Search every prior FieldKit cache: earlier releases used inconsistent v55/v56 names.
+    // Preserve already-verified current entries and copy only HTTP 200, non-opaque old entries.
+    const priorNames = (await caches.keys()).filter(key =>
+      key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE
+    );
+    for (const path of OCR_ASSETS.concat(["licenses/onnxruntime-MIT.txt"])) {
+      const url = new URL(path, self.registration.scope).href;
+      if (isVerified(await cache.match(url, { ignoreSearch: true }))) continue;
+      for (const name of priorNames) {
+        const prior = await caches.open(name);
+        const response = await prior.match(url, { ignoreSearch: true });
+        if (!isVerified(response)) continue;
+        await putVerified(cache, url, response);
+        break;
       }
     }
     const cached = [];
@@ -87,13 +89,23 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const current = await caches.open(CACHE);
     const shell = await Promise.all(CORE_SHELL.map(path =>
-      current.match(new URL(path, self.registration.scope).href)
+      current.match(new URL(path, self.registration.scope).href, { ignoreSearch: true })
     ));
-    if (shell.some(entry => !entry)) throw new Error("Core shell cache is incomplete; refusing activation cleanup");
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE)
-      .map(key => caches.delete(key)));
+    if (shell.some(entry => !isVerified(entry))) {
+      throw new Error("Core shell cache is incomplete; refusing activation cleanup");
+    }
+    const ocrEntries = await Promise.all(OCR_ASSETS.map(path =>
+      current.match(new URL(path, self.registration.scope).href, { ignoreSearch: true })
+    ));
+    // Do not delete a previous cache while any prepared OCR asset has not been
+    // verified in the new cache. This protects v55/v56 installations with partial
+    // model caches from losing their only offline copy during activation.
+    if (ocrEntries.every(isVerified)) {
+      const keys = await caches.keys();
+      await Promise.all(keys
+        .filter(key => key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE)
+        .map(key => caches.delete(key)));
+    }
     await self.clients.claim();
   })());
 });
@@ -106,7 +118,7 @@ async function prepareOcrAssets(port) {
   for (const path of OCR_ASSETS) {
     const url = new URL(path, self.registration.scope).href;
     try {
-      let hit = await cache.match(url);
+      let hit = await cache.match(url, { ignoreSearch: true });
       if (!hit) {
         let lastError = null;
         for (let attempt = 1; attempt <= 3; attempt++) {
@@ -129,7 +141,7 @@ async function prepareOcrAssets(port) {
           }
         }
         if (lastError) throw lastError;
-        hit = await cache.match(url);
+        hit = await cache.match(url, { ignoreSearch: true });
       }
       if (!hit) throw new Error("Asset is not retrievable after download");
       cached.push(path);
