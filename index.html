@@ -434,7 +434,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
  var _vGuard=_rawGuard.match(/\b(\d{2,3}(?:\s*[-/]\s*\d{2,3}){0,3})\s*(?:V(?:AC)?(?=\s|[13]N|[~∼]|$)|VOLTS?\b)/i);
  if(!_vGuard)_vGuard=_rawGuard.match(/\bVOLTAGE\b\s*[:=]?\s*(\d{2,3}(?:\s*[-/]\s*\d{2,3}){0,3})\b(?!\s*(?:HZ|W|KW|A|AMP|AMPS|KG)\b)/i);
  o.volts=_vGuard?_vGuard[1].replace(/\s/g,""):"";
- var _hzGuard=_rawGuard.match(/\b(50\s*\/\s*60|50|60)\s*HZ\b/i)||_rawGuard.match(/\b(?:FREQ|FREQUENCY|FREC)\b[^\d]{0,20}(50\s*\/\s*60|50|60)\b/i);
+ var _hzGuard=_rawGuard.match(/\b(50\s*\/\s*60|50|60)\s*HZ\b/i)||_rawGuard.match(/\bHZ\b\s*[:=]\s*(50\s*\/\s*60|50|60)\b/i)||_rawGuard.match(/\b(?:FREQ|FREQUENCY|FREC)\b[^\d]{0,20}(50\s*\/\s*60|50|60)\b/i);
  o.hz=_hzGuard?_hzGuard[1].replace(/\s/g,""):"";
  var _aGuard=_rawGuard.match(/\b(?:YOTAL|TOTAL)\s+CURRENT\b[^\d]{0,24}(\d{1,3}(?:[.,]\d+)?)\s*(?:AMPS?|A)\b/i)||_rawGuard.match(/\bMOTOR\s+(?:CURRENT|AMPS?|AMP|AMPERAGE)\b[^\d]{0,24}(\d{1,3}(?:[.,]\d+)?)(?:\s*(?:AMPS?|A)\b)?/i)||_rawGuard.match(/\bA\.?\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)\b/i)||_rawGuard.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(?:AMPS?|A)\b/i);
  o.amps=_aGuard?(_aGuard[1].replace(",",".")+" A"):"";
