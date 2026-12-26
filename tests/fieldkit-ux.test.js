@@ -71,6 +71,9 @@ assert(html.includes('<nav id="nv" aria-label="Primary navigation">')&&html.incl
 assert.match(html,/aria-label="'\+t\[1\]\+'"/,"navigation buttons receive accessible names from their visible labels");
 assert(html.includes("no vendor-specific protocols have been validated")&&html.includes("Bluetooth printing is not implemented or validated"),"Bluetooth support limitations are explicit");
 assert(!html.includes("BTW=ch;")&&!html.includes("Scanning Bluetooth printer devices"),"generic GATT writes are not represented as printer support");
+assert(!html.includes("BT print</button>")&&!html.includes("function btPrint(")&&!html.includes("function btTest("),"no Bluetooth printer controls remain exposed");
+assert.match(html,/function printUnit\\(i\\)\\{showUnitPrintOptions\\(i\\)\\}/,"unit print uses the system print/share fallback");
+assert(html.includes("Bluetooth printer integration is not implemented")&&html.includes("system share/print sheet")&&!html.includes("Bluefy"),"printer compatibility warning does not promise direct Bluetooth support");
 const inlineScripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).filter(match=>!/<script\b[^>]*\bsrc=/.test(match[0]));
 assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
