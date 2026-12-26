@@ -57,7 +57,7 @@ vm.runInNewContext(source,context,{filename:"sw.js"});
  const done=messages.find(x=>x.type==="complete");
  assert.ok(done,"offline preparation completes");
  assert.equal(done.failed.length,0,"reused OCR cache plus native image and photo-evidence helpers prepare cleanly");
- assert.equal(done.cached.length,31,"twenty-three core shell and eight OCR assets are accounted for");
+ assert.equal(done.cached.length,33,"twenty-five core shell and eight OCR assets are accounted for");
  assert.ok(store.has(scope+"licenses/onnxruntime-MIT.txt"),"ONNX Runtime MIT notice remains available in the offline cache");
  for(const path of oldAssets)assert.equal(calls.filter(x=>x===scope+path).length,0,path+" must not be downloaded again");
  assert.ok(!calls.some(x=>(x.includes("jsdelivr")||x.endsWith("/ocr/libheif.js"))),"no external decoder is fetched");
