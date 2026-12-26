@@ -64,7 +64,7 @@ async function testAtomicScanReset(){
  assert.equal(fields.site.value,"Manual site","manual site survives rescan");
  assert.equal(fields.technicianNotes.value,"Keep technician note","Technician Note survives rescan");
  for(const k of keys.filter(k=>k!=="site"&&k!=="technicianNotes"))assert.equal(fields[k].value,"",k+" stale OCR value is cleared");
- assert.equal(sandbox.rawOcr,"");assert.equal(sandbox.LASTRAW,"");assert.equal(sandbox.OCR_STATUS,"");
+ assert.equal(sandbox.rawOcr,"");assert.equal(sandbox.LASTRAW,"");assert.match(sandbox.OCR_STATUS,/Image could not be prepared/);
  assert.equal(sandbox.FULL,"");assert.equal(sandbox.IMG,"");assert.equal(sandbox.PEND,false);assert.equal(sandbox.HI,null);
  assert.match(sc.innerHTML,/Image could not be prepared/,"failed new image does not restore old OCR state");
 }
