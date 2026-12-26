@@ -596,6 +596,11 @@ async function addUnit(){
  if(btn){btn.disabled=true;btn.textContent=EDIT_ID?"Updating record…":"Saving record…"}
  var isEdit=!!EDIT_ID,oldIdx=isEdit?DB.units.findIndex(function(x){return x.id==EDIT_ID}):-1,oldRec=oldIdx>-1?DB.units[oldIdx]:null;
  var id=isEdit&&oldRec?oldRec.id:uid(),previewKey=id,originalKey="original_"+id,oldPreview=null,oldOriginal=null,previewWritten=false,originalWritten=false;
+ var previousDbRaw=localStorage.getItem(KEY),previousReportsRaw=localStorage.getItem("fk_reports"),reportsBefore=_getReports();
+ if(window.FK_REPORT_QUEUE_CORRUPT||localStorage.getItem("fk_reports_corrupt")==="1"){
+  alert("Saved Service Reports storage needs recovery. No equipment changes were saved; preserve the local report data and restore a verified backup first.");
+  return;
+ }
  try{
   if(fullSnapshot){oldPreview=await iget(previewKey);await iput(previewKey,fullSnapshot);previewWritten=true;}
   if(originalFileSnapshot){oldOriginal=await iget(originalKey);await iput(originalKey,originalFileSnapshot);originalWritten=true;}
@@ -607,6 +612,26 @@ async function addUnit(){
    if(originalWritten){if(oldOriginal==null)await idel(originalKey);else await iput(originalKey,oldOriginal);}
    return;
   }
+  var registrationReport=collectUnitReport(rec);
+  registrationReport.reportType="equipment_registration";
+  registrationReport.equipmentId=id;
+  registrationReport.savedFrom="asset";
+  registrationReport.serviceDetails={registration:true};
+  var reportsAfter=reportsBefore.concat([registrationReport]),reportsPayload=JSON.stringify(reportsAfter);
+  if(!_saveReports(reportsAfter)||localStorage.getItem("fk_reports")!==reportsPayload){
+   if(isEdit&&oldIdx>-1)DB.units[oldIdx]=oldRec;else DB.units.pop();
+   try{
+    if(previousDbRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousDbRaw);
+    if(localStorage.getItem(KEY)!==previousDbRaw)throw new Error("Asset rollback could not be verified");
+    if(previousReportsRaw===null)localStorage.removeItem("fk_reports");else localStorage.setItem("fk_reports",previousReportsRaw);
+    if(localStorage.getItem("fk_reports")!==previousReportsRaw)throw new Error("Report rollback could not be verified");
+    if(previewWritten){if(oldPreview==null)await idel(previewKey);else await iput(previewKey,oldPreview);}
+    if(originalWritten){if(oldOriginal==null)await idel(originalKey);else await iput(originalKey,oldOriginal);}
+   }catch(rollbackError){alert("Critical: linked save rollback could not be fully verified. Do not clear app storage; export a full backup and preserve this device.");}
+   alert("Equipment was not confirmed saved because the linked Service Report could not be written. Verify both local records before retrying.");
+   return;
+  }
+  alert("Saved to Assets and Service Reports.");
   var changedDuringSave=FULL!==fullSnapshot||IMG!==imgSnapshot||ORIGINAL_FILE!==originalFileSnapshot||!!($("f_pmIntervalVerified")&&$("f_pmIntervalVerified").checked)!==pmIntervalVerified||formKeys.some(function(k){return (k==="type"?String($("f_type").value||""):g(k))!==formSnapshot[k]});
   EDIT_ID="";LAST_SAVED_ASSET_ID=id;var startReportBtn=$("startUnitReportBtn");if(startReportBtn)startReportBtn.style.display="inline-block";
   if(changedDuringSave){
