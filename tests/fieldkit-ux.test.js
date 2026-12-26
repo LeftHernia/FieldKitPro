@@ -68,7 +68,7 @@ assert(html.includes("function showTroubleshootingSuggestion()")&&html.includes(
 ["guide-hvac","guide-refrigeration","guide-kitchen","guide-laundry"].forEach(id=>assert(html.includes('id="'+id+'"'),id+" guide section exists"));
 assert(html.includes("Troubleshooting Guide")&&html.includes("Electrical symbols"),"More keeps the guide and symbols as separate reference entries");
 assert(html.includes('<nav id="nv" aria-label="Primary navigation">')&&html.includes('min-height:44px'),"mobile navigation has a labeled landmark and 44px controls");
-assert.match(html,/aria-label="'\+t\[1\]\+'"/,"navigation buttons receive accessible names from their visible labels");
+assert.match(html,/aria-label="'\+\(t\[2\]\|\|t\[1\]\)\+'"/,"navigation buttons receive accessible names, including expanded device-tab wording");
 assert(html.includes("no vendor-specific protocols have been validated")&&html.includes("Bluetooth printing is not implemented or validated"),"Bluetooth support limitations are explicit");
 assert(!html.includes("BTW=ch;")&&!html.includes("Scanning Bluetooth printer devices"),"generic GATT writes are not represented as printer support");
 assert(!html.includes("BT print</button>")&&!html.includes("function btPrint(")&&!html.includes("function btTest("),"no Bluetooth printer controls remain exposed");
@@ -78,6 +78,11 @@ const inlineScripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script
 assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
 const assetTabs=html.match(/var TABS=([\s\S]*?);/);
+assert(assetTabs,"primary navigation tab configuration exists");
+const orderedTabs=Array.from(assetTabs[1].matchAll(/["(home|units|work|inspect|pm|devices|more)","([^"]+)"(?:,"([^"]+)")?]/g)).map(m=>({id:m[1],label:m[2],aria:m[3]||m[2]}));
+assert.deepEqual(orderedTabs.map(t=>t.id),["home","units","work","inspect","pm","devices","more"],"primary navigation follows Dashboard → Asset → Work → Inspect → PM → Devices & Calc → More");
+assert.equal(orderedTabs[5].label,"Devices &amp; Calc","device tab uses the shortened visible label");
+assert.equal(orderedTabs[5].aria,"Devices and Calculator","shortened device tab retains its full accessible name");
 assert(assetTabs&&assetTabs[1].includes('["units","Asset"]'),"Asset is a dedicated top-level tab");
 assert.match(html,/else if\(tab==="units"\)m\.innerHTML=vUnits\(\)/,"Asset tab renders the equipment register");
 const dashboard=html.slice(html.indexOf("function vHome()"),html.indexOf("function aiPlate()"));
