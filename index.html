@@ -509,16 +509,8 @@ function checkOfflineOCR(){
  function show(message){if(out)out.textContent=message;if(versionOut)versionOut.textContent=message;}
  show("Checking local OCR cache…");
  if(!("caches" in window)){show("Cache Storage is unavailable.");return;}
- var paths=window.FIELDKIT_OCR_ASSETS||[];
- if(!paths.length){show("OCR asset manifest is unavailable.");return;}
- caches.open(window.FIELDKIT_CACHE_VERSION).then(function(cache){
-  return Promise.all(paths.map(function(p){
-   var url=new URL(p,document.baseURI).href;
-   return cache.match(url,{ignoreSearch:true}).then(function(hit){return hit&&hit.ok&&hit.status===200&&hit.type!=="opaque"?null:p;});
-  }));
- }).then(function(missing){
-  missing=missing.filter(Boolean);
-  var prepared=paths.length-missing.length;
+ getOfflineOCRMissing().then(function(missing){
+  var paths=window.FIELDKIT_OCR_ASSETS||[],prepared=paths.length-missing.length;
   if(missing.length){show("Prepared "+prepared+"/"+paths.length+" files. Missing: "+missing.join(", ")+". Prepare files while connected.");return;}
   show("Prepared "+prepared+"/"+paths.length+" files. Checking OCR engine…");
   return getPadRetry().then(function(){show("Prepared "+prepared+"/"+paths.length+" files. Local OCR engine initialized; JPEG/PNG photos can be scanned offline.");});
@@ -743,7 +735,39 @@ function loadOCR(){return Promise.reject(new Error("Tesseract removed to stay un
 function prep(img){var L=Math.max(img.width,img.height),k=(L<1800?1800:Math.min(L,2600))/L,c=document.createElement("canvas"),a=document.createElement("canvas"),ka=Math.min(1,1600/L);a.width=img.width*ka;a.height=img.height*ka;a.getContext("2d").drawImage(img,0,0,a.width,a.height);FULL=a.toDataURL("image/jpeg",.85);var hk=Math.min(1,3200/L);HI=document.createElement("canvas");HI.width=Math.round(img.width*hk);HI.height=Math.round(img.height*hk);HI.getContext("2d").drawImage(img,0,0,HI.width,HI.height);c.width=img.width*k;c.height=img.height*k;var x=c.getContext("2d");x.drawImage(img,0,0,c.width,c.height);var d=x.getImageData(0,0,c.width,c.height),p=d.data;for(var i=0;i<p.length;i+=4){var g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11);g=Math.max(0,Math.min(255,(g-128)*1.5+128));p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);var t=document.createElement("canvas"),q=360/Math.max(img.width,img.height);t.width=img.width*q;t.height=img.height*q;t.getContext("2d").drawImage(img,0,0,t.width,t.height);IMG=t.toDataURL("image/jpeg",.6);return c}
 var PEND=false,FULL="",ORIGINAL_FILE=null,ORIGINAL_MIME="",ORIGINAL_NAME="";
 function thumb(){return '<img src="'+IMG+'" style="width:120px;border-radius:8px" alt="Captured equipment nameplate OCR preview"><br>'}
-var PAD_LOAD_PROMISE=null;function loadPad(){if(window.PaddleOCR)return Promise.resolve();if(PAD_LOAD_PROMISE)return PAD_LOAD_PROMISE;PAD_LOAD_PROMISE=new Promise(function(ok,no){var e=document.createElement("script"),asset=new URL("ocr/paddle.js",document.baseURI).href;e.async=true;e.src=asset;e.onload=function(){if(window.PaddleOCR)ok();else no(new Error("PaddleOCR script loaded but window.PaddleOCR was not defined: "+asset))};e.onerror=function(ev){var kind=ev&&ev.type?ev.type:"script error";no(new Error("Could not load PaddleOCR script "+asset+" ("+kind+"). Check active service-worker cache and asset response."))};document.head.appendChild(e)}).catch(function(err){PAD_LOAD_PROMISE=null;throw err});return PAD_LOAD_PROMISE}
+function getOfflineOCRMissing(){
+ var paths=window.FIELDKIT_OCR_ASSETS||[];
+ if(!paths.length)return Promise.reject(new Error("Shared OCR asset manifest is unavailable."));
+ return caches.open(window.FIELDKIT_CACHE_VERSION).then(function(cache){
+  return Promise.all(paths.map(function(path){
+   var url=new URL(path,document.baseURI).href;
+   return cache.match(url,{ignoreSearch:true}).then(function(hit){
+    return hit&&hit.ok&&hit.status===200&&hit.type!=="opaque"?null:path;
+   });
+  }));
+ }).then(function(missing){return missing.filter(Boolean);});
+}
+var PAD_LOAD_PROMISE=null;
+function loadPad(){
+ if(window.PaddleOCR)return Promise.resolve();
+ if(PAD_LOAD_PROMISE)return PAD_LOAD_PROMISE;
+ var readiness=Promise.resolve();
+ if(!navigator.onLine){
+  readiness=("caches" in window)?getOfflineOCRMissing().then(function(missing){
+   if(missing.length)throw new Error("Offline OCR files missing: "+missing.join(", ")+". Prepare files while connected.");
+  }):Promise.reject(new Error("Cache Storage is unavailable for offline OCR."));
+ }
+ PAD_LOAD_PROMISE=readiness.then(function(){
+  return new Promise(function(ok,no){
+   var e=document.createElement("script"),asset=new URL("ocr/paddle.js",document.baseURI).href;
+   e.async=true;e.src=asset;
+   e.onload=function(){if(window.PaddleOCR)ok();else no(new Error("PaddleOCR script loaded but window.PaddleOCR was not defined: "+asset));};
+   e.onerror=function(ev){var kind=ev&&ev.type?ev.type:"script error";no(new Error("Could not load PaddleOCR script "+asset+" ("+kind+"). Check active Service Worker cache and OCR asset responses."));};
+   document.head.appendChild(e);
+  });
+ }).catch(function(err){PAD_LOAD_PROMISE=null;throw err;});
+ return PAD_LOAD_PROMISE;
+}
 var PAD=null;
 function padText(){return loadPad().then(function(){return PAD||PaddleOCR.create("ocr/").then(function(p){PAD=p;return p})}).then(function(p){return p.detect(FULL)}).then(function(r){var raw=r.texts||[],L=raw.map(function(x){var b=x.frame||x.box||[[0,0],[0,0],[0,0]],e=b[2]||b[0];return{t:x.text,y:(b[0][1]+e[1])/2,x:b[0][0],h:Math.abs(e[1]-b[0][1])||20}}).sort(function(a,b){return a.y-b.y}),rows=[];L.forEach(function(l){var row=rows[rows.length-1];if(row&&Math.abs(l.y-row.y)<l.h*.6)row.items.push(l);else rows.push({y:l.y,items:[l]})});var t=rows.map(function(row){return row.items.sort(function(a,b){return a.x-b.x}).map(function(i){return i.t}).join(" ")}).join("\n");if(!t.trim())throw new Error("no text");var items=raw.filter(function(x){var p=x.frame||x.box;return Array.isArray(p)&&p.length>=4}).map(function(x){return{t:String(x.text||""),p:x.frame||x.box}});return{text:t,items:items}})}
 var GLAB=[["model",/^(MODEL|MOD|M\/N|MDL|MODELO|TYPE)( (NO|NUMBER|NUM|NR))?[ .:#]*$/,function(v){return/^[A-Z0-9][A-Z0-9\-\/. ]{2,22}$/.test(v)&&/\d/.test(v)}],
