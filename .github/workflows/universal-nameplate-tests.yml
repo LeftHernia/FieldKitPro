@@ -90,6 +90,8 @@ jobs:
         run: node tests/ocr-form-preservation.test.js
       - name: Field UI checklist and electrical summary tests
         run: node tests/fieldkit-ux.test.js
+      - name: v55 calculator formula and edge-case tests
+        run: node tests/calculator-math.test.js
       - name: Local technician email gate behavior tests
         run: node tests/email-gate.test.js
       - name: Durable asset raw OCR reload and backup tests
