@@ -49,7 +49,8 @@ async function run({editing=false,reportWriteOk=true,corrupt=false}={}){
  assert.equal(createdReports.length,1,"equipment save creates one Saved Service Report");
  assert.equal(createdReports[0].equipmentId,"asset_created","registration report links the saved Asset id");
  assert.equal(createdReports[0].reportType,"equipment_registration","registration report has the exact reportType");
- assert.ok(created.alerts.includes("Saved to Assets and Service Reports."),"confirmation copy identifies both destinations");
+ assert.ok(created.alerts.includes("Saved to Assets and Service Reports"),"confirmation copy identifies both destinations");
+ assert.equal(createdReports[0].sourceSnapshot,true,"registration report records the saved Asset snapshot");
 
  const edited=await run({editing:true});
  assert.equal(edited.DB.units.length,1,"editing updates rather than duplicates the Asset");
