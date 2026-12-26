@@ -89,4 +89,14 @@ assert(!appCard.includes(">Settings<"),"Settings is not inside the App card");
 assert.match(html,/<meta name="viewport" content="width=device-width, initial-scale=1(?:, viewport-fit=cover)?">/,"responsive viewport meta is valid");
 assert(html.includes("@media(max-width:640px)")&&html.includes(".fg2,.fg3,.fg4{grid-template-columns:minmax(0,1fr)}"),"phone layout collapses multi-column forms at 640px");
 assert(html.includes("min-height:44px")&&html.includes("overflow-x:auto"),"mobile navigation remains horizontally scrollable with 44px controls");
-console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
+const assetView=html.slice(html.indexOf("function vUnits()"),html.indexOf("function currentDisplay("));
+assert(assetView.includes("<h2>Asset register</h2>"),"Asset tab is titled Asset register");
+const dashboardView=html.slice(html.indexOf("function vHome()"),html.indexOf("function aiPlate()"));
+assert(dashboardView&&!dashboardView.includes("Equipment register")&&!dashboardView.includes("vUnits()")&&dashboardView.includes("Open Asset"),"Dashboard has counts and a concise Asset shortcut, not the register form");
+assert(html.includes("@media(max-width:640px),(max-device-width:640px)")&&html.includes("grid-template-columns:minmax(0,1fr)!important")&&html.includes("font-size:16px"),"physical phone widths override desktop grids and prevent browser input zoom");
+const manifest=JSON.parse(fs.readFileSync(require.resolve("../manifest.json"),"utf8"));
+assert(manifest.icons.some(x=>x.src==="icon-192.png"&&x.purpose==="any")&&manifest.icons.some(x=>x.src==="icon-512.png"&&x.purpose==="any"),"original PNG icons remain available for standard purposes");
+assert(manifest.icons.some(x=>x.src==="icon-maskable-192.svg"&&x.purpose==="maskable"&&x.type==="image/svg+xml")&&manifest.icons.some(x=>x.src==="icon-maskable-512.svg"&&x.purpose==="maskable"&&x.type==="image/svg+xml"),"dedicated first-party SVG icons are used only for maskable purposes");
+function assertMaskSafe(path,size){const svg=fs.readFileSync(require.resolve("../"+path),"utf8");assert(svg.includes("Original first-party FieldKit Pro launcher artwork"),path+" records first-party artwork provenance");const m=svg.match(/<rect x="([0-9.]+)" y="([0-9.]+)" width="([0-9.]+)" height="([0-9.]+)" rx="([0-9.]+)" fill="none" stroke="#ffc21a" stroke-width="([0-9.]+)"/);assert(m,path+" has a centered yellow border");const x=+m[1],y=+m[2],rx=+m[5],stroke=+m[6],center=size/2;const radius=Math.hypot(x+rx-center,y-stroke/2-center);assert(radius<=size*.4,path+" rounded border corners remain inside the 80% circular mask safe zone");}
+assertMaskSafe("icon-maskable-192.svg",192);assertMaskSafe("icon-maskable-512.svg",512);
+console.log("Field UI checklist tests passed: four domains, tailored PM lists, Asset tab and mobile-safe icons, devices, calculators, local profile, legal gate and electrical distinctions.");
