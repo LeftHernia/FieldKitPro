@@ -38,6 +38,7 @@ input.warn{border-color:var(--ac)!important;box-shadow:0 0 0 1px var(--ac)}
 <header><div class="hb"><div><b>FIELDKIT</b> PRO</div><span id="st" class="pill"></span></div><nav id="nv" aria-label="Primary navigation"></nav></header>
 <div id="instBar" style="display:none;background:#13294b;border-bottom:1px solid #26406b;padding:8px 14px;align-items:center;justify-content:space-between;gap:8px;font-size:13px"><span><b>Install FieldKit Pro</b> on your phone for quick offline access</span><div style="display:flex;gap:6px;flex-shrink:0"><button class="b" style="padding:6px 12px;margin:0;font-size:13px" onclick="installApp()">Install</button><button class="g" style="padding:6px 9px;margin:0;font-size:13px" onclick="dismissInst()" aria-label="Dismiss">✕</button></div></div>
 <main id="v"></main>
+<script src="cache-version.js"></script>
 <script src="ocr/image-prep.js"></script>
 <script src="ocr/spatial-lines.js"></script>
 <script src="ocr/photo-evidence.js"></script>
@@ -445,23 +446,68 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
  o.kwm=_kwMotor?_kwMotor[1].replace(",","."):"";o.kwh=_kwHeat?_kwHeat[1].replace(",","."):"";
  if(_kwMax)o.kwx=(_kwMax[1]||_kwMax[2]).replace(",",".");else if(_kwLabeled)o.kwx=(_kwLabeled[1]||_kwLabeled[2]).replace(",",".");else{var _wLabel=_rawGuard.match(/\bW\s*[:=]?\s*(\d{2,5})\b/i),_wUnit=_rawGuard.match(/\b(\d{2,5})\s*W\b/i),_wMatch=_wLabel||_wUnit,_wValue=_wMatch&&(_wMatch[1]||_wMatch[2]),_wPrefix=_wMatch?_rawGuard.slice(Math.max(0,_wMatch.index-12),_wMatch.index):"";o.kwx=_wValue&&!/(?:\bA\.?|\bAMP(?:S|ERES)?)\s*$/i.test(_wPrefix)?(Number(_wValue)/1000).toFixed(2):"";}
  var _clGuard=_rawGuard.match(/\bCLIMAT(?:E|IC)\s+CLASS\b[^\n]{0,32}?\b([SNT]{1,2}|[0-5])\b/i);if(_clGuard)o.clim=_clGuard[1].toUpperCase();
+ // Model/serial values must contain a digit; reject OCR'd field headers as values.
+ var _idHeader=/^(MODEL|MODELE|MODELO|MODELNUMBER|NUMBER|NO|NUM|SERIAL|SERIALNUMBER|PREFIX|PREFI|SUFFIX|SERIE|EL|STERILIZER|NAME|PRODUCTNAME|MOD|MATR)$/i;
+ function _idCandidate(value,model){
+  var v=String(value||"").replace(/^[\s:：#=.-]+|[\s:：#=.-]+$/g,"").replace(/\s+/g," ").trim();
+  if(!v)return "";
+  var words=v.split(" ");
+  if(_idHeader.test(words[0].replace(/[^A-Z]/gi,"")))return "";
+  if(model&&words.length>1&&/\d/.test(words[1]))v=words.slice(0,2).join(" ");
+  else v=words[0];
+  if(_idHeader.test(v.replace(/[^A-Z]/gi,""))||!/[0-9]/.test(v))return "";
+  return v.length<=32?v:"";
+ }
+ if(!_idCandidate(o.model,true)){
+  o.model="";
+  var _modelLines=t.split("\n");
+  for(var _mi=0;_mi<_modelLines.length&&!o.model;_mi++){
+   var _ml=_modelLines[_mi].match(/^\s*(?:MODEL|MODELE|MODELO|MOD|M\/N|MDL|TYPE)(?:\s*(?:NUMBER|NUM|NO))?\s*[:#=.-]?\s*(.*?)\s*$/i);
+   if(!_ml)continue;
+   var _mc=_idCandidate(_ml[1],true);
+   if(!_mc){for(var _mj=_mi+1;_mj<_modelLines.length;_mj++){if(!_modelLines[_mj].trim())continue;_mc=_idCandidate(_modelLines[_mj],true);break;}}
+   if(_mc)o.model=_mc;
+  }
+ }
+ if(!_idCandidate(o.serial,false)){
+  o.serial="";
+  var _serialLines=t.split("\n");
+  for(var _si=0;_si<_serialLines.length&&!o.serial;_si++){
+   var _sl=_serialLines[_si].match(/\b(?:CABINET\s+SERIAL|MACHINE\s+NO|SERIAL(?:\s*(?:NUMBER|NO|NUM))?|S\s*\/?\s*N|S\.N\.?|SN|SER\.?|MATR(?:ICOLA)?)\b\s*[:#=.-]?\s*(.*)$/i);
+   if(!_sl)continue;
+   var _sc=_idCandidate(_sl[1],false);
+   if(!_sc){for(var _sj=_si+1;_sj<_serialLines.length;_sj++){if(!_serialLines[_sj].trim())continue;_sc=_idCandidate(_serialLines[_sj],false);break;}}
+   if(_sc)o.serial=_sc;
+  }
+ }
+ if(!_idCandidate(o.model,true))o.model="";
+ if(!_idCandidate(o.serial,false))o.serial="";
+ // Brand selection remains dictionary-only; do not infer an unknown manufacturer.
+ if(!o.brand){for(var _bi=0;_bi<BR.length;_bi++){var _brand=BR[_bi].toUpperCase();if(U.indexOf(_brand)>=0){o.brand=o.mfr=BR[_bi];break;}}}
  o.chk=chk;return o}
 
 
 var IMG="",OCR_STATUS="",rawOcr="";
 function checkOfflineOCR(){
- var out=$("ocrReady");if(!out)return;
- out.textContent="Checking local OCR assets…";
- if(!("caches" in window)){out.textContent="Cache Storage is unavailable.";return}
- var paths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
- caches.open("fieldkit-pro-v57-asset-service-ocr-reset").then(function(cache){
-  return Promise.all(paths.map(function(p){return cache.match(new URL(p,document.baseURI).href).then(function(hit){return hit?null:p})}));
+ var out=$("ocrReady"),versionOut=$("versionOcrStatus");
+ if(!out&&!versionOut)return;
+ function show(message){if(out)out.textContent=message;if(versionOut)versionOut.textContent=message;}
+ show("Checking local OCR cache…");
+ if(!("caches" in window)){show("Cache Storage is unavailable.");return;}
+ var paths=window.FIELDKIT_OCR_ASSETS||[];
+ if(!paths.length){show("OCR asset manifest is unavailable.");return;}
+ caches.open(window.FIELDKIT_CACHE_VERSION).then(function(cache){
+  return Promise.all(paths.map(function(p){
+   var url=new URL(p,document.baseURI).href;
+   return cache.match(url,{ignoreSearch:true}).then(function(hit){return hit&&hit.ok&&hit.status===200&&hit.type!=="opaque"?null:p;});
+  }));
  }).then(function(missing){
   missing=missing.filter(Boolean);
-  if(missing.length){out.textContent="Offline OCR files missing: "+missing.join(", ")+". Prepare files while connected.";return}
-  out.textContent="Checking OCR engine…";
-  return getPadRetry().then(function(){out.textContent="Local OCR engine initialized. JPEG/PNG photos can be scanned offline."});
- }).catch(function(e){out.textContent="Offline OCR check failed: "+(e.message||String(e))});
+  var prepared=paths.length-missing.length;
+  if(missing.length){show("Prepared "+prepared+"/"+paths.length+" files. Missing: "+missing.join(", ")+". Prepare files while connected.");return;}
+  show("Prepared "+prepared+"/"+paths.length+" files. Checking OCR engine…");
+  return getPadRetry().then(function(){show("Prepared "+prepared+"/"+paths.length+" files. Local OCR engine initialized; JPEG/PNG photos can be scanned offline.");});
+ }).catch(function(e){show("OCR cache check failed: "+(e.message||String(e)));});
 }
 function prepareOfflineOCR(){
  var out=$("ocrReady");if(!out)return;
@@ -905,7 +951,25 @@ function loadPhotoForScan(file){
   });
  });
 }
-function resetOCRState(){["brand","model","serial","ref","chg","hp","clim","amb","v","a","mca","mop","rla","fla","lra","am","ah","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","ctype","int"].forEach(function(k){var e=$("f_"+k);if(e){e.value="";if(e.classList)e.classList.remove("warn")}});var type=$("f_type");if(type)type.value="";var pm=$("f_pmIntervalVerified");if(pm)pm.checked=false;FULL="";IMG="";PEND=false;HI=null;ORIGINAL_FILE=null;ORIGINAL_MIME="";ORIGINAL_NAME="";rawOcr="";OCR_STATUS="";if(typeof window!=="undefined")window.LASTRAW="";var sc=$("sc");if(sc)sc.innerHTML="";var bc=$("bc");if(bc)bc.innerHTML="";}
+function resetOCRState(){
+ if(EDIT_ID){
+  // Existing Asset: keep technician-confirmed fields and image evidence; clear scan-only buffers.
+  rawOcr="";OCR_STATUS="";
+  if(typeof window!=="undefined")window.LASTRAW="";
+  var existingStatus=$("sc");if(existingStatus)existingStatus.innerHTML="";
+  var existingBarcode=$("bc");if(existingBarcode)existingBarcode.innerHTML="";
+  return;
+ }
+ // New Asset: clear OCR-derived values but preserve manual site and Technician Note.
+ ["brand","model","serial","ref","chg","hp","clim","amb","v","a","mca","mop","rla","fla","lra","am","ah","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","ctype","int"].forEach(function(k){var e=$("f_"+k);if(e){e.value="";if(e.classList)e.classList.remove("warn");}});
+ var type=$("f_type");if(type)type.value="";
+ var pm=$("f_pmIntervalVerified");if(pm)pm.checked=false;
+ FULL="";IMG="";PEND=false;HI=null;ORIGINAL_FILE=null;ORIGINAL_MIME="";ORIGINAL_NAME="";
+ rawOcr="";OCR_STATUS="";
+ if(typeof window!=="undefined")window.LASTRAW="";
+ var sc=$("sc");if(sc)sc.innerHTML="";
+ var bc=$("bc");if(bc)bc.innerHTML="";
+}
 function scan(inp){
  var f=inp&&inp.files&&inp.files[0];if(!f)return;resetOCRState();
  ORIGINAL_FILE=f;ORIGINAL_MIME=String(f.type||"");ORIGINAL_NAME=String(f.name||"nameplate-photo");
