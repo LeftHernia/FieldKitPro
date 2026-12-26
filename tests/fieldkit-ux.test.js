@@ -67,7 +67,8 @@ assert(html.includes("function runFieldMath()")&&html.includes("maximum deviatio
 assert(html.includes("function showTroubleshootingSuggestion()")&&html.includes("function openTroubleshootingGuide(family)"),"nameplate flow offers matching assistive guide");
 ["guide-hvac","guide-refrigeration","guide-kitchen","guide-laundry"].forEach(id=>assert(html.includes('id="'+id+'"'),id+" guide section exists"));
 assert(html.includes("Troubleshooting Guide")&&html.includes("Electrical symbols"),"More keeps the guide and symbols as separate reference entries");
-assert(html.includes('<nav id="nv" aria-label="Primary navigation">')&&html.includes('min-height:44px')&&html.includes('aria-label="'+t[1]+'"'),"mobile navigation has a labeled landmark and 44px controls");
+assert(html.includes('<nav id="nv" aria-label="Primary navigation">')&&html.includes('min-height:44px'),"mobile navigation has a labeled landmark and 44px controls");
+["Dashboard","Work","Devices & Calculator","Inspect","PM","More"].forEach(label=>assert(html.includes('aria-label="'+label+'"'),label+" navigation control has an accessible name"));
 assert(html.includes("no vendor-specific protocols have been validated")&&html.includes("Bluetooth printing is not implemented or validated"),"Bluetooth support limitations are explicit");
 assert(!html.includes("BTW=ch;")&&!html.includes("Scanning Bluetooth printer devices"),"generic GATT writes are not represented as printer support");
 console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
