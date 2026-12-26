@@ -3,8 +3,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync("sw.js", "utf8");
+const versionSource = fs.readFileSync("cache-version.js", "utf8");
 const oldName = "fieldkit-pro-v56-asset-mobile-safe-icons";
-const newName = "fieldkit-pro-v57-asset-service-ocr-reset";
+const newName = "fieldkit-pro-v58-offline-ocr-preserve";
 const license = "licenses/onnxruntime-MIT.txt";
 const model = "ocr/det.onnx";
 
@@ -40,8 +41,10 @@ async function scenario(scope, cachedLicense, failLicense) {
     if (failLicense && request.url === scope + license) throw Error("offline license");
     return new Response("fresh");
   };
-  vm.runInNewContext(source, { self, caches, fetch, URL, Request, Response, AbortController,
-    setTimeout, clearTimeout, Date, Promise, Error, String, Number });
+  const context = { self, caches, fetch, URL, Request, Response, AbortController,
+    setTimeout, clearTimeout, Date, Promise, Error, String, Number };
+  context.importScripts = function(path) { assert.equal(path, "./cache-version.js"); vm.runInNewContext(versionSource, context, { filename: "cache-version.js" }); };
+  vm.runInNewContext(source, context);
   let install;
   handlers.install({ waitUntil(p) { install = p; } });
   if (failLicense && !cachedLicense) {
@@ -62,7 +65,7 @@ async function scenario(scope, cachedLicense, failLicense) {
   handlers.activate({ waitUntil(p) { activate = p; } });
   await activate;
   assert.equal(claimed, true);
-  assert(!stores.has(oldName));
+  assert(stores.has(oldName), "previous cache remains until every one of the seven OCR assets is verified in the new cache");
   assert(stores.has("unrelated"));
 }
 (async () => {
