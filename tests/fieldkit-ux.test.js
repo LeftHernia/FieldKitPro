@@ -71,4 +71,7 @@ assert(html.includes('<nav id="nv" aria-label="Primary navigation">')&&html.incl
 ["Dashboard","Work","Devices & Calculator","Inspect","PM","More"].forEach(label=>assert(html.includes('aria-label="'+label+'"'),label+" navigation control has an accessible name"));
 assert(html.includes("no vendor-specific protocols have been validated")&&html.includes("Bluetooth printing is not implemented or validated"),"Bluetooth support limitations are explicit");
 assert(!html.includes("BTW=ch;")&&!html.includes("Scanning Bluetooth printer devices"),"generic GATT writes are not represented as printer support");
+const inlineScripts=Array.from(html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi));
+assert(inlineScripts.length>0,"inline application script exists");
+inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
 console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
