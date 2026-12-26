@@ -624,6 +624,7 @@ async function addUnit(){
   registrationReport.reportType="equipment_registration";
   registrationReport.equipmentId=id;
   registrationReport.savedFrom="asset";
+  registrationReport.sourceSnapshot=true;
   registrationReport.serviceDetails={registration:true};
   var reportsAfter=reportsBefore.concat([registrationReport]),reportsPayload=JSON.stringify(reportsAfter);
   if(!_saveReports(reportsAfter)||localStorage.getItem("fk_reports")!==reportsPayload){
@@ -639,7 +640,7 @@ async function addUnit(){
    alert("Equipment was not confirmed saved because the linked Service Report could not be written. Verify both local records before retrying.");
    return;
   }
-  alert("Saved to Assets and Service Reports.");
+  alert("Saved to Assets and Service Reports");
   var changedDuringSave=FULL!==fullSnapshot||IMG!==imgSnapshot||ORIGINAL_FILE!==originalFileSnapshot||!!($("f_pmIntervalVerified")&&$("f_pmIntervalVerified").checked)!==pmIntervalVerified||formKeys.some(function(k){return (k==="type"?String($("f_type").value||""):g(k))!==formSnapshot[k]});
   EDIT_ID="";LAST_SAVED_ASSET_ID=id;var startReportBtn=$("startUnitReportBtn");if(startReportBtn)startReportBtn.style.display="inline-block";
   if(changedDuringSave){
