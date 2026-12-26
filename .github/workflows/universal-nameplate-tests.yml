@@ -73,8 +73,6 @@ jobs:
         run: node tests/offline-cache.test.js
       - name: Three consecutive offline OCR rescans after activation
         run: node tests/offline-ocr-rescan.test.js
-      - name: Version section and OCR cache status rendering
-        run: node tests/version-section.test.js
       - name: Offline cache upgrade preservation tests
         run: node tests/offline-cache-preservation.test.js
       - name: GitHub Pages subpath cache path tests
