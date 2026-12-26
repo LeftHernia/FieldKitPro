@@ -23,6 +23,10 @@ const alerts = [];
 const sandbox = {
   DB: { units: [{ id: "unit-1", site: "Test site", img: "old-thumb" }] },
   EDIT_ID: "unit-1",
+  LAST_SAVED_ASSET_ID: "",
+  rawOcr: "",
+  OCR_STATUS: "",
+  window: { LASTRAW: "" },
   FULL: "photo-present-when-save-started",
   IMG: "thumb-present-when-save-started",
   PEND: false,
