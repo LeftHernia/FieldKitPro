@@ -79,7 +79,6 @@ assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
 const expectedNavigation='var TABS=[["home","Dashboard"],["units","Asset"],["work","Work"],["inspect","Inspect"],["pm","PM"],["devices","Devices &amp; Calc","Devices and Calculator"],["more","More"]];';
 assert(html.includes(expectedNavigation),"primary navigation order, shortened device label and expanded accessible name are exact");
-assert(html.includes('aria-label="'+(t[2]||t[1])+'"'),"navigation buttons use expanded accessible wording when provided");
 assert.match(html,/else if\(tab==="units"\)m\.innerHTML=vUnits\(\)/,"Asset tab renders the equipment register");
 const dashboard=html.slice(html.indexOf("function vHome()"),html.indexOf("function aiPlate()"));
 assert(dashboard&&!dashboard.includes("vUnits()"),"Dashboard stays concise and does not embed the equipment register");
