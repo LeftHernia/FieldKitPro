@@ -477,7 +477,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
   o.serial="";
   var _serialLines=t.split("\n");
   for(var _si=0;_si<_serialLines.length&&!o.serial;_si++){
-   var _sl=_serialLines[_si].match(/\b(?:CABINET\s+SERIAL|MACHINE\s+NO|SERIAL(?:\s*(?:NUMBER|NO|NUM))?|S\s*\/?\s*N|S\.N\.?|SN|SER\.?|MATR(?:ICOLA)?)\b\s*[:#=.-]?\s*(.*)$/i);
+   var _sl=_serialLines[_si].match(/\b(?:CABINET\s+SERIAL|MACHINE\s+NO|SERIALNUMBER|SERIAL(?:\s*(?:NUMBER|NO|NUM))?|NO\s+DE\s+SERIE|SERIE|S\s*\/?\s*N|S\.N\.?|SN|SER\.?|MATR(?:ICOLA)?)\b\s*[:#=.-]?\s*(.*)$/i);
    if(!_sl)continue;
    var _sc=_idCandidate(_sl[1],false);
    if(!_sc){for(var _sj=_si+1;_sj<_serialLines.length;_sj++){if(!_serialLines[_sj].trim())continue;_sc=_idCandidate(_serialLines[_sj],false);break;}}
