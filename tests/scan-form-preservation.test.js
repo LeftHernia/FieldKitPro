@@ -70,6 +70,6 @@ async function run(editing){
 (async()=>{
  await run(true);
  await run(false);
- assert.match(html,/function liveBC\\(\\)\\{resetOCRState\\(\\);/,"barcode scanning uses the same split reset rule");
+ assert.match(html,/function liveBC\(\)\{resetOCRState\(\);/,"barcode scanning uses the same split reset rule");
  console.log("Split OCR reset passed: existing Assets retain confirmed fields; new Assets clear OCR fields while preserving site and Technician Note.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
