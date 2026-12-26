@@ -62,14 +62,14 @@ async function run({editing=false,reportWriteOk=true,corrupt=false}={}){
 
  const failed=await run({reportWriteOk:false});
  assert.equal(failed.DB.units.length,0,"Asset memory is rolled back when linked report write fails");
- assert.equal(failed.storage.fkp1,null,"fkp1 is restored to its pre-save value");
+ assert.equal(failed.storage.fkp1,undefined,"fkp1 is restored to its pre-save absent state");
  assert.equal(failed.storage.fk_reports,"[]","fk_reports remains unchanged when registration report write fails");
  assert.ok(failed.alerts.some(x=>x.includes("could not be written")),"failed linked save is not reported as successful");
 
  const corrupt=await run({corrupt:true});
  assert.equal(corrupt.DB.units.length,0,"corrupt report queue blocks equipment save to avoid an unlinked Asset");
  assert.equal(corrupt.fields.addUnitBtn.disabled,false,"preflight failure restores the save button");
- assert.equal(corrupt.storage.fkp1,null);
+ assert.equal(corrupt.storage.fkp1,undefined);
  assert.equal(corrupt.storage.fk_reports,"[]");
  console.log("Equipment registration dual-write tests passed: fkp1 and fk_reports stay linked by equipmentId.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
