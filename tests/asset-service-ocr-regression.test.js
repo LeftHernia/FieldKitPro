@@ -98,7 +98,7 @@ assert.match(html,/function getOfflineOCRMissing\(\)[\s\S]*?caches\.open\(window
 assert.match(html,/if\(!navigator\.onLine\)[\s\S]*?getOfflineOCRMissing\(\)/,"offline OCR loader verifies the shared seven-file cache before script startup");
 assert.match(html,/if\(existing&&existing!==value\)[\s\S]*?Barcode conflict/,"barcode conflict preserves confirmed values and displays a warning");
 
-const settingsStart=html.indexOf("function vSettings(){"),settingsEnd=html.indexOf("\\nfunction setTheme(",settingsStart);
+const settingsStart=html.indexOf("function vSettings(){"),settingsEnd=html.indexOf("\nfunction setTheme(",settingsStart);
 assert(settingsStart>=0&&settingsEnd>settingsStart,"Settings renderer source exists");
 const renderSettings=Function("ls","localProfile","esc","window","setTimeout","checkOfflineOCR",html.slice(settingsStart,settingsEnd)+";return vSettings;")(
  ()=>null,()=>({}),value=>String(value),
