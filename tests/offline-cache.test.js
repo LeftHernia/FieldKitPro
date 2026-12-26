@@ -110,7 +110,7 @@ vm.runInNewContext(source, context, { filename: "sw.js" });
   const done = messages.find(x => x.type === "complete");
   assert(done, "preparation must return a completion result");
   assert.strictEqual(done.failed.length, 0, "transient fetch/cache write failures should retry successfully");
-  assert.strictEqual(done.cached.length, 31, "twenty-three core shell resources plus eight OCR assets should be cached");
+  assert.strictEqual(done.cached.length, 33, "twenty-five core shell resources plus eight OCR assets should be cached");
   assert(done.cached.includes("licenses/onnxruntime-MIT.txt"), "ONNX Runtime MIT notice is included in the offline cache");
   assert(store.has("https://fieldkitpro.mechanictomediabuyer.com/licenses/onnxruntime-MIT.txt"), "ONNX Runtime MIT notice is retrievable from the offline cache");
   const progress = messages.filter(x => x.type === "progress");
