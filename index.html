@@ -81,8 +81,8 @@ function dateKey(date){var pad=function(n){return n<10?"0"+n:String(n)};return d
 function nextPM(u){var interval=Number(u&&u.int);if(!u||u.pmIntervalVerified!==true||!u.lastPM||!Number.isInteger(interval)||interval<=0)return "";var date=new Date(String(u.lastPM)+"T12:00:00");if(!Number.isFinite(date.getTime()))return "";date.setDate(date.getDate()+interval);return dateKey(date)}
 function net(){var o=navigator.onLine;$("st").textContent=o?"ONLINE: local tools":"OFFLINE: local tools";$("st").className="pill "+(o?"on":"off");if(tab=="ai")view()}
 addEventListener("online",net);addEventListener("offline",net);
-var TABS=[["home","Dashboard"],["units","Asset"],["work","Work"],["devices","Devices & Calculator"],["inspect","Inspect"],["pm","PM"],["more","More"]];
-$("nv").innerHTML=TABS.map(function(t){return '<button type="button" data-t="'+t[0]+'" aria-label="'+t[1]+'">'+t[1]+'</button>'}).join("");
+var TABS=[["home","Dashboard"],["units","Asset"],["work","Work"],["inspect","Inspect"],["pm","PM"],["devices","Devices &amp; Calc","Devices and Calculator"],["more","More"]];
+$("nv").innerHTML=TABS.map(function(t){return '<button type="button" data-t="'+t[0]+'" aria-label="'+(t[2]||t[1])+'">'+t[1]+'</button>'}).join("");
 $("nv").onclick=function(e){var t=e.target.dataset.t;if(t){window.FK_JOB_ROUTE="";tab=t;view()}};
 function uopts(sel){return DB.units.map(function(u){return '<option value="'+u.id+'"'+(u.id==sel?" selected":"")+'>'+esc(u.site||u.name)+'</option>'}).join("")}
 var CAT=Object.create(null),CHK=Object.create(null);[
