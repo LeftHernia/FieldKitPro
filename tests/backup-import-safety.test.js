@@ -36,11 +36,11 @@ assert.throws(()=>sandbox.normalizeBackupReports([{id:"rep_bad_type",status:{val
 assert.throws(()=>sandbox.normalizeBackupReports([{id:"bad id"}],ok),/identity/);
 assert.throws(()=>sandbox.normalizeBackupReports([{id:"rep_2",nameplateImageDataUrl:'data:image/jpeg;base64,"><svg onload=alert(1)>'}],ok),/image data/);
 assert.match(html,/reports:_getReports\(\)/,"backup export includes report queue metadata");
-assert.match(html,/reportsProvided\?normalizeBackupReports\(raw\.reports,okRec\):null/,"backup import validates report queue metadata");
+assert.match(html,/reportsProvided\?normalizeBackupReports\(raw\.reports,okRec\):prevReports/,"backup import validates report queue metadata and retains current reports when omitted");
 assert.match(html,/reportimg_/,"older backups preserve current report attachment keys");
 
 assert.match(html,/\(safeBackupImage\(u\.img\)&&u\.img\?/,"untrusted images are not rendered");
-assert.match(html,/DB=imported;/,"import retains all validated database collections");
+assert.match(html,/DB=db;/,"journal replay applies the validated database record set");
 assert.match(html,/function loadBackupFile\(input\)/,"a backup file can be selected directly for restore");
 assert.match(html,/FileReader/,"backup file selection reads the complete JSON file locally");
 assert.match(html,/No backup JSON is loaded/,"empty import is rejected with instructions before parsing");

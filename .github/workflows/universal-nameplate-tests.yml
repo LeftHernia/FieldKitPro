@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "index.html"
+      - "cache-version.js"
       - "sw.js"
       - "ocr/**"
       - "hvac-audit.js"
@@ -20,6 +21,7 @@ on:
       - "job-schema.js"
       - "job-records.js"
       - "job-workspace.js"
+      - "fieldkit-ux.js"
       - "THIRD_PARTY_NOTICES.md"
       - "privacy.html"
       - "terms.html"
@@ -69,6 +71,10 @@ jobs:
         run: node tests/report-queue-corruption.test.js
       - name: Offline cache lifecycle and parser refresh tests
         run: node tests/offline-cache.test.js
+      - name: Three consecutive offline OCR rescans after activation
+        run: node tests/offline-ocr-rescan.test.js
+      - name: Version section and OCR cache status rendering
+        run: node tests/version-section.test.js
       - name: Offline cache upgrade preservation tests
         run: node tests/offline-cache-preservation.test.js
       - name: GitHub Pages subpath cache path tests
@@ -89,6 +95,14 @@ jobs:
         run: node tests/ocr-form-preservation.test.js
       - name: Field UI checklist and electrical summary tests
         run: node tests/fieldkit-ux.test.js
+      - name: v55 calculator formula and edge-case tests
+        run: node tests/calculator-math.test.js
+      - name: Local technician email gate behavior tests
+        run: node tests/email-gate.test.js
+      - name: Durable asset raw OCR reload and backup tests
+        run: node tests/raw-ocr-asset-persistence.test.js
+      - name: Interrupted backup restore journal recovery tests
+        run: node tests/restore-journal.test.js
       - name: PM interval safety tests
         run: node tests/pm-interval-safety.test.js
       - name: PM UI persistence tests
@@ -105,6 +119,16 @@ jobs:
         run: node tests/job-backup-roundtrip.test.js
       - name: Equipment photo save race regression test
         run: node tests/equipment-photo-save-race.test.js
+      - name: Asset lookup and PM traceability tests
+        run: node tests/asset-lookup-pm-traceability.test.js
+      - name: Asset and service report links, OCR reset and eight real plate regressions
+        run: node tests/asset-service-ocr-regression.test.js
+      - name: Equipment registration dual-write integrity tests
+        run: node tests/asset-registration-report.test.js
+      - name: Edit Asset tab hydration regression tests
+        run: node tests/edit-unit-tab.test.js
+      - name: Scan form preservation tests
+        run: node tests/scan-form-preservation.test.js
       - name: Compile Field UI helper
         run: node --check fieldkit-ux.js
       - name: Compile HEIC helper
