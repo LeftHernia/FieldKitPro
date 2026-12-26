@@ -77,7 +77,7 @@ assert(html.includes("Bluetooth printer integration is not implemented")&&html.i
 const inlineScripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).filter(match=>!/<script\b[^>]*\bsrc=/.test(match[0]));
 assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
-const assetTabs=html.match(/var TABS=([\\s\\S]*?);/);
+const assetTabs=html.match(/var TABS=([\s\S]*?);/);
 assert(assetTabs,"primary navigation tab configuration exists");
 const expectedTabTokens=['["home","Dashboard"]','["units","Asset"]','["work","Work"]','["inspect","Inspect"]','["pm","PM"]','["devices","Devices &amp; Calc","Devices and Calculator"]','["more","More"]'];
 let previousTabPosition=-1;
