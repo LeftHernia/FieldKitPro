@@ -602,6 +602,7 @@ async function addUnit(){
  var id=isEdit&&oldRec?oldRec.id:uid(),previewKey=id,originalKey="original_"+id,oldPreview=null,oldOriginal=null,previewWritten=false,originalWritten=false;
  var previousDbRaw=localStorage.getItem(KEY),previousReportsRaw=localStorage.getItem("fk_reports"),reportsBefore=_getReports();
  if(window.FK_REPORT_QUEUE_CORRUPT||localStorage.getItem("fk_reports_corrupt")==="1"){
+  if(btn){btn.disabled=false;btn.textContent=EDIT_ID?"Update equipment record":"Save equipment record";}
   alert("Saved Service Reports storage needs recovery. No equipment changes were saved; preserve the local report data and restore a verified backup first.");
   return;
  }
