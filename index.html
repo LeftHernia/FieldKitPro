@@ -443,7 +443,7 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
  var _kwMax=_rawGuard.match(/\bKW\s*MAX\s*[:=.]?\s*(\d+(?:[.,]\d+)?)/i)||_rawGuard.match(/\b(\d+(?:[.,]\d+)?)\s*KW\s*MAX\b/i);
  var _kwLabeled=_rawGuard.match(/\bKW\s*[:=]\s*(\d+(?:[.,]\d+)?)/i)||_rawGuard.match(/\b(\d+(?:[.,]\d+)?)\s*KW\b/i);
  o.kwm=_kwMotor?_kwMotor[1].replace(",","."):"";o.kwh=_kwHeat?_kwHeat[1].replace(",","."):"";
- if(_kwMax)o.kwx=(_kwMax[1]||_kwMax[2]).replace(",",".");else if(_kwLabeled)o.kwx=(_kwLabeled[1]||_kwLabeled[2]).replace(",",".");else o.kwx="";
+ if(_kwMax)o.kwx=(_kwMax[1]||_kwMax[2]).replace(",",".");else if(_kwLabeled)o.kwx=(_kwLabeled[1]||_kwLabeled[2]).replace(",",".");else{var _wLabel=_rawGuard.match(/\bW\s*[:=]?\s*(\d{2,5})\b/i),_wUnit=_rawGuard.match(/\b(\d{2,5})\s*W\b/i),_wMatch=_wLabel||_wUnit,_wValue=_wMatch&&(_wMatch[1]||_wMatch[2]),_wPrefix=_wMatch?_rawGuard.slice(Math.max(0,_wMatch.index-12),_wMatch.index):"";o.kwx=_wValue&&!/(?:\bA\.?|\bAMP(?:S|ERES)?)\s*$/i.test(_wPrefix)?(Number(_wValue)/1000).toFixed(2):"";}
  var _clGuard=_rawGuard.match(/\bCLIMAT(?:E|IC)\s+CLASS\b[^\n]{0,32}?\b([SNT]{1,2}|[0-5])\b/i);if(_clGuard)o.clim=_clGuard[1].toUpperCase();
  o.chk=chk;return o}
 
