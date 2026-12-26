@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "index.html"
+      - "cache-version.js"
       - "sw.js"
       - "ocr/**"
       - "hvac-audit.js"
