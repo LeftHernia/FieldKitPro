@@ -49,6 +49,12 @@ async function run({editing=false,reportWriteOk=true,corrupt=false}={}){
  assert.equal(createdReports.length,1,"equipment save creates one Saved Service Report");
  assert.equal(createdReports[0].equipmentId,"asset_created","registration report links the saved Asset id");
  assert.equal(createdReports[0].reportType,"equipment_registration","registration report has the exact reportType");
+ const savedViewStart=fs.readFileSync("index.html","utf8").indexOf("function vSavedReports(){");
+ const savedViewEnd=fs.readFileSync("index.html","utf8").indexOf("\\nfunction vDiagnostics()",savedViewStart);
+ const savedViewSource=fs.readFileSync("index.html","utf8").slice(savedViewStart,savedViewEnd);
+ const renderSavedReports=Function("_getReports",savedViewSource+";return vSavedReports;")(()=>createdReports);
+ assert.match(renderSavedReports(),/Saved service reports: 1/,"equipment registration appears in Saved Service Reports count");
+
  assert.ok(created.alerts.includes("Saved to Assets and Service Reports"),"confirmation copy identifies both destinations");
  assert.equal(createdReports[0].sourceSnapshot,true,"registration report records the saved Asset snapshot");
 
