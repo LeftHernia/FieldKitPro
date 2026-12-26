@@ -42,6 +42,7 @@ function cacheFor(name) {
   return {
     async put(key, value) { map.set(urlOf(key), value.clone()); },
     async match(key, options) {
+      assert.equal(options && options.ignoreSearch, true, "all OCR cache lookups must ignore query strings");
       const url = urlOf(key);
       let found = map.get(url);
       if (!found && options && options.ignoreSearch) {
@@ -85,6 +86,9 @@ context.importScripts = function (path) {
   vm.runInNewContext(versionSource, context, { filename: "cache-version.js" });
 };
 vm.runInNewContext(swSource, context, { filename: "sw.js" });
+// A valid current-cache OCR entry must not be overwritten by an older v55 copy.
+const activeCacheName = context.FIELDKIT_CACHE_VERSION;
+stores.set(activeCacheName, new Map([[scope + paths[0], new Response("current-verified", { status: 200 })]]));
 
 (async () => {
   assert.equal(context.FIELDKIT_OCR_ASSETS.length, 7, "the shared manifest defines exactly seven OCR runtime/model files");
@@ -93,7 +97,6 @@ vm.runInNewContext(swSource, context, { filename: "sw.js" });
   await install;
   assert.equal(skipWaiting, 1, "worker installation completes after core shell verification");
 
-  const activeCacheName = context.FIELDKIT_CACHE_VERSION;
   const current = await caches.open(activeCacheName);
   for (const path of paths) {
     const hit = await current.match(scope + path, { ignoreSearch: true });
@@ -122,7 +125,9 @@ vm.runInNewContext(swSource, context, { filename: "sw.js" });
       handlers.fetch({ request, respondWith(p) { responsePromise = p; } });
       const response = await responsePromise;
       assert.equal(response.status, 200, "Service Worker serves " + paths[i] + " offline during rescan " + rescan);
-      assert.match(await response.text(), /^(v55:|v56:)/, "cached OCR evidence is served without a network fetch");
+      const body = await response.text();
+      if (i === 0) assert.equal(body, "current-verified", "verified current OCR cache entry is not overwritten");
+      else assert.match(body, /^(v55:|v56:)/, "cached OCR evidence is served without a network fetch");
     }
   }
   assert.equal(stores.has(activeCacheName), true, "current OCR cache survives all three offline rescans");
