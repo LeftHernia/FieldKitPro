@@ -116,6 +116,8 @@ jobs:
         run: node tests/equipment-photo-save-race.test.js
       - name: Asset lookup and PM traceability tests
         run: node tests/asset-lookup-pm-traceability.test.js
+      - name: Asset and service report links, OCR reset and eight real plate regressions
+        run: node tests/asset-service-ocr-regression.test.js
       - name: Scan form preservation tests
         run: node tests/scan-form-preservation.test.js
       - name: Compile Field UI helper
