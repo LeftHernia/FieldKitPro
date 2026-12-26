@@ -77,4 +77,16 @@ assert(html.includes("Bluetooth printer integration is not implemented")&&html.i
 const inlineScripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).filter(match=>!/<script\b[^>]*\bsrc=/.test(match[0]));
 assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
+const assetTabs=html.match(/var TABS=([\\s\\S]*?);/);
+assert(assetTabs&&assetTabs[1].includes('["units","Asset"]'),"Asset is a dedicated top-level tab");
+assert.match(html,/else if\\(tab==="units"\\)m\\.innerHTML=vUnits\\(\\)/,"Asset tab renders the equipment register");
+const dashboard=html.slice(html.indexOf("function vHome()"),html.indexOf("function aiPlate()"));
+assert(dashboard&&!dashboard.includes("vUnits()"),"Dashboard stays concise and does not embed the equipment register");
+const more=html.slice(html.indexOf("function vMore()"),html.indexOf("function vTools()"));
+assert(more.includes('<h3>App</h3>')&&more.includes('<h3>Settings</h3>'),"Settings has a dedicated More card");
+const appCard=more.slice(more.indexOf('<h3>App</h3>'),more.indexOf('<h3>Settings</h3>'));
+assert(!appCard.includes(">Settings<"),"Settings is not inside the App card");
+assert.match(html,/<meta name="viewport" content="width=device-width, initial-scale=1(?:, viewport-fit=cover)?">/,"responsive viewport meta is valid");
+assert(html.includes("@media(max-width:640px)")&&html.includes(".fg2,.fg3,.fg4{grid-template-columns:minmax(0,1fr)}"),"phone layout collapses multi-column forms at 640px");
+assert(html.includes("min-height:44px")&&html.includes("overflow-x:auto"),"mobile navigation remains horizontally scrollable with 44px controls");
 console.log("Field UI checklist tests passed: four domains, tailored PM lists, v55 dashboard, devices, calculators, local profile, legal gate and electrical distinctions.");
