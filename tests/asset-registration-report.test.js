@@ -69,7 +69,7 @@ async function run({editing=false,reportWriteOk=true,corrupt=false}={}){
  const corrupt=await run({corrupt:true});
  assert.equal(corrupt.DB.units.length,0,"corrupt report queue blocks equipment save to avoid an unlinked Asset");
  assert.equal(corrupt.fields.addUnitBtn.disabled,false,"preflight failure restores the save button");
- assert.equal(corrupt.storage.fkp1,undefined);
+ assert.equal(corrupt.storage.fkp1,null);
  assert.equal(corrupt.storage.fk_reports,"[]");
  console.log("Equipment registration dual-write tests passed: fkp1 and fk_reports stay linked by equipmentId.");
 })().catch(error=>{console.error(error);process.exitCode=1;});
