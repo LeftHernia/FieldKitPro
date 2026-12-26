@@ -512,7 +512,7 @@ async function editUnit(id){
  var u=unit(id);if(!u)return;
  EDIT_ID=id;rawOcr=String(u.rawOcr||"");OCR_STATUS=String(u.ocrStatus||"");if(typeof window!=="undefined")window.LASTRAW=rawOcr;
  try{FULL=await iget(id)||"";IMG=u.img||FULL||"";PEND=!!u.pend}catch(e){FULL="";IMG=u.img||"";PEND=!!u.pend}
- if(tab!=="units"||!$("f_site")){tab="units";view();}
+ if(tab!=="units"||!$("f_site")){tab="units";view();}LAST_SAVED_ASSET_ID="";var priorStartBtn=$("startUnitReportBtn");if(priorStartBtn)priorStartBtn.style.display="none";
  var savedScanPreview=$("sc");if(savedScanPreview){savedScanPreview.innerHTML=IMG?thumb()+'<span class="good">Saved nameplate preview loaded for this asset.</span>':'<span class="m">No saved nameplate preview is available for this asset.</span>';}
  var savedOriginalStatus=$("editBanner");if(savedOriginalStatus&&u.originalPhotoKey){iget(u.originalPhotoKey).then(function(blob){if(!blob){savedOriginalStatus.textContent+=" Original photo file is missing from local photo storage; do not overwrite or delete this record.";savedOriginalStatus.style.color="var(--bad)";}else{savedOriginalStatus.textContent+=" Original photo file is retained locally.";}}).catch(function(){savedOriginalStatus.textContent+=" Original photo storage could not be verified; preserve this record and export a backup.";savedOriginalStatus.style.color="var(--bad)";});}
  var FKEYS=["site","brand","model","serial","ref","chg","hp","clim","amb","v","a","mca","mop","rla","fla","lra","am","ah","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","technicianNotes","int"];
