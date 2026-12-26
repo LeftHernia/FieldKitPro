@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const source = fs.readFileSync("sw.js", "utf8");
-const oldName = "fieldkit-pro-v55-true-dashboard-devices-calc-checklists";
-const newName = "fieldkit-pro-v56-asset-mobile-safe-icons";
+const oldName = "fieldkit-pro-v56-asset-mobile-safe-icons";
+const newName = "fieldkit-pro-v57-asset-service-ocr-reset";
 const license = "licenses/onnxruntime-MIT.txt";
 const model = "ocr/det.onnx";
 
