@@ -431,7 +431,7 @@ function checkOfflineOCR(){
  out.textContent="Checking local OCR assets…";
  if(!("caches" in window)){out.textContent="Cache Storage is unavailable.";return}
  var paths=["ocr/paddle.js","ocr/universal-nameplate.js","ocr/det.onnx","ocr/rec.onnx","ocr/dict.txt","ocr/zx.js","ocr/ort-wasm-simd-threaded.mjs","ocr/ort-wasm-simd-threaded.wasm"];
- caches.open("fieldkit-pro-v55-true-dashboard-devices-calc-checklists").then(function(cache){
+ caches.open("fieldkit-pro-v56-asset-mobile-safe-icons").then(function(cache){
   return Promise.all(paths.map(function(p){return cache.match(new URL(p,document.baseURI).href).then(function(hit){return hit?null:p})}));
  }).then(function(missing){
   missing=missing.filter(Boolean);
