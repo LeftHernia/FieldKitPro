@@ -422,7 +422,31 @@ m=U.match(new RegExp("\\b(RLA|FLA)\\b[ \\t:.=]*"+NUM))||U.match(new RegExp("\\b(
  if(wpmM)o.wpm=wpmM[1].replace(/\s+/g," ").toLowerCase().replace(/kpa/g,"kPa").replace(/mpa/g,"MPa");
  var wpxM=isRefPress?null:U.match(/\bMAX(?:IMUM)?[\s.:=]*(\d+(?:[.,]\d+)?\s*(?:BAR|KPA|PSI)(?:\s*=\s*\d+(?:[.,]\d+)?\s*(?:BAR|KPA|PSI))?)/);
  if(wpxM)o.wpx=wpxM[1].replace(/\s+/g," ").toLowerCase().replace(/kpa/g,"kPa").replace(/mpa/g,"MPa");
- o.chk=chk;return o}
+ 
+ // v47 guarded extraction: explicit labels/units only; never promote headers or nearby unrelated numbers.
+ var _rawGuard=String(raw||""),_linesGuard=_rawGuard.split(/\r?\n/),_headerWords=/^(MODEL|MODELE|MODELO|MODELNUMBER|NUMBER|NO|NUM|SERIAL|SERIALNUMBER|PREFIX|PREFI|SUFFIX|SERIE|EL\/MODELE\/MODELO|MODEL\/MODELE\/MODELO|STERILIZER|NAME|PRODUCTNAME|MOD|MATR)$/i;
+ function _candidateGuard(v,min){v=String(v||"").replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/gi,"").trim();return v.length>=(min||3)&&/\d/.test(v)&&!_headerWords.test(v)?v:"";}
+ var _modelLabel=false,_modelGuard="";
+ for(var _li=0;_li<_linesGuard.length;_li++){var _ln=_linesGuard[_li],_mm=_ln.match(/\b(?:MODEL(?:\s*(?:NUMBER|NO\.?|NUM))?|MODELNUMBER|MOD\.?|MDL|M\/N)\b\s*[:#.]?\s*(.*)$/i);if(!_mm)continue;_modelLabel=true;var _tail=_mm[1]||"",_cm=_tail.match(/[A-Z]{1,8}\s*[-/]?\s*\d[A-Z0-9./-]{0,22}/ig)||[];for(var _ci=0;_ci<_cm.length&&!_modelGuard;_ci++)_modelGuard=_candidateGuard(_cm[_ci],3);if(!_modelGuard&&!_tail.replace(/[\u0080-\uFFFF]/g," ").trim()&&_li+1<_linesGuard.length){var _next=_linesGuard[_li+1].match(/[A-Z]{1,8}\s*[-/]?\s*\d[A-Z0-9./-]{0,22}/ig)||[];for(var _ni=0;_ni<_next.length&&!_modelGuard;_ni++)_modelGuard=_candidateGuard(_next[_ni],3);}}
+ if(_modelGuard)o.model=_modelGuard;else if(_modelLabel)o.model="";else if(!_candidateGuard(o.model,3))o.model="";
+ var _serialLabel=false,_serialGuard="";
+ for(var _si=0;_si<_linesGuard.length;_si++){var _sl=_linesGuard[_si],_sm=_sl.match(/\b(?:MACHINE\s+NO\.?|NO\s+DE\s+SERIE|SERIALNUMBER|SERIAL(?:\s*(?:NUMBER|NO\.?|NUM))?|SERIE|S\s*\/\s*N|S\.?N\.?|SN|MATR(?:ICOLA)?)\b\s*[:#.]?\s*(.*)$/i);if(!_sm)continue;_serialLabel=true;var _st=_sm[1]||"",_sc=_st.match(/[A-Z0-9][A-Z0-9._/-]{4,40}/ig)||[];for(var _sj=0;_sj<_sc.length&&!_serialGuard;_sj++)_serialGuard=_candidateGuard(_sc[_sj],5);}
+ if(_serialGuard)o.serial=_serialGuard.replace(/^DO(?=[0-9A-Z]{5,})/i,"");else if(_serialLabel)o.serial="";else if(!_candidateGuard(o.serial,5))o.serial="";
+ var _vGuard=_rawGuard.match(/\b(\d{2,3}(?:\s*[-/]\s*\d{2,3}){0,3})\s*(?:V(?:AC)?(?=\s|[13]N|[~∼]|$)|VOLTS?\b)/i);
+ if(!_vGuard)_vGuard=_rawGuard.match(/\bVOLTAGE\b\s*[:=]?\s*(\d{2,3}(?:\s*[-/]\s*\d{2,3}){0,3})\b(?!\s*(?:HZ|W|KW|A|AMP|AMPS|KG)\b)/i);
+ o.volts=_vGuard?_vGuard[1].replace(/\s/g,""):"";
+ var _hzGuard=_rawGuard.match(/\b(50\s*\/\s*60|50|60)\s*HZ\b/i)||_rawGuard.match(/\b(?:FREQ|FREQUENCY|FREC)\b[^\d]{0,20}(50\s*\/\s*60|50|60)\b/i);
+ o.hz=_hzGuard?_hzGuard[1].replace(/\s/g,""):"";
+ var _aGuard=_rawGuard.match(/\b(?:YOTAL|TOTAL)\s+CURRENT\b[^\d]{0,24}(\d{1,3}(?:[.,]\d+)?)\s*(?:AMPS?|A)\b/i)||_rawGuard.match(/\bMOTOR\s+(?:CURRENT|AMPS?|AMP|AMPERAGE)\b[^\d]{0,24}(\d{1,3}(?:[.,]\d+)?)(?:\s*(?:AMPS?|A)\b)?/i)||_rawGuard.match(/\bA\.?\s*[:=]?\s*(\d{1,3}(?:[.,]\d+)?)\b/i)||_rawGuard.match(/\b(\d{1,3}(?:[.,]\d+)?)\s*(?:AMPS?|A)\b/i);
+ o.amps=_aGuard?(_aGuard[1].replace(",",".")+" A"):"";
+ var _kwMotor=_rawGuard.match(/\bMOTOR\s+(?:POWER\s*)?KW\s*[:=.]?\s*(\d+(?:[.,]\d+)?)/i)||_rawGuard.match(/\bKW\.?\s*M\s*[:=.]?\s*(\d+(?:[.,]\d+)?)/i)||_rawGuard.match(/\bMOTOR\s*[:=]\s*(\d+(?:[.,]\d+)?)\s*KW\b/i);
+ var _kwHeat=_rawGuard.match(/\b(?:HEATING|HEATER|ELEMENT)\s*(?:POWER\s*)?KW\s*[:=.]?\s*(\d+(?:[.,]\d+)?)/i);
+ var _kwMax=_rawGuard.match(/\bKW\s*MAX\s*[:=.]?\s*(\d+(?:[.,]\d+)?)/i)||_rawGuard.match(/\b(\d+(?:[.,]\d+)?)\s*KW\s*MAX\b/i);
+ var _kwLabeled=_rawGuard.match(/\bKW\s*[:=]\s*(\d+(?:[.,]\d+)?)/i)||_rawGuard.match(/\b(\d+(?:[.,]\d+)?)\s*KW\b/i);
+ o.kwm=_kwMotor?_kwMotor[1].replace(",","."):"";o.kwh=_kwHeat?_kwHeat[1].replace(",","."):"";
+ if(_kwMax)o.kwx=(_kwMax[1]||_kwMax[2]).replace(",",".");else if(_kwLabeled)o.kwx=(_kwLabeled[1]||_kwLabeled[2]).replace(",",".");else o.kwx="";
+ var _clGuard=_rawGuard.match(/\bCLIMAT(?:E|IC)\s+CLASS\b[^\n]{0,32}?\b([SNT]{1,2}|[0-5])\b/i);if(_clGuard)o.clim=_clGuard[1].toUpperCase();
+ o.chk=chk;return o
 
 
 var IMG="";
@@ -569,7 +593,7 @@ if(r.a){var _am=String(r.a).match(/^\s*(MCA|MOCP|MOP|RLA|FLA|LRA)\s*[:=]?\s*(\d+
 function formatPlateNotes(raw){
  var ls=String(raw==null?"":raw).replace(/\r/g,"").split("\n"),rawLines=[],items=[],rawMode=false,extractMode=false,seen=Object.create(null);
  ls.forEach(function(line){var t=line.trim();if(/^\[RAW OFFLINE OCR/i.test(t)){rawMode=true;extractMode=false;return;}if(/^\[EXTRACTED DETAILS/i.test(t)){extractMode=true;rawMode=false;return;}if(rawMode){rawLines.push(line);return;}if(!t)return;var x=t.replace(/^•\s*/,"").replace(/\s+/g," "),k=x.toUpperCase();if(!seen[k]){seen[k]=1;items.push({text:x,extracted:extractMode});}});
- var groups=[["IDENTIFICATION & ORIGIN",/\b(manufacturer|made in|country of origin|manufactured|mfg date|date of manufacture|model|serial)\b/i],["ELECTRICAL & PROTECTION",/\b(voltage|volts|frequency|hertz|phase|current|amp|mca|rla|fla|lra|watt|kw|power factor|breaker|fuse|ip\d|class [i1v]+)\b/i],["REFRIGERATION",/\b(refrigerant|r-?\d{2,3}|charge|oil|gwp|co2e)\b/i],["PRESSURE, TEMPERATURE & CAPACITY",/\b(pressure|bar|kpa|psi|temperature|°c|°f|btu|capacity|litre|liter|l\/h|kg\/h)\b/i],["CERTIFICATION & WARNINGS",/\b(ce\b|ul\b|nsf|warning|caution|approval|compliance|etl|intertek)\b/i]];
+ var groups=[["IDENTIFICATION & ORIGIN",/\b(manufacturer|made in|country of origin|manufactured|mfg date|date of manufacture|model|serial)\b/i],["ELECTRICAL & PROTECTION",/\b(voltage|volts|frequency|hertz|phase|current|amp|\d+(?:[.,]\d+)?\s*A\b|mca|rla|fla|lra|watt|kw|power factor|breaker|fuse|ip\d|class [i1v]+)\b/i],["REFRIGERATION",/\b(refrigerant|r-?\d{2,3}|charge|oil|gwp|co2e)\b/i],["PRESSURE, TEMPERATURE & CAPACITY",/\b(pressure|bar|kpa|psi|temperature|°c|°f|btu|capacity|litre|liter|l\/h|kg\/h)\b/i],["CERTIFICATION & WARNINGS",/\b(ce\b|ul\b|nsf|warning|caution|approval|compliance|etl|intertek)\b/i]];
  var out=[];["EXTRACTED DETAILS","OTHER PRINTED DETAILS"].forEach(function(section,index){var subset=items.filter(function(x){return x.extracted===(index===0);});if(!subset.length)return;var used=Object.create(null),parts=[];groups.forEach(function(g){var hit=[];subset.forEach(function(x,i){if(!used[i]&&g[1].test(x.text)){used[i]=1;hit.push("• "+x.text);}});if(hit.length)parts.push(g[0]+"\n"+hit.join("\n"));});var rest=subset.filter(function(x,i){return !used[i];}).map(function(x){return "• "+x.text;});if(rest.length)parts.push("ADDITIONAL / UNCLASSIFIED\n"+rest.join("\n"));if(parts.length)out.push(section+"\n"+parts.join("\n\n"));});
  if(rawLines.length)out.push("[RAW OFFLINE OCR — VERBATIM; VERIFY AGAINST PHOTO]\n"+rawLines.join("\n"));return out.join("\n\n");
 }
