@@ -119,7 +119,7 @@ async function prepareOcrAssets(port) {
     const url = new URL(path, self.registration.scope).href;
     try {
       let hit = await cache.match(url, { ignoreSearch: true });
-      if (!hit) {
+      if (!isVerified(hit)) {
         let lastError = null;
         for (let attempt = 1; attempt <= 3; attempt++) {
           try {
@@ -143,7 +143,7 @@ async function prepareOcrAssets(port) {
         if (lastError) throw lastError;
         hit = await cache.match(url, { ignoreSearch: true });
       }
-      if (!hit) throw new Error("Asset is not retrievable after download");
+      if (!isVerified(hit)) throw new Error("Asset is not retrievable after download");
       cached.push(path);
       completedOcr++;
       port.postMessage({ type: "progress", completed: completedOcr, total: OCR_ASSETS.length, path: path, message: "verified and cached" });
