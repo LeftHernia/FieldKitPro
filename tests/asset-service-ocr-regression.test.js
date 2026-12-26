@@ -90,7 +90,7 @@ assert.match(html,/function vSettings\(\)[\s\S]*?<h3>Version<\/h3>/,"Settings in
 assert.match(html,/FIELDKIT_APP_VERSION/,"Version section displays the app version label");
 assert.match(html,/FIELDKIT_BUILD_ID/,"Version section displays the build identifier");
 assert.match(html,/id="versionOcrStatus"[^>]*role="status"[^>]*aria-live="polite"/,"Version section exposes accessible live OCR cache status");
-assert.match(html,/Prepared "\+prepared\+"\/ "\+paths\.length/,"OCR status reports prepared count");
+assert.match(html,/Prepared "\+prepared\+"\/\+"\+paths\.length/,"OCR status reports prepared count");
 assert.match(html,/Missing: "\+missing\.join\(", "\)/,"OCR status lists exact missing filenames");
 assert.match(html,/window\.FIELDKIT_CACHE_VERSION/,"Version section reads the shared Service Worker cache constant");
 assert.match(html,/cache\.match\(url,\{ignoreSearch:true\}\)/,"OCR readiness uses ignoreSearch cache matching");
