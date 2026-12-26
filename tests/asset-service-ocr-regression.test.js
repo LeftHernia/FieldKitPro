@@ -103,7 +103,7 @@ async function testEquipmentRegistrationSave(){
  assert(addStart>=0&&addEnd>addStart,"production addUnit() exists");
  const addSource=html.slice(addStart,addEnd);
  async function run(failReport){
-  const storage={fkp1:"{}",fk_reports:"[]"},alerts=[];
+  const storage={fkp1:JSON.stringify({units:[]}),fk_reports:"[]"},alerts=[];
   const fields={addUnitBtn:{disabled:false,textContent:""},f_site:{value:"Kitchen 1"},f_brand:{value:"Hoshizaki"},f_model:{value:"DCM-60KE"},f_serial:{value:"H10829B"},f_type:{value:"Ice machine"},f_pmIntervalVerified:{checked:false},startUnitReportBtn:{style:{display:"none"}}};
   const DB={units:[]};
   const localStorage={getItem:k=>Object.prototype.hasOwnProperty.call(storage,k)?storage[k]:null,setItem:(k,v)=>{storage[k]=String(v)},removeItem:k=>{delete storage[k]}};
