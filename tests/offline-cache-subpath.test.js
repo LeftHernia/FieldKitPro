@@ -9,7 +9,7 @@ assert.match(sw,/fieldkit-pro-v57-asset-service-ocr-reset/,"Service Worker uses 
 assert.ok(sw.includes('"fieldkit-ux.js"'),"checklist helper is included in the offline core shell");
 assert.ok(sw.includes('"terms.html"')&&sw.includes('"privacy.html"'),"legal documents are cached for offline first launch");
 assert.ok(html.includes('<script src="fieldkit-ux.js"></script>'),"checklist helper loads from a relative path");
-assert.match(sw,/appBuild: "v56-asset-mobile-safe-icons"/,"offline status reports the v57 app build");
+assert.match(sw,/appBuild: "v57-asset-service-ocr-reset"/,"offline status reports the v57 app build");
 assert.match(sw,/"ocr\/photo-evidence\.js"/,"photo evidence helper is included in the core shell");
 assert.match(html,/<script src="ocr\/photo-evidence\.js"><\/script>/,"app loads photo evidence helper through a relative path");
 assert.equal(new URL("./",scope).href,scope);
