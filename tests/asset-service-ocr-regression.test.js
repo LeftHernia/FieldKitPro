@@ -86,4 +86,7 @@ testWorkReportToggle();
 assert.match(html,/function vSettings\(\)[\s\S]*?<h3>Version<\/h3>/,"Settings includes the Version section");
 assert.match(html,/window\.FIELDKIT_CACHE_VERSION/,"Version section reads the shared Service Worker cache constant");
 assert.match(html,/cache\.match\(url,\{ignoreSearch:true\}\)/,"OCR readiness uses ignoreSearch cache matching");
+assert.match(html,/function getOfflineOCRMissing\(\)[\s\S]*?caches\.open\(window\.FIELDKIT_CACHE_VERSION\)/,"OCR readiness and loader use the shared cache name");
+assert.match(html,/if\(!navigator\.onLine\)[\s\S]*?getOfflineOCRMissing\(\)/,"offline OCR loader verifies the shared seven-file cache before script startup");
+assert.match(html,/if\(existing&&existing!==value\)[\s\S]*?Barcode conflict/,"barcode conflict preserves confirmed values and displays a warning");
 console.log("Asset/service workflow and all eight real OCR records passed.");
