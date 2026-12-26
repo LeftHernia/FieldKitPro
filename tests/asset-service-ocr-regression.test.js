@@ -24,7 +24,7 @@ assert.match(html,/if\(ab\)ab\.textContent="Update equipment record"/,"editing c
 assert.match(html,/e\.value=k==="notes"\?unitAdditionalInformation\(u\):u\[k\]!=null\?String\(u\[k\]\):""/,"editing hydrates fields with the three-way Additional Information fallback");
 assert.match(html,/el\.scrollIntoView\(\{behavior:"smooth",block:"center"\}\)/,"editing scrolls to the Asset form");
 assert.match(html,/equipmentId:EDIT_ID\|\|\(sourceUnit&&sourceUnit\.id\)\|\|null/,"collectUnitReport links equipmentId");
-assert.match(html,/ocrStatus:OCR_STATUS\|\|""/,"report uses internal OCR status, not DOM text");
+assert.match(html,/ocrStatus:sourceUnit\?String\(sourceUnit\.ocrStatus\|\|""\):OCR_STATUS\|\|""/,"report uses stored/internal OCR status, not DOM text");
 assert.doesNotMatch(html,/ocrStatus:sc\?\(sc\.textContent/,"report never scrapes the OCR DOM");
 assert.match(html,/id=\"f_technicianNotes\"/,"Technician Note textarea is present");
 const crossStart=html.indexOf("function crossRefFromNotes(silent){"),crossEnd=html.indexOf("var OCRW=null;",crossStart);
