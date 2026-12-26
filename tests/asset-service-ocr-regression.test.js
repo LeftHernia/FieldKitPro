@@ -108,7 +108,7 @@ async function testEquipmentRegistrationSave(){
    collectUnitReport:(rec,preferSource)=>({id:"report_001",equipmentId:null,unit:{brand:rec.brand,model:rec.model},status:"queued",sourceSnapshot:preferSource===true}),
    alert:m=>alerts.push(m),view:()=>{},Date,Math,JSON,String,Number,Array,Object,Promise};
   sandbox.window=sandbox;
-  await vm.runInNewContext(addSource+"\\naddUnit();",sandbox,{filename:"addUnit.js"});
+  await vm.runInNewContext(addSource + String.fromCharCode(10) + "addUnit();",sandbox,{filename:"addUnit.js"});
   return {storage,alerts};
  }
  const success=await run(false),assetDb=JSON.parse(success.storage.fkp1),reports=JSON.parse(success.storage.fk_reports);
