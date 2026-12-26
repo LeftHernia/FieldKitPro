@@ -46,6 +46,32 @@ assert.match(html,/target&&target\.isConnected&&target\.focus/,"barcode overlay 
 assert.match(html,/button\.g\{[^}]*min-height:44px/,"secondary buttons have 44px tap targets");
 assert.match(html,/Camera images, barcode scans and OCR are processed in this browser/,"camera and upload controls have local processing notice");
 assert.match(html,/Barcode\/QR frames are decoded locally/,"barcode action has a local processing notice");
+function testWorkReportToggle(){
+ const saveStart=html.indexOf("function saveWorkServiceReport(){"),saveEnd=html.indexOf("function _getReports()",saveStart);
+ assert(saveStart>=0&&saveEnd>saveStart,"production Work report action exists");
+ const saveSource=html.slice(saveStart,saveEnd);
+ function setup(checked,hasDetails,saveOk){
+  const asset={id:"asset_123",site:"Test kitchen",brand:"Vollrath",model:"E131-3812YG2"};
+  const DB={units:[asset]},storage={fk_reports:"[]",fkp1:"previous-db"},alerts=[];
+  const fields={job_asset:{value:"asset_123"},job_id:{value:"job_123"},job_alsoSaveUnit:{checked},jobReportStatus:{textContent:""}};
+  ["complaint","condition","readings","diagnosis","work","parts","labor","restrictions","followup"].forEach((k,i)=>fields["job_"+k]={value:hasDetails&&i===0?"Compressor cycling complaint":""});
+  const localStorage={getItem:k=>Object.prototype.hasOwnProperty.call(storage,k)?storage[k]:null,setItem:(k,v)=>storage[k]=String(v),removeItem:k=>delete storage[k]};
+  const getUnit=id=>DB.units.find(x=>x.id===id)||null;
+  const getReports=()=>JSON.parse(storage.fk_reports);
+  const saveReports=items=>{storage.fk_reports=JSON.stringify(items);return true;};
+  const save=()=>{storage.fkp1=JSON.stringify(DB);return saveOk;};
+  const action=Function("$","unit","DB","localStorage","alert","collectUnitReport","_getReports","_saveReports","save","Date","JSON","String",saveSource+";return saveWorkServiceReport;")(
+   id=>fields[id]||null,getUnit,DB,localStorage,msg=>alerts.push(msg),
+   u=>({id:"report_123",createdAt:"2026-12-26T00:00:00.000Z",unit:{brand:u.brand}}),
+   getReports,saveReports,save,Date,JSON,String);
+  return {action,DB,storage,alerts,fields};
+ }
+ const on=setup(true,true,true);assert.equal(on.action(),true,"checked one-tap action saves");const onReports=JSON.parse(on.storage.fk_reports);assert.equal(onReports.length,1);assert.equal(onReports[0].equipmentId,"asset_123");assert.equal(onReports[0].jobId,"job_123");assert.equal(on.DB.units[0].lastServiceReportId,"report_123");
+ const off=setup(false,true,true);assert.equal(off.action(),true,"unchecked action saves report only");assert.equal(JSON.parse(off.storage.fk_reports)[0].equipmentId,"asset_123");assert.equal(off.DB.units[0].lastServiceReportId,undefined,"unchecked toggle leaves Asset unchanged");
+ const empty=setup(true,false,true);assert.equal(empty.action(),false,"empty report is rejected");assert.equal(JSON.parse(empty.storage.fk_reports).length,0,"empty report is not persisted");
+ const failed=setup(true,true,false);assert.equal(failed.action(),false,"failed Asset write is reported");assert.equal(failed.storage.fk_reports,"[]","failed Asset write rolls report key back");assert.equal(failed.storage.fkp1,"previous-db","failed Asset write restores previous database key");
+}
+testWorkReportToggle();
 async function testAtomicScanReset(){
  const keys=["site","brand","model","serial","ref","chg","hp","clim","amb","v","a","mca","mop","rla","fla","lra","am","ah","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","ctype","int","technicianNotes"];
  const fields={};for(const k of keys)fields[k]={value:"STALE "+k,classList:{remove(){}}};
