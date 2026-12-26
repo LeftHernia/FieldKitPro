@@ -77,12 +77,8 @@ assert(html.includes("Bluetooth printer integration is not implemented")&&html.i
 const inlineScripts=Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)).filter(match=>!/<script\b[^>]*\bsrc=/.test(match[0]));
 assert(inlineScripts.length>0,"inline application script exists");
 inlineScripts.forEach((match,i)=>assert.doesNotThrow(()=>new Function(match[1]),"inline script "+i+" parses without syntax errors"));
-const assetTabs=html.match(/var TABS=([\s\S]*?);/);
-assert(assetTabs,"primary navigation tab configuration exists");
-const expectedTabTokens=['["home","Dashboard"]','["units","Asset"]','["work","Work"]','["inspect","Inspect"]','["pm","PM"]','["devices","Devices &amp; Calc","Devices and Calculator"]','["more","More"]'];
-let previousTabPosition=-1;
-expectedTabTokens.forEach(token=>{const position=assetTabs[1].indexOf(token);assert(position>previousTabPosition,"primary navigation follows Dashboard → Asset → Work → Inspect → PM → Devices & Calc → More");previousTabPosition=position;});
-assert(assetTabs[1].includes('["devices","Devices &amp; Calc","Devices and Calculator"]'),"short device tab keeps its full accessible name");
+const assetTabs=html.match(/var TABS=([\\s\\S]*?);/);
+assert(assetTabs&&assetTabs[1].trim()==='[["home","Dashboard"],["units","Asset"],["work","Work"],["inspect","Inspect"],["pm","PM"],["devices","Devices &amp; Calc","Devices and Calculator"],["more","More"]]',"primary navigation order, shortened device label and expanded accessible name are exact");
 assert(html.includes('aria-label="'+(t[2]||t[1])+'"'),"navigation buttons use expanded accessible wording when provided");
 assert.match(html,/else if\(tab==="units"\)m\.innerHTML=vUnits\(\)/,"Asset tab renders the equipment register");
 const dashboard=html.slice(html.indexOf("function vHome()"),html.indexOf("function aiPlate()"));
