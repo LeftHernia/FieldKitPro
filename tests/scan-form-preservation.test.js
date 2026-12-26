@@ -21,7 +21,7 @@ setTimeout(()=>{
  assert.equal(fields.technicianNotes.value,"Keep technician note","Technician Note survives OCR reset");
  keys.filter(k=>k!=="site"&&k!=="technicianNotes").forEach(k=>assert.equal(fields[k].value,"",k+" stale OCR value must be cleared"));
  assert.equal(sandbox.FULL,"");assert.equal(sandbox.IMG,"");assert.equal(sandbox.PEND,false);assert.equal(sandbox.HI,null);
- assert.equal(sandbox.rawOcr,"");assert.equal(sandbox.LASTRAW,"");assert.equal(sandbox.OCR_STATUS,"");
+ assert.equal(sandbox.rawOcr,"");assert.equal(sandbox.LASTRAW,"");assert.match(sandbox.OCR_STATUS,/Image could not be prepared/);
  assert.match(sc.innerHTML,/Image could not be prepared/,"failed image load still leaves old OCR state cleared");
  assert.match(html,/function liveBC\(\)\{resetOCRState\(\);/,"barcode scan resets OCR state before opening the camera");
  console.log("Atomic OCR reset passed: EDIT_ID retained; only manual site and Technician Note survive.");
