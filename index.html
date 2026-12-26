@@ -620,7 +620,7 @@ function _saveReports(a){try{if(window.FK_REPORT_QUEUE_CORRUPT||localStorage.get
 function syncQueuedReports(){return Promise.resolve(false)}
 function sendUnitReport(){if(window.FieldKitReportQueue)return window.FieldKitReportQueue.send();var st=$("repSt");if(st)st.textContent="Local report storage is still starting. Please retry.";return Promise.resolve(false)}
 function exportAuditReports(){var list=_getReports();if(!list.length){alert("No audit reports queued yet.");return}var txt=JSON.stringify(list,null,2);try{var b=new Blob([txt],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="fieldkit-audit-reports.json";a.click()}catch(e){copy(txt)}}
-function reparseNotes(){var ne=$("f_notes");if(!ne||!ne.value.trim()){alert("Paste or scan nameplate text into Other Notes first.");return}var raw=ne.value.replace(/\[(?:EXTRACTED DETAILS|RAW OFFLINE OCR|COMPLETE OFFLINE NAMEPLATE OCR)[^\]]*\]\s*/g,"").trim();var o=parsePlate(raw);o.notes=ne.value.trim();var n=put(o);var sc=$("sc");if(sc)sc.innerHTML='<span class="'+(n>2?"good":"bad")+'">Re-filled '+n+' fields from Other Notes. Review orange boxes.</span>'}
+function reparseNotes(){var ne=$("f_notes");if(!ne||!ne.value.trim()){alert("Paste or scan nameplate text into Additional Information first.");return}var raw=ne.value.replace(/\[(?:EXTRACTED DETAILS|RAW OFFLINE OCR|COMPLETE OFFLINE NAMEPLATE OCR)[^\]]*\]\s*/g,"").trim();var o=parsePlate(raw);o.notes=ne.value.trim();var n=put(o);var sc=$("sc");if(sc)sc.innerHTML='<span class="'+(n>2?"good":"bad")+'">Re-filled '+n+' fields from Additional Information. Review orange boxes.</span>'}
 function crossRefFromNotes(silent){
  var ne=$("f_notes");if(!ne||!ne.value.trim())return[];
  var raw=ne.value.replace(/\[(?:EXTRACTED DETAILS|RAW OFFLINE OCR|COMPLETE OFFLINE NAMEPLATE OCR)[^\]]*\]\s*/g,"").trim();
@@ -647,7 +647,7 @@ function crossRefFromNotes(silent){
  }
  if(!silent){
   var sc=$("sc");
-  if(sc)sc.innerHTML=filled.length?'<span class="good">Cross-referenced '+filled.length+' empty box'+(filled.length>1?"es":"")+' from Other Notes: '+esc(filled.join(", "))+'. Review orange boxes.</span>':'<span class="m">Cross-reference check: no extra values found for empty main boxes.</span>';
+  if(sc)sc.innerHTML=filled.length?'<span class="good">Cross-referenced '+filled.length+' empty box'+(filled.length>1?"es":"")+' from Additional Information: '+esc(filled.join(", "))+'. Review orange boxes.</span>':'<span class="m">Cross-reference check: no extra values found for empty main boxes.</span>';
  }
  return filled;
 }
