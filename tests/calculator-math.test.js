@@ -7,6 +7,7 @@ const end = html.indexOf("function vDevices(){", start);
 assert(start >= 0 && end > start, "calculator implementation is present");
 const fields = Object.create(null);
 const $ = id => fields[id] || null;
+["fm_sh","fm_sc","fm_dt","fm_imbalance","fm_heater","fm_air","fm_cap","fm_ohm"].forEach(id => { fields[id] = { textContent: "" }; });
 const runFieldMath = new Function("$", html.slice(start, end) + "; return runFieldMath;")($);
 function input(id, value) { fields[id] = { value: value === null ? "" : String(value), textContent: "" }; }
 function output(id) { return fields[id] && fields[id].textContent; }
