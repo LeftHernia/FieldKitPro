@@ -98,6 +98,18 @@ assert.match(html,/function getOfflineOCRMissing\(\)[\s\S]*?caches\.open\(window
 assert.match(html,/if\(!navigator\.onLine\)[\s\S]*?getOfflineOCRMissing\(\)/,"offline OCR loader verifies the shared seven-file cache before script startup");
 assert.match(html,/if\(existing&&existing!==value\)[\s\S]*?Barcode conflict/,"barcode conflict preserves confirmed values and displays a warning");
 
+const settingsStart=html.indexOf("function vSettings(){"),settingsEnd=html.indexOf("\\nfunction setTheme(",settingsStart);
+assert(settingsStart>=0&&settingsEnd>settingsStart,"Settings renderer source exists");
+const renderSettings=Function("ls","localProfile","esc","window","setTimeout","checkOfflineOCR",html.slice(settingsStart,settingsEnd)+";return vSettings;")(
+ ()=>null,()=>({}),value=>String(value),
+ {FIELDKIT_APP_VERSION:"v58",FIELDKIT_CACHE_VERSION:"fieldkit-pro-v58-offline-ocr-preserve",FIELDKIT_BUILD_ID:"pr71-v58-offline-ocr-preserve"},
+ ()=>{},()=>{}
+);
+const renderedVersion=renderSettings();
+assert.match(renderedVersion,/App version: v58/,"Version section renders the app version");
+assert.match(renderedVersion,/fieldkit-pro-v58-offline-ocr-preserve/,"Version section renders the Service Worker cache version");
+assert.match(renderedVersion,/pr71-v58-offline-ocr-preserve/,"Version section renders the build identifier");
+assert.match(renderedVersion,/versionOcrStatus/,"Version section renders live OCR cache status");
 async function testEquipmentRegistrationSave(){
  const addStart=html.indexOf("async function addUnit(){"),addEnd=html.indexOf("function vHome()",addStart);
  assert(addStart>=0&&addEnd>addStart,"production addUnit() exists");
