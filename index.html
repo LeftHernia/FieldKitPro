@@ -507,7 +507,7 @@ var EDIT_ID="",ASSET_QUERY="",ASSET_HISTORY_ID="",LAST_SAVED_ASSET_ID="";
 function unitAdditionalInformation(u){return u&&u.additionalInformation!=null?String(u.additionalInformation):u&&u.otherNotes!=null?String(u.otherNotes):u&&u.notes!=null?String(u.notes):"";}
 function startServiceReportForUnit(id){if(!unit(id))return;LAST_SAVED_ASSET_ID=id;FieldKitJobWorkspace.startForAsset(id);}
 function startServiceReportForLastSaved(){if(LAST_SAVED_ASSET_ID)startServiceReportForUnit(LAST_SAVED_ASSET_ID);}
-function startServiceReportButton(){return LAST_SAVED_ASSET_ID&&unit(LAST_SAVED_ASSET_ID)?'<button class="g" onclick="startServiceReportForLastSaved()">Start service report for this unit</button>':"";}
+function startServiceReportButton(){return '<button id="startUnitReportBtn" class="g" style="'+(LAST_SAVED_ASSET_ID&&unit(LAST_SAVED_ASSET_ID)?"":"display:none;")+'" onclick="startServiceReportForLastSaved()">Start service report for this unit</button>';}
 async function editUnit(id){
  var u=unit(id);if(!u)return;
  EDIT_ID=id;rawOcr=String(u.rawOcr||"");OCR_STATUS=String(u.ocrStatus||"");if(typeof window!=="undefined")window.LASTRAW=rawOcr;
@@ -562,7 +562,7 @@ async function addUnit(){
    return;
   }
   var changedDuringSave=FULL!==fullSnapshot||IMG!==imgSnapshot||ORIGINAL_FILE!==originalFileSnapshot||!!($("f_pmIntervalVerified")&&$("f_pmIntervalVerified").checked)!==pmIntervalVerified||formKeys.some(function(k){return (k==="type"?String($("f_type").value||""):g(k))!==formSnapshot[k]});
-  EDIT_ID="";LAST_SAVED_ASSET_ID=id;
+  EDIT_ID="";LAST_SAVED_ASSET_ID=id;var startReportBtn=$("startUnitReportBtn");if(startReportBtn)startReportBtn.style.display="inline-block";
   if(changedDuringSave){
    alert("The record snapshot was saved. New scan or form changes made during saving remain in the form; save them as a separate equipment record.");
   }else{
