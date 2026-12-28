@@ -102,7 +102,7 @@ function createReportQueue(deps){
   var now=new Date();
   report.id="rep_"+now.getTime()+"_"+Math.random().toString(36).slice(2,8);
   report.createdAt=now.toISOString();
-  report.appVersion="v47-local-only";
+  report.appVersion=typeof deps.appVersion==="function"?deps.appVersion():(deps.appVersion||"unknown");
   report.status="saved";
   report.savedLocallyAt=now.toISOString();
   report.idempotencyKey=report.id;
