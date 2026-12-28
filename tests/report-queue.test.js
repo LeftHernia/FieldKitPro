@@ -14,6 +14,7 @@ function makeDeps(options){
   get:key=>Promise.resolve(idb.get(key)),
   del:key=>{idb.delete(key);return Promise.resolve();},
   collect:()=>({unit:{site:"Plant room",model:"RC-001"},rawOcr:"Model RC-001",reportType:"complete_equipment_interface",nameplateImageDataUrl:"data:image/jpeg;base64,QUJD",thumbnailDataUrl:"data:image/jpeg;base64,REVG"}),
+  appVersion:()=>options.appVersion||"v58",
   site:()=>options.site===undefined?"Plant room":options.site,
   status:message=>statuses.push(message),
   count:list=>{},
@@ -42,7 +43,7 @@ function makeDeps(options){
  assert.equal(local.reports().length,1);
  const saved=local.reports()[0];
  assert.equal(saved.status,"saved");
- assert.equal(saved.appVersion,"v47-local-only");
+ assert.equal(saved.appVersion,"v58","saved reports use the active app version rather than a stale hard-coded version");
  assert.ok(saved.imageRef&&saved.thumbnailRef,"full and thumbnail images move to IndexedDB references");
  assert.equal("nameplateImageDataUrl" in saved,false,"full image data is not kept in localStorage report metadata");
  assert.equal("thumbnailDataUrl" in saved,false,"thumbnail data is not kept in localStorage report metadata");
