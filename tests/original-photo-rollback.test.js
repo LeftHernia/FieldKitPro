@@ -36,9 +36,11 @@ async function run(existing){
  const data=new Map(),oldPreview="data:image/jpeg;base64,b2xk",oldOriginal=new Blob(["old-original"],{type:"image/jpeg"});
  if(existing){data.set("unit-1",oldPreview);data.set("original_unit-1",oldOriginal);}
  const db={units:existing?[{id:"unit-1",site:"Plant room",brand:"Maker",model:"M-1"}]:[],calls:[],jobs:[]};
- const f=fields(),alerts=[];
+ const f=fields(),alerts=[],storage={fkp1:JSON.stringify(db),fk_reports:"[]"};
+ const localStorage={getItem:k=>Object.prototype.hasOwnProperty.call(storage,k)?storage[k]:null,setItem:(k,v)=>storage[k]=String(v),removeItem:k=>delete storage[k]};
  const ctx={
-  $:id=>f[id]||null,DB:db,EDIT_ID:existing?"unit-1":"",FULL:"data:image/jpeg;base64,bmV3",IMG:"data:image/jpeg;base64,dGh1bWI=",PEND:false,
+  $:id=>f[id]||null,DB:db,KEY:"fkp1",localStorage,window:{FK_REPORT_QUEUE_CORRUPT:false,LASTRAW:""},_getReports:()=>[],_saveReports:()=>true,collectUnitReport:()=>({id:"report-test"}),
+  EDIT_ID:existing?"unit-1":"",FULL:"data:image/jpeg;base64,bmV3",IMG:"data:image/jpeg;base64,dGh1bWI=",PEND:false,
   ORIGINAL_FILE:new Blob(["new-original"],{type:"image/png"}),ORIGINAL_MIME:"image/png",ORIGINAL_NAME:"plate.png",
   uid:()=>"unit-new",iget:async k=>data.get(k),iput:async(k,v)=>{data.set(k,v)},idel:async k=>{data.delete(k)},
   save:()=>false,view:()=>{},alert:m=>alerts.push(m),Array,Promise

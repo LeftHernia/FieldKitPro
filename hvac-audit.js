@@ -277,6 +277,7 @@
       return String(b.date || "").localeCompare(String(a.date || ""));
     }).slice(0, 8) : [];
     return '<h2>HVAC Audit</h2>' +
+      '<p class="m" role="note">Inspection records are stored only in this browser on this device. Avoid unnecessary personal/customer details in notes.</p>' +
       '<div class="c"><p class="m">Equipment-specific preventive-maintenance audit. Use the exact OEM installation/operation/maintenance manual, approved site plan and applicable regulations for intervals, limits and procedures. This generic checklist is not an OEM substitute.</p>' +
       '<div class="fg2"><label class="m">Equipment family<select id="hva-type" onchange="hvacAuditFamilyChanged()"><option value="">Select equipment family</option>' + familyOptions + '</select></label>' +
       '<label class="m">Registered asset<select id="hva-unit" onchange="hvacAuditUnitChanged()">' + unitOptions + '</select></label>' +
@@ -365,9 +366,9 @@
           '<div class="m">' + escapeHtml(task.action) + '</div>' +
           '<div class="m">Planning interval: ' + escapeHtml(task.interval) + '</div>' +
           '<div class="m">Acceptance / record: ' + escapeHtml(task.acceptance) + '</div>' +
-          '<select data-hva-status="' + task.id + '" onchange="hvacAuditSetStatus(this.dataset.hvaStatus,this.value)">' +
+          '<label class="m" for="hva-status-' + escapeHtml(task.id) + '">Checklist status — ' + escapeHtml(task.title) + '</label><select id="hva-status-' + escapeHtml(task.id) + '" data-hva-status="' + task.id + '" aria-label="Checklist status — ' + escapeHtml(task.title) + '" onchange="hvacAuditSetStatus(this.dataset.hvaStatus,this.value)">' +
           '<option value="not_checked">Not checked</option><option value="pass">Pass</option><option value="attention">Attention / defect</option><option value="na">Not applicable</option></select>' +
-          '<input data-hva-evidence="' + task.id + '" placeholder="Evidence, readings, defect reference (optional)"></div>';
+          '<label class="m" for="hva-evidence-' + escapeHtml(task.id) + '">Evidence / readings — ' + escapeHtml(task.title) + '</label><input id="hva-evidence-' + escapeHtml(task.id) + '" data-hva-evidence="' + task.id + '" aria-label="Evidence, readings or defect reference for ' + escapeHtml(task.title) + '" placeholder="Evidence, readings, defect reference (optional)"></div>';
       });
     });
     html += '<label class="m">Measured readings / test conditions<textarea id="hva-readings" placeholder="Record ambient, return/supply, voltage, current, static pressure, water temperatures, fault codes and instrument IDs as applicable. Include units and test conditions."></textarea></label>' +

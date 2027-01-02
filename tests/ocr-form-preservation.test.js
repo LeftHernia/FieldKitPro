@@ -13,7 +13,7 @@ keys.forEach(k=>fields["f_"+k]={value:"",classList:{items:[],add(x){this.items.p
 fields.f_brand.value="Technician confirmed brand";
 fields.f_a.value="8.2 A";
 fields.f_mca.value="12 A";
-const ctx={$:id=>fields[id]||null,formatPlateNotes:String,CHK:{},OTH:"Other equipment",AN:""};
+const ctx={$:id=>fields[id]||null,formatPlateNotes:String,CHK:{},OTH:"Other equipment",AN:"",updateElectricalSummary(){}};
 vm.runInNewContext(source,ctx);
 ctx.put0({brand:"OCR brand",model:"MODEL-1",a:"9.1 A",mca:"14 A",mop:"25 A",rla:"6.5 A",fla:"7.1 A",lra:"32 A",am:"3.2 A",ah:"2.0 A"});
 assert.equal(fields.f_brand.value,"Technician confirmed brand","OCR cannot replace confirmed brand");

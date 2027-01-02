@@ -1,0 +1,15 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+assert.match(html,/rawOcr=String\(u\.rawOcr\|\|""\);OCR_STATUS=String\(u\.ocrStatus\|\|""\);if\(typeof window!=="undefined"\)window\.LASTRAW=rawOcr/,"asset edit reloads its separate transcript and internal OCR status");
+assert.match(html,/rawOcr:rawOcrSnapshot\|\|String\(oldRec&&oldRec\.rawOcr\|\|""\)/,"asset save preserves existing raw transcript when no new scan exists");
+assert.match(html,/if\(!preserveScanData\).*window\.LASTRAW=""/,"clearing a new form cannot leak transcript to a different asset");
+assert.match(html,/rawOcr:sourceUnit\?String\(sourceUnit\.rawOcr\|\|""\):rawOcr\|\|\(typeof window!=="undefined"&&window\.LASTRAW\)\|\|String\(/,"service report uses the selected Asset transcript without cross-contamination");
+assert.match(html,/database:DB,photos:photos/,"full backup serializes asset raw OCR with database records");
+const at=html.indexOf("function normalizeBackupDatabase("),end=html.indexOf("\n",at);assert(at>=0&&end>at);
+const ctx={Object,Array,Error,safeBackupId:v=>typeof v==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(v),safeBackupImage:v=>v==null||v===""||typeof v==="string"};vm.createContext(ctx);vm.runInContext(html.slice(at,end),ctx);
+const source={units:[{id:"asset_a",site:"Kitchen",rawOcr:"MODEL X\nFLA 12 A",mca:"15 A",fla:"12 A"}],calls:[]};
+const restored=ctx.normalizeBackupDatabase(JSON.parse(JSON.stringify(source)),x=>!!x&&typeof x==="object");
+assert.equal(restored.units[0].rawOcr,source.units[0].rawOcr,"backup round trip retains exact transcript");
+assert.equal(restored.units[0].mca,"15 A");assert.equal(restored.units[0].fla,"12 A");
+console.log("Asset raw OCR reload, separate field preservation, and backup round-trip tests passed.");

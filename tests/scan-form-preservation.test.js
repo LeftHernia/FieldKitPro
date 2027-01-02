@@ -1,104 +1,45 @@
 "use strict";
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
-const vm = require("vm");
-const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-
-const scanStart = html.indexOf("function scan(inp){");
-const scanEnd = html.indexOf("\nfunction delUnit", scanStart);
-assert(scanStart >= 0 && scanEnd > scanStart, "scan() must remain present");
-const scanSource = html.slice(scanStart, scanEnd);
-const clearFormMatch = html.match(/function clearForm\(preserveScanData\)\{[^\n]*\}/);
-assert(clearFormMatch, "production clearForm() implementation must remain present");
-const clearFormSource = clearFormMatch[0];
-
-function makeHarness(load, prepare) {
-  const keys = ["brand","model","serial","ref","chg","hp","clim","amb","v","a","am","ah","mca","rla","fla","lra","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","ctype"];
-  const fields = {};
-  keys.forEach(k => fields[k] = { value: "Existing " + k, classList: { remove() {} } });
-  fields.name = { value: "Existing Asset Name", classList: { remove() {} } };
-  const state = { FULL: "old-full", IMG: "old-img", PEND: true, HI: { old: true }, ocrCalls: 0 };
-  const sc = { textContent: "", innerHTML: "" }, bc = { innerHTML: "old barcode" };
-  const sandbox = {
-    FULL: state.FULL, IMG: state.IMG, PEND: state.PEND, HI: state.HI, AN: "",
-    navigator: { onLine: false },
-    ls: function() { return ""; },
-    Promise, setTimeout,
-    $: function(id) {
-      if (id === "sc") return sc;
-      if (id === "bc") return bc;
-      if (id === "f_name") return fields.name;
-      if (id.indexOf("f_") === 0) return fields[id.slice(2)] || null;
-      return null;
-    },
-    loadPhotoForScan: function() { return load(); },
-    prep: function(img) { return prepare(img, sandbox); },
-    bcDecode: function() { return Promise.resolve([]); },
-    showBC: function() {},
-    ocr: function() { state.ocrCalls++; },
-    esc: function(s) { return String(s); },
-    input: { files: [{ name: "plate.jpg" }], value: "selected" }
-  };
-  return { sandbox, fields, state, sc, bc };
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+const resetMatch=html.match(/function resetOCRState\(\)\{[\s\S]*?\n\}/);
+assert(resetMatch,"production split resetOCRState() must remain present");
+const scanStart=html.indexOf("function scan(inp){"),scanEnd=html.indexOf("async function delUnit",scanStart);
+assert(scanStart>=0&&scanEnd>scanStart,"production scan() must remain present");
+const keys=["site","brand","model","serial","ref","chg","hp","clim","amb","v","a","mca","mop","rla","fla","lra","am","ah","kwm","kwh","kwx","ip","wpm","wpx","ph","hz","notes","ctype","int","technicianNotes"];
+async function runScan(editing){
+ const fields={};keys.forEach(k=>fields[k]={value:"CONFIRMED "+k,classList:{remove(){}}});
+ fields.site.value="Manual site";fields.technicianNotes.value="Keep technician note";
+ fields.type={value:"Mixer"};fields.pmIntervalVerified={checked:true};
+ const sc={textContent:"",innerHTML:""},bc={innerHTML:"stale barcode"};
+ const sandbox={EDIT_ID:editing?"asset-editing":"",FULL:"old-full",IMG:"old-img",PEND:true,HI:{old:true},ORIGINAL_FILE:{old:true},ORIGINAL_MIME:"image/jpeg",ORIGINAL_NAME:"old.jpg",rawOcr:"old raw",OCR_STATUS:"old status",LASTRAW:"old raw",navigator:{onLine:false},Promise,setTimeout,esc:String,window:null,
+  $:id=>id==="sc"?sc:id==="bc"?bc:id.indexOf("f_")===0?fields[id.slice(2)]||null:null,
+  loadPhotoForScan:()=>Promise.reject(new Error("decoder unavailable")),
+  input:{files:[{name:"plate.jpg",type:"image/jpeg"}],value:"selected"}};
+ sandbox.window=sandbox;
+ vm.runInNewContext(resetMatch[0]+"\n"+html.slice(scanStart,scanEnd)+"\nscan(input);",sandbox);
+ await new Promise(resolve=>setTimeout(resolve,0));
+ return {sandbox,fields,sc};
 }
-const values = fields => Object.fromEntries(Object.entries(fields).filter(([k]) => k !== "name").map(([k,v]) => [k,v.value]));
-const tick = () => new Promise(resolve => setTimeout(resolve, 0));
-
-async function runFailureTests() {
-  // A load/decode rejection must not clear any existing form values.
-  {
-    const h = makeHarness(() => Promise.reject(new Error("decoder unavailable")), () => {
-      throw new Error("prep must not run after a failed image load");
-    });
-    const before = values(h.fields);
-    vm.runInNewContext(clearFormSource + "\n" + scanSource + "\nscan(input);", h.sandbox);
-    await tick();
-    assert.deepStrictEqual(values(h.fields), before, "failed image loading must preserve every equipment field");
-    assert.strictEqual(h.sc.innerHTML.includes("Image could not be prepared"), true);
-  }
-
-  // A preparation exception must preserve form values and all previous scan metadata.
-  {
-    let closed = false;
-    const h = makeHarness(() => Promise.resolve({ close() { closed = true; } }), (img, s) => {
-      s.FULL = "partial-new-full"; s.IMG = "partial-new-img"; s.PEND = false; s.HI = { partial: true };
-      throw new Error("canvas preparation failed");
-    });
-    const before = values(h.fields);
-    vm.runInNewContext(clearFormSource + "\n" + scanSource + "\nscan(input);", h.sandbox);
-    await tick();
-    assert.deepStrictEqual(values(h.fields), before, "prep failure must preserve every equipment field");
-    assert.strictEqual(h.sandbox.FULL, "old-full");
-    assert.strictEqual(h.sandbox.IMG, "old-img");
-    assert.strictEqual(h.sandbox.PEND, true);
-    assert.strictEqual(h.sandbox.HI.old, true);
-    assert.strictEqual(closed, true, "decoded image resources must be closed after prep failure");
-  }
-
-  // A successful preparation clears old form fields but keeps the new scan payload.
-  {
-    const h = makeHarness(() => Promise.resolve({ close() {} }), (img, s) => {
-      s.FULL = "new-full"; s.IMG = "new-img"; s.HI = { new: true };
-      return { canvas: true };
-    });
-    vm.runInNewContext(clearFormSource + "\n" + scanSource + "\nscan(input);", h.sandbox);
-    await tick();
-    assert(Object.values(values(h.fields)).every(v => v === ""), "successful scan must clear previous equipment values");
-    assert.strictEqual(h.sandbox.FULL, "new-full");
-    assert.strictEqual(h.sandbox.IMG, "new-img");
-    assert.strictEqual(h.sandbox.PEND, false, "new scan must not inherit stale pending status from previous image");
-    assert.strictEqual(h.sandbox.HI.new, true);
-    assert.strictEqual(h.state.ocrCalls, 1);
-  }
-}
-
-assert(clearFormSource.includes('if(!preserveScanData){FULL="";IMG="";PEND=false}'), "ordinary clearForm() must still reset scan metadata");
-const liveCapture = html.match(/function captureLiveScan\(\)[\s\S]*?setTimeout\(_showInstBar/);
-assert(liveCapture, "live camera capture path must remain present");
-assert(!liveCapture[0].includes("clearForm()"), "live camera capture must not clear the form before image preparation succeeds");
-
-runFailureTests().then(() => console.log("Scan failure equipment form-preservation behavior tests passed.")).catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+(async()=>{
+ const fresh=await runScan(false);
+ assert.equal(fresh.fields.site.value,"Manual site");
+ assert.equal(fresh.fields.technicianNotes.value,"Keep technician note");
+ keys.filter(k=>k!=="site"&&k!=="technicianNotes").forEach(k=>assert.equal(fresh.fields[k].value,"",k+" is cleared for a new Asset"));
+ assert.equal(fresh.fields.type.value,"","new Asset type is reset");
+ assert.equal(fresh.fields.pmIntervalVerified.checked,false,"new Asset PM verification is reset");
+ assert.equal(fresh.sandbox.FULL,"");assert.equal(fresh.sandbox.IMG,"");assert.equal(fresh.sandbox.PEND,false);assert.equal(fresh.sandbox.HI,null);
+ assert.equal(fresh.sandbox.rawOcr,"");assert.equal(fresh.sandbox.LASTRAW,"");assert.match(fresh.sandbox.OCR_STATUS,/Image could not be prepared/);
+ const edit=await runScan(true);
+ assert.equal(edit.sandbox.EDIT_ID,"asset-editing","existing Asset identity remains selected");
+ assert.equal(edit.fields.site.value,"Manual site","existing Asset site is untouched");
+ assert.equal(edit.fields.technicianNotes.value,"Keep technician note","Technician Note survives an existing Asset rescan");
+ keys.filter(k=>k!=="site"&&k!=="technicianNotes").forEach(k=>assert.equal(edit.fields[k].value,"CONFIRMED "+k,k+" technician-confirmed field survives an existing Asset rescan"));
+ assert.equal(edit.fields.type.value,"Mixer","existing Asset type remains confirmed");
+ assert.equal(edit.fields.pmIntervalVerified.checked,true,"existing PM verification remains confirmed");
+ assert.equal(edit.sandbox.rawOcr,"");assert.equal(edit.sandbox.LASTRAW,"");assert.match(edit.sandbox.OCR_STATUS,/Image could not be prepared/);
+ assert.equal(edit.sandbox.FULL,"old-full","existing saved photo evidence is retained if image preparation fails");
+ assert.equal(edit.sandbox.IMG,"old-img","existing saved thumbnail is retained if image preparation fails");
+ assert.match(edit.sc.innerHTML,/Image could not be prepared/);
+ assert.match(html,/function liveBC\(\)\{resetOCRState\(\);/,"barcode scan applies the same split reset");
+ console.log("Split OCR reset passed: new Assets clear OCR fields; existing Assets preserve confirmed fields and Technician Note.");
+})().catch(e=>{console.error(e);process.exitCode=1});

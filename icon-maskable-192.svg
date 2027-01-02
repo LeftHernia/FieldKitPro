@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original first-party FieldKit Pro launcher artwork, created for this project on 2026-12-26. No external images, logos, fonts, or templates are used. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <title>FieldKit Pro</title>
+  <desc>Dark navy field with a centered yellow rounded-square border and FK lettering. Artwork is kept inside the circular maskable safe zone.</desc>
+  <rect width="192" height="192" fill="#0b1f3a"/>
+  <rect x="33" y="33" width="126" height="126" rx="34" fill="none" stroke="#ffc21a" stroke-width="8"/>
+  <text x="96" y="113" text-anchor="middle" fill="#ffc21a" font-family="Arial, Helvetica, sans-serif" font-size="57" font-weight="800" letter-spacing="-3">FK</text>
+</svg>
