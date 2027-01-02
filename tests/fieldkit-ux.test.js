@@ -27,6 +27,14 @@ global.FieldKitEquipmentAudit={familyChanged:()=>calls.push("equipment-family"),
  assert.equal(fields[prefix+"-unit"].value,"unit-1",domain+" active asset is selected");
  assert.ok(calls.includes(prefix==="hva"?"hvac-build":"equipment-build"),domain+" checklist is loaded");
 });
+assert.equal(UX.inspectionFamily("hvacr","Unclassified equipment"),"","unknown HVAC equipment must not default to an RTU checklist");
+fields["hva-type"]={value:"rtu",options:[{value:""},{value:"rtu"}],selectedIndex:1};
+fields["hva-unit"]={value:""};
+const unknownFamily=UX.selectAuditFamily("hvacr","Unclassified equipment",global.document,"unit-2");
+assert.equal(unknownFamily,"","unclassified equipment has no inferred inspection family");
+assert.equal(fields["hva-type"].value,"","unknown equipment leaves family selection blank");
+assert.equal(fields["hva-unit"].value,"unit-2","asset identity remains selected while family requires technician choice");
+assert.ok(calls.includes("hvac-family")&&calls.includes("hvac-build"),"unknown family renders the audit module unsupported-family prompt");
 const pm=types.map(type=>UX.pmItems({type},categories,{}));
 assert(pm.every(items=>items.length>=4),"each equipment domain has a structured PM list");
 assert.equal(new Set(pm.map(items=>items.join("|"))).size,4,"PM items differ across all four equipment domains");
